@@ -4,7 +4,9 @@
   "license": "MIT",
   "scripts": {
     "front": "nx serve front",
-    "back": "nx serve back"
+    "back": "nx serve back",
+    "typeorm:run": "cd apps/back && npm run typeorm:run",
+    "typeorm:revert": "cd apps/back && npm run typeorm:revert"
   },
   "private": true,
   "devDependencies": {

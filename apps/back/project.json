@@ -50,6 +50,14 @@
           "buildTarget": "back:build:production"
         }
       }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx vitest run --coverage",
+        "cwd": "apps/back"
+      },
+      "outputs": ["{workspaceRoot}/apps/back/coverage/back"]
     }
   }
 }
