@@ -1,0 +1,63 @@
+import { Component, input, model, computed } from '@angular/core';
+import { CardModule } from 'primeng/card';
+import { TagModule } from 'primeng/tag';
+import type {
+  AppMediaCardInputs,
+  AppMediaCardOutputs,
+  AppMediaCardVariant,
+} from './interfaz/app-media-card.interfaz';
+import {
+  APP_MEDIA_CARD_DEFAULTS,
+  APP_MEDIA_CARD_VARIANTS,
+} from './consts/app-media-card.const';
+import { AppMediaCardService } from './services/app-media-card.service';
+
+/**
+ * Wrapper de p-card + p-tag para tarjetas de disciplinas, sedes, partidos y torneos.
+ *
+ * @example
+ * <app-media-card variant="discipline" title="Pádel" imageUrl="assets/padel.jpg" badgeText="10 sedes" />
+ */
+@Component({
+  selector: 'app-media-card',
+  standalone: true,
+  imports: [CardModule, TagModule],
+  templateUrl: './app-media-card.component.html',
+  styleUrl: './app-media-card.component.css',
+  providers: [AppMediaCardService],
+})
+export class AppMediaCard {
+  private readonly cardService = new AppMediaCardService();
+
+  readonly variant = input<AppMediaCardVariant>('discipline');
+  readonly title = input<string>('');
+  readonly subtitle = input<string>(APP_MEDIA_CARD_DEFAULTS['subtitle']);
+  readonly imageUrl = input<string>(APP_MEDIA_CARD_DEFAULTS['imageUrl']);
+  readonly badgeText = input<string>(APP_MEDIA_CARD_DEFAULTS['badgeText']);
+  readonly badgeColor = input<string>(APP_MEDIA_CARD_DEFAULTS['badgeColor']);
+  readonly actionLabel = input<string>(APP_MEDIA_CARD_DEFAULTS['actionLabel']);
+
+  readonly onAction = model<boolean>(false);
+
+  readonly styles = computed(() =>
+    this.cardService.resolveStyles({
+      badgeColor: this.badgeColor(),
+    })
+  );
+
+  readonly resolvedImageUrl = computed(() =>
+    this.cardService.resolveImageUrl({ imageUrl: this.imageUrl() })
+  );
+
+  readonly hasAction = computed(() =>
+    this.cardService.hasAction({ actionLabel: this.actionLabel() })
+  );
+
+  onCardAction(): void {
+    this.onAction.set(true);
+  }
+
+  resolveVariantColors(variant: AppMediaCardVariant): { badgeColor: string } {
+    return APP_MEDIA_CARD_VARIANTS[variant];
+  }
+}

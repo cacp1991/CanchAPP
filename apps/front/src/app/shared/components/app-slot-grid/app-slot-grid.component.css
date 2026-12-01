@@ -1,0 +1,42 @@
+.slot-grid {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.slot-item {
+  padding: 0.625rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid #2A354D;
+  background: #151C2C;
+  color: #F8FAFC;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.slot-item:hover:not(:disabled) {
+  border-color: #3B82F6;
+}
+
+.slot-item.selected {
+  background: var(--active-bg, #A3E635);
+  color: var(--active-text, #0B0F17);
+  border-color: var(--active-bg, #A3E635);
+}
+
+.slot-item.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: #2A354D;
+  color: #94A3B8;
+}
+
+.slot-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #94A3B8;
+  font-size: 0.875rem;
+  padding: 1rem;
+}

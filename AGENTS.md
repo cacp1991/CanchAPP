@@ -51,6 +51,57 @@ Backend build output: `dist/apps/back/`. Backend also has `prune-lockfile`, `cop
 - En pull requests o ramas distintas a `main`/`stg` se ejecutan `build` y `test`, pero **no** el coverage gate ni `release`.
 - Node 24, `npm ci` en todos los jobs.
 
+## Componentes reutilizables (shared/components)
+
+Cuando se cree un componente reutilizable bajo `apps/front/src/app/shared/components/<nombre>/`, seguir esta estructura obligatoria:
+
+```
+shared/components/<nombre>/
+├── README.md                      # Explica la función del componente, inputs, outputs y ejemplo de uso
+├── <nombre>.component.ts          # Componente standalone Angular 22 (señales input()/model())
+├── <nombre>.component.html        # Template
+├── <nombre>.component.css         # Estilos scoped
+├── <nombre>.component.spec.ts     # Pruebas unitarias (vitest)
+├── interfaz/
+│   └── <nombre>.interfaz.ts       # Contratos de inputs/outputs y tipos (interfaces + type aliases)
+├── consts/
+│   └── <nombre>.const.ts          # Valores por defecto, constantes y mapeos (variantes, colores, etc.)
+└── services/
+    └── <nombre>.service.ts        # Lógica de negocio reutilizable (cómputo de estilos, reglas, etc.)
+```
+
+Reglas:
+- El componente debe ser **standalone** (`standalone: true`), sin NgModules.
+- Usar **señales de Angular 22** (`input()` para entradas, `model()` para salidas bidireccionales).
+- La interfaz (`interfaz/*.interfaz.ts`) define los contratos de entrada/salida; el componente la implementa.
+- Las constantes (`consts/*.const.ts`) centralizan valores por defecto y mapeos (evitar valores mágicos en el componente).
+- El servicio (`services/*.service.ts`) encapsula la lógica recomputable y testeable; se provee en `providers` del componente.
+- Prettier `singleQuote: true`.
+- Documentar el componente en su propio `README.md` en la raíz de la carpeta.
+
+## Páginas y módulos del front (core/layout/pages y features/)
+
+Cuando se cree una página bajo `apps/front/src/app/core/layout/pages/<nombre>/` o un feature bajo `apps/front/src/app/features/<nombre>/`, seguir esta estructura obligatoria:
+
+```
+core/layout/pages/<nombre>/
+├── README.md                      # Explica la función de la página, rutas y componentes usados
+├── <nombre>.component.ts          # Componente standalone Angular 22 (señales input()/model())
+├── <nombre>.component.html        # Template
+├── <nombre>.component.css         # Estilos scoped
+├── <nombre>.component.spec.ts     # Pruebas unitarias (vitest)
+└── (opcional) consts/, services/, interfaz/  # Si la página tiene lógica compleja
+```
+
+Reglas:
+- La página debe ser **standalone** (`standalone: true`), sin NgModules.
+- Usar **señales de Angular 22** (`input()` para entradas, `model()` para salidas bidireccionales).
+- Registrar la ruta en `apps/front/src/app/app.routes.ts` con `{ path: '<ruta>', component: <Nombre>Component }`.
+- Importar los componentes reutilizables de `shared/components/` directamente en el `imports[]` del componente de página.
+- No crear módulos NgModule; todo es standalone.
+- Prettier `singleQuote: true`.
+- Documentar la página en su propio `README.md` en la raíz de la carpeta.
+
 ## Do not include
 
 - Generic npm/Nx/Angular/NestJS tutorials.
