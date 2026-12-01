@@ -1,0 +1,258 @@
+.auth-shell {
+  background: var(--bg-app);
+}
+
+.auth-hero {
+  position: relative;
+  height: 175px;
+  padding: 24px 20px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.auth-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.auth-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(11, 16, 27, 0.35) 0%,
+    rgba(11, 16, 27, 0.92) 100%
+  );
+}
+
+.auth-brand {
+  position: relative;
+  z-index: 1;
+}
+
+.brand-logo {
+  margin: 0;
+  font-family: 'Outfit', sans-serif;
+  font-size: 2.35rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.brand-accent {
+  color: var(--accent-lime);
+}
+
+.brand-tagline {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  color: #e2e8f0;
+  font-weight: 500;
+}
+
+.auth-sheet {
+  margin: -18px 14px 24px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  padding: 18px;
+  position: relative;
+  z-index: 2;
+  box-shadow: var(--shadow-deep);
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--bg-input);
+  border-radius: 999px;
+  padding: 4px;
+  margin-bottom: 18px;
+}
+
+.auth-tab {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 10px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.auth-tab.is-active {
+  background: var(--accent-lime);
+  color: var(--accent-lime-text);
+}
+
+.auth-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.google-mark {
+  font-weight: 900;
+  font-size: 1.05rem;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-links-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.forgot-link {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent-lime);
+}
+
+.attempts-hint {
+  font-size: 0.75rem;
+  color: #fbbf24;
+}
+
+.register-intro {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.demo-access {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.demo-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.demo-chips {
+  display: flex;
+  gap: 6px;
+}
+
+.guest-btn {
+  align-self: center;
+}
+
+.oauth-modal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.oauth-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #0b101b;
+  font-weight: 900;
+  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.biometric-ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(163, 230, 53, 0.14);
+  border: 2px solid var(--accent-lime);
+  color: var(--accent-lime);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-heading {
+  margin: 0;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.modal-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.google-account-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+}
+
+.avatar-dot {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--accent-lime);
+  color: var(--accent-lime-text);
+  font-weight: 800;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.account-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.account-meta small {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}

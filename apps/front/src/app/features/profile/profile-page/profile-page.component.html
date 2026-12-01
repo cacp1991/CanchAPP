@@ -1,0 +1,115 @@
+<div class="page-container">
+  <header class="page-header">
+    <h1 class="page-title">Perfil</h1>
+    <a routerLink="/notifications" class="back-btn" aria-label="Notificaciones">
+      <app-icon name="bell" [size]="20" />
+    </a>
+  </header>
+
+  <section class="card-elevated profile-hero">
+    <div class="avatar-circle">{{ initials() }}</div>
+    <div class="profile-meta">
+      <h2 class="profile-name">
+        {{ authService.currentUser()?.fullName ?? 'Visitante' }}
+      </h2>
+      <p class="profile-email">
+        {{ authService.currentUser()?.email ?? 'Sin sesión iniciada' }}
+      </p>
+      <div class="profile-badges">
+        <span class="badge badge-lime">{{ roleLabel() }}</span>
+        @if (authService.isAuthenticated()) {
+          <span class="badge badge-green">Autenticado</span>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-row" aria-label="Resumen deportivo">
+    <div class="card stat-box">
+      <strong>{{ activeBookingsCount() }}</strong>
+      <span>Reservas</span>
+    </div>
+    <div class="card stat-box">
+      <strong>{{ joinedMatchesCount() }}</strong>
+      <span>Partidos</span>
+    </div>
+    <div class="card stat-box">
+      <strong>{{ registeredTournamentsCount() }}</strong>
+      <span>Torneos</span>
+    </div>
+  </section>
+
+  @if (authService.isAdmin()) {
+    <section class="card admin-promo">
+      <div class="admin-promo-head">
+        <span class="badge badge-lime">
+          <app-icon name="shield" [size]="13" />
+          <span>Rol Exclusivo Administrador</span>
+        </span>
+      </div>
+      <h3 class="admin-promo-title">Administración del Club</h3>
+      <p class="admin-promo-desc">
+        Registra nuevas canchas, define horarios y tarifas o publica torneos
+        oficiales del club.
+      </p>
+      <a routerLink="/admin" class="btn-lime">
+        Abrir panel de administración
+      </a>
+    </section>
+  }
+
+  <section class="card settings-card">
+    <h3 class="settings-title">Preferencias de acceso</h3>
+
+    @if (authService.isAuthenticated()) {
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>Ingreso rápido con biometría</strong>
+          <small>Usar huella o rostro en este dispositivo</small>
+        </div>
+        <button
+          type="button"
+          class="pill-btn toggle-pill"
+          [class.is-on]="authService.biometricEnabled()"
+          (click)="toggleBiometrics()"
+        >
+          {{ authService.biometricEnabled() ? 'Activo' : 'Inactivo' }}
+        </button>
+      </div>
+    }
+
+    <div class="setting-row role-row">
+      <div class="setting-info">
+        <strong>Cambiar rol (vista demo)</strong>
+        <small>Alterna entre Deportista y Administrador</small>
+      </div>
+      <div class="role-pills">
+        <button
+          type="button"
+          class="pill-btn"
+          [class.is-on]="!authService.isAdmin()"
+          (click)="switchRole('deportista')"
+        >
+          Deportista
+        </button>
+        <button
+          type="button"
+          class="pill-btn"
+          [class.is-on]="authService.isAdmin()"
+          (click)="switchRole('admin')"
+        >
+          Admin
+        </button>
+      </div>
+    </div>
+  </section>
+
+  @if (authService.isAuthenticated()) {
+    <button type="button" class="btn-outline logout-btn" (click)="logout()">
+      <app-icon name="log-out" [size]="18" />
+      <span>Cerrar sesión</span>
+    </button>
+  } @else {
+    <a routerLink="/auth" class="btn-lime"> Iniciar sesión o registrarse </a>
+  }
+</div>

@@ -1,0 +1,52 @@
+<div class="page-container">
+  <header class="page-header">
+    <div class="page-header-left">
+      <a routerLink="/explore" class="back-btn" aria-label="Volver a explorar">
+        <app-icon name="chevron-left" [size]="20" />
+      </a>
+      <h1 class="page-title">Notificaciones</h1>
+    </div>
+
+    @if (notificationService.unreadCount() > 0) {
+      <button
+        type="button"
+        class="accent-link"
+        (click)="notificationService.markAllRead()"
+      >
+        Marcar leídas
+      </button>
+    }
+  </header>
+
+  <div class="notif-list">
+    @for (item of notificationService.notifications(); track item.id) {
+      <article
+        class="card notif-card"
+        [class.is-warning]="item.type === 'pago_pendiente'"
+        [class.is-unread]="!item.read"
+      >
+        <div
+          class="notif-icon"
+          [class.icon-green]="item.type === 'reserva_confirmada'"
+          [class.icon-amber]="
+            item.type === 'pago_pendiente' || item.type === 'torneo'
+          "
+          [class.icon-lime]="item.type === 'promocion'"
+        >
+          <app-icon [name]="iconFor(item.type)" [size]="20" />
+        </div>
+
+        <div class="notif-body">
+          <div class="notif-title-row">
+            <h2 class="notif-title">{{ item.title }}</h2>
+            @if (item.type === 'pago_pendiente') {
+              <span class="badge badge-amber">Alerta</span>
+            }
+          </div>
+          <p class="notif-msg">{{ item.message }}</p>
+          <span class="notif-time">{{ item.relativeTime }}</span>
+        </div>
+      </article>
+    }
+  </div>
+</div>

@@ -1,0 +1,443 @@
+<div class="app-shell auth-shell">
+  <app-toast />
+
+  <header class="auth-hero">
+    <img
+      src="https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=900&q=80"
+      alt="Cancha deportiva iluminada"
+      class="auth-hero-img"
+    />
+    <div class="auth-hero-overlay"></div>
+    <div class="auth-brand">
+      <h1 class="brand-logo">
+        <span>Canch</span><span class="brand-accent">App</span>
+      </h1>
+      <p class="brand-tagline">Reserva. Juega. Repite.</p>
+    </div>
+  </header>
+
+  <section class="auth-sheet">
+    <div class="auth-tabs" role="tablist" aria-label="Acceso a CanchApp">
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeTab() === 'login'"
+        class="auth-tab"
+        [class.is-active]="activeTab() === 'login'"
+        (click)="switchTab('login')"
+      >
+        Ingresar
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeTab() === 'register'"
+        class="auth-tab"
+        [class.is-active]="activeTab() === 'register'"
+        (click)="switchTab('register')"
+      >
+        Registrarse
+      </button>
+    </div>
+
+    @if (activeTab() === 'login') {
+      <div class="auth-panel">
+        <button type="button" class="btn-white" (click)="openGoogleModal()">
+          <span class="google-mark">G</span>
+          <span>Continuar con Google</span>
+        </button>
+
+        <div class="auth-divider">
+          <span>o con tu correo</span>
+        </div>
+
+        @if (authError()) {
+          <div class="alert-box alert-error" role="alert">
+            <app-icon name="alert-triangle" [size]="18" />
+            <span>{{ authError() }}</span>
+          </div>
+        }
+
+        <form
+          class="auth-form"
+          [formGroup]="loginForm"
+          (ngSubmit)="onLoginSubmit()"
+          novalidate
+        >
+          <div class="field-group">
+            <label for="login-email" class="sr-only">Correo electrónico</label>
+            <div class="field-input-wrap">
+              <span class="field-icon-left">
+                <app-icon name="mail" [size]="18" />
+              </span>
+              <input
+                id="login-email"
+                type="email"
+                formControlName="email"
+                placeholder="Correo electrónico"
+                autocomplete="email"
+                class="field-input has-left-icon"
+                [class.is-invalid]="showLoginError('email')"
+              />
+            </div>
+            @if (showLoginError('email')) {
+              @if (loginForm.controls.email.errors?.['required']) {
+                <span class="field-error">Este campo es obligatorio</span>
+              } @else if (loginForm.controls.email.errors?.['invalidEmail']) {
+                <span class="field-error"
+                  >Ingresa un correo electrónico válido</span
+                >
+              }
+            }
+          </div>
+
+          <div class="field-group">
+            <label for="login-password" class="sr-only">Contraseña</label>
+            <div class="field-input-wrap">
+              <span class="field-icon-left">
+                <app-icon name="lock" [size]="18" />
+              </span>
+              <input
+                id="login-password"
+                [type]="showLoginPassword() ? 'text' : 'password'"
+                formControlName="password"
+                placeholder="Contraseña"
+                autocomplete="current-password"
+                class="field-input has-left-icon has-right-action"
+                [class.is-invalid]="showLoginError('password')"
+              />
+              <button
+                type="button"
+                class="field-action-right"
+                aria-label="Mostrar u ocultar contraseña"
+                (click)="showLoginPassword.set(!showLoginPassword())"
+              >
+                <app-icon
+                  [name]="showLoginPassword() ? 'eye-off' : 'eye'"
+                  [size]="18"
+                />
+              </button>
+            </div>
+            @if (showLoginError('password')) {
+              <span class="field-error">Este campo es obligatorio</span>
+            }
+          </div>
+
+          <div class="auth-links-row">
+            <a routerLink="/auth/forgot-password" class="forgot-link">
+              ¿Olvidaste tu contraseña?
+            </a>
+            @if (failedAttempts() > 0 && !isLockedOut()) {
+              <span class="attempts-hint">
+                Intentos: {{ failedAttempts() }}/5
+              </span>
+            }
+          </div>
+
+          <button type="submit" class="btn-lime" [disabled]="isLockedOut()">
+            Ingresar
+          </button>
+        </form>
+
+        @if (canUseBiometrics()) {
+          <button type="button" class="btn-dark" (click)="openBiometricModal()">
+            <app-icon name="fingerprint" [size]="20" />
+            <span>Ingreso rápido con biometría</span>
+          </button>
+        }
+
+        <div class="demo-access">
+          <span class="demo-label">Acceso rápido demo:</span>
+          <div class="demo-chips">
+            <button
+              type="button"
+              class="pill-btn"
+              (click)="fillDemoCredentials('deportista')"
+            >
+              Deportista
+            </button>
+            <button
+              type="button"
+              class="pill-btn"
+              (click)="fillDemoCredentials('admin')"
+            >
+              Admin Club
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="muted-link guest-btn"
+          (click)="exploreAsGuest()"
+        >
+          Explorar sin cuenta
+        </button>
+      </div>
+    } @else {
+      <div class="auth-panel">
+        <p class="register-intro">Crea tu cuenta deportiva en CanchApp</p>
+
+        @if (registerError()) {
+          <div class="alert-box alert-warning" role="alert">
+            <app-icon name="alert-triangle" [size]="18" />
+            <span>{{ registerError() }}</span>
+          </div>
+        }
+
+        <form
+          class="auth-form"
+          [formGroup]="registerForm"
+          (ngSubmit)="onRegisterSubmit()"
+          novalidate
+        >
+          <div class="field-group">
+            <label for="reg-name" class="field-label">Nombre completo</label>
+            <div class="field-input-wrap">
+              <span class="field-icon-left">
+                <app-icon name="user" [size]="18" />
+              </span>
+              <input
+                id="reg-name"
+                type="text"
+                formControlName="fullName"
+                placeholder="Ej. Cristian Calderón"
+                autocomplete="name"
+                class="field-input has-left-icon"
+                [class.is-invalid]="showRegError('fullName')"
+              />
+            </div>
+            @if (showRegError('fullName')) {
+              @if (registerForm.controls.fullName.errors?.['required']) {
+                <span class="field-error">Este campo es obligatorio</span>
+              } @else if (
+                registerForm.controls.fullName.errors?.['invalidFullName']
+              ) {
+                <span class="field-error">
+                  El nombre admite solo letras y espacios, entre 3 y 60
+                  caracteres
+                </span>
+              }
+            }
+          </div>
+
+          <div class="field-group">
+            <label for="reg-email" class="field-label"
+              >Correo electrónico</label
+            >
+            <div class="field-input-wrap">
+              <span class="field-icon-left">
+                <app-icon name="mail" [size]="18" />
+              </span>
+              <input
+                id="reg-email"
+                type="email"
+                formControlName="email"
+                placeholder="usuario@dominio.com"
+                autocomplete="email"
+                class="field-input has-left-icon"
+                [class.is-invalid]="showRegError('email')"
+              />
+            </div>
+            @if (showRegError('email')) {
+              @if (registerForm.controls.email.errors?.['required']) {
+                <span class="field-error">Este campo es obligatorio</span>
+              } @else if (
+                registerForm.controls.email.errors?.['invalidEmail']
+              ) {
+                <span class="field-error"
+                  >Ingresa un correo electrónico válido</span
+                >
+              }
+            }
+          </div>
+
+          <div class="field-group">
+            <label for="reg-pass" class="field-label">Contraseña</label>
+            <div class="field-input-wrap">
+              <span class="field-icon-left">
+                <app-icon name="lock" [size]="18" />
+              </span>
+              <input
+                id="reg-pass"
+                [type]="showRegPassword() ? 'text' : 'password'"
+                formControlName="password"
+                placeholder="8 a 16 caracteres (letras y números)"
+                autocomplete="new-password"
+                class="field-input has-left-icon has-right-action"
+                [class.is-invalid]="showRegError('password')"
+              />
+              <button
+                type="button"
+                class="field-action-right"
+                aria-label="Mostrar u ocultar contraseña"
+                (click)="showRegPassword.set(!showRegPassword())"
+              >
+                <app-icon
+                  [name]="showRegPassword() ? 'eye-off' : 'eye'"
+                  [size]="18"
+                />
+              </button>
+            </div>
+            @if (showRegError('password')) {
+              @if (registerForm.controls.password.errors?.['required']) {
+                <span class="field-error">Este campo es obligatorio</span>
+              } @else if (
+                registerForm.controls.password.errors?.['invalidPassword']
+              ) {
+                <span class="field-error">
+                  La contraseña debe tener entre 8 y 16 caracteres, con letras y
+                  números
+                </span>
+              }
+            }
+          </div>
+
+          <div class="field-group">
+            <label for="reg-confirm" class="field-label">
+              Confirmar contraseña
+            </label>
+            <div class="field-input-wrap">
+              <span class="field-icon-left">
+                <app-icon name="lock" [size]="18" />
+              </span>
+              <input
+                id="reg-confirm"
+                [type]="showRegConfirm() ? 'text' : 'password'"
+                formControlName="confirmPassword"
+                placeholder="Repite tu contraseña"
+                autocomplete="new-password"
+                class="field-input has-left-icon has-right-action"
+                [class.is-invalid]="showRegError('confirmPassword')"
+              />
+              <button
+                type="button"
+                class="field-action-right"
+                aria-label="Mostrar u ocultar confirmación"
+                (click)="showRegConfirm.set(!showRegConfirm())"
+              >
+                <app-icon
+                  [name]="showRegConfirm() ? 'eye-off' : 'eye'"
+                  [size]="18"
+                />
+              </button>
+            </div>
+            @if (showRegError('confirmPassword')) {
+              @if (registerForm.controls.confirmPassword.errors?.['required']) {
+                <span class="field-error">Este campo es obligatorio</span>
+              } @else if (
+                registerForm.controls.confirmPassword.errors?.[
+                  'passwordMismatch'
+                ]
+              ) {
+                <span class="field-error">Las contraseñas no coinciden</span>
+              }
+            }
+          </div>
+
+          <button type="submit" class="btn-lime">Registrarse</button>
+        </form>
+
+        <button
+          type="button"
+          class="muted-link guest-btn"
+          (click)="exploreAsGuest()"
+        >
+          Explorar sin cuenta
+        </button>
+      </div>
+    }
+  </section>
+
+  <app-modal
+    [open]="googleModalOpen()"
+    variant="center"
+    (closed)="cancelGoogleAuth()"
+  >
+    <div class="oauth-modal">
+      <div class="oauth-badge">G</div>
+      <h2 class="modal-heading">Elige una cuenta de Google</h2>
+      <p class="modal-sub">para continuar a CanchApp</p>
+
+      <button
+        type="button"
+        class="google-account-row"
+        (click)="
+          authorizeGoogleAccount(
+            'Cristian Calderón',
+            'cristian.calderon@gmail.com'
+          )
+        "
+      >
+        <span class="avatar-dot">CC</span>
+        <span class="account-meta">
+          <strong>Cristian Calderón</strong>
+          <small>cristian.calderon&#64;gmail.com</small>
+        </span>
+      </button>
+
+      <button
+        type="button"
+        class="google-account-row"
+        (click)="
+          authorizeGoogleAccount('Diana Capera', 'diana.capera@gmail.com')
+        "
+      >
+        <span class="avatar-dot">DC</span>
+        <span class="account-meta">
+          <strong>Diana Capera</strong>
+          <small>diana.capera&#64;gmail.com</small>
+        </span>
+      </button>
+
+      <button type="button" class="btn-outline" (click)="cancelGoogleAuth()">
+        Cancelar autorización
+      </button>
+    </div>
+  </app-modal>
+
+  <app-modal
+    [open]="biometricModalOpen()"
+    variant="center"
+    (closed)="biometricModalOpen.set(false)"
+  >
+    <div class="oauth-modal">
+      <div class="biometric-ring">
+        <app-icon name="fingerprint" [size]="36" />
+      </div>
+      <h2 class="modal-heading">Verificación biométrica</h2>
+      <p class="modal-sub">
+        Coloca tu huella o usa reconocimiento facial para acceder al instante.
+      </p>
+
+      @if (biometricError()) {
+        <div class="alert-box alert-warning">
+          <app-icon name="alert-triangle" [size]="18" />
+          <span>{{ biometricError() }}</span>
+        </div>
+      }
+
+      <button
+        type="button"
+        class="btn-lime"
+        (click)="simulateBiometricSuccess()"
+      >
+        Validar huella
+      </button>
+      <button
+        type="button"
+        class="btn-dark"
+        (click)="simulateBiometricFailure()"
+      >
+        Simular fallo de huella
+      </button>
+      <button
+        type="button"
+        class="muted-link"
+        (click)="biometricModalOpen.set(false)"
+      >
+        Usar correo y contraseña
+      </button>
+    </div>
+  </app-modal>
+</div>

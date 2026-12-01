@@ -1,0 +1,78 @@
+.level-filters {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.level-chip {
+  font-size: 0.78rem;
+  padding: 7px 12px;
+  white-space: nowrap;
+}
+
+.level-chip.is-active {
+  background: var(--accent-lime);
+  color: var(--accent-lime-text);
+  border-color: transparent;
+}
+
+.matches-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.match-card {
+  min-height: 126px;
+  display: flex;
+  align-items: flex-end;
+  padding: 16px;
+}
+
+.match-content {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.match-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.match-kicker {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent-lime);
+}
+
+.match-title {
+  margin: 0;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.match-meta {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+}
+
+.match-action {
+  flex-shrink: 0;
+  min-width: 96px;
+}
+
+.btn-join {
+  background: var(--accent-lime);
+  color: var(--accent-lime-text);
+  border-color: transparent;
+}

@@ -1,0 +1,224 @@
+<div class="page-container">
+  <header class="page-header">
+    <h1 class="page-title">Explorar</h1>
+
+    <div class="explore-actions">
+      <a routerLink="/matches" class="pill-btn">Partidos</a>
+      <a routerLink="/tournaments" class="pill-btn">Torneos</a>
+      <a
+        routerLink="/notifications"
+        class="back-btn bell-btn"
+        aria-label="Notificaciones"
+      >
+        <app-icon name="bell" [size]="19" />
+        @if (notificationService.unreadCount() > 0) {
+          <span class="bell-dot"></span>
+        }
+      </a>
+    </div>
+  </header>
+
+  <div class="search-wrap">
+    <span class="field-icon-left">
+      <app-icon name="search" [size]="18" />
+    </span>
+    <label for="explore-search" class="sr-only">
+      Busca sede, barrio o ciudad
+    </label>
+    <input
+      id="explore-search"
+      type="search"
+      [value]="searchQuery()"
+      (input)="onSearchInput($event)"
+      maxlength="50"
+      placeholder="Busca sede, barrio o ciudad"
+      class="field-input has-left-icon search-input"
+    />
+    @if (searchQuery().length > 0) {
+      <button
+        type="button"
+        class="field-action-right"
+        aria-label="Limpiar búsqueda"
+        (click)="clearSearch()"
+      >
+        <app-icon name="x" [size]="16" />
+      </button>
+    }
+  </div>
+
+  @if (showMinLengthHint()) {
+    <p class="search-hint">Ingresa entre 2 y 50 caracteres para buscar.</p>
+  }
+
+  <section class="card gps-banner">
+    <div class="gps-left">
+      <div class="gps-icon">
+        <app-icon name="map-pin" [size]="20" />
+      </div>
+      <div>
+        @if (catalogService.isGpsEnabled()) {
+          <strong class="gps-title">
+            {{
+              catalogService.gpsState() === 'precise'
+                ? 'Ubicación precisa activa'
+                : 'Ubicación aproximada activa'
+            }}
+          </strong>
+          <p class="gps-sub">Clubes ordenados de menor a mayor distancia</p>
+        } @else {
+          <strong class="gps-title">Activa tu ubicación</strong>
+          <p class="gps-sub">
+            {{
+              catalogService.gpsState() === 'denied'
+                ? 'Permiso omitido · Mostrando catálogo general'
+                : 'Para ordenar clubes por cercanía'
+            }}
+          </p>
+        }
+      </div>
+    </div>
+
+    <button type="button" class="gps-cta" (click)="locationModalOpen.set(true)">
+      {{ catalogService.isGpsEnabled() ? 'Cambiar' : 'Activar' }}
+    </button>
+  </section>
+
+  <section>
+    <div class="section-row">
+      <h2 class="section-title">Disciplinas</h2>
+      <span class="section-meta">
+        {{ catalogService.disciplines().length }} deportes
+      </span>
+    </div>
+
+    <div class="disciplines-grid">
+      @for (sport of catalogService.disciplines(); track sport.id) {
+        <button
+          type="button"
+          class="photo-card discipline-card"
+          [class.is-selected]="selectedDisciplineId() === sport.id"
+          [style.background]="sport.fallbackGradient"
+          (click)="selectDiscipline(sport.id)"
+        >
+          <img
+            [src]="sport.imageUrl"
+            [alt]="sport.name"
+            class="photo-card-bg"
+            loading="lazy"
+          />
+          <div class="photo-card-overlay"></div>
+          <div class="photo-card-content discipline-label">
+            <span class="sport-emoji" aria-hidden="true">{{
+              sport.iconEmoji
+            }}</span>
+            <span class="sport-name">{{ sport.name }}</span>
+          </div>
+        </button>
+      }
+    </div>
+  </section>
+
+  @if (shouldShowResults()) {
+    <section class="results-section">
+      <div class="section-row">
+        <h2 class="section-title">
+          @if (selectedDisciplineId(); as discId) {
+            Sedes de {{ catalogService.getDisciplineName(discId) }}
+          } @else if (catalogService.isGpsEnabled()) {
+            Clubes más cercanos
+          } @else {
+            Resultados de búsqueda
+          }
+        </h2>
+        @if (selectedDisciplineId()) {
+          <button type="button" class="accent-link" (click)="clearDiscipline()">
+            Ver todos
+          </button>
+        }
+      </div>
+
+      @if (filteredCourts().length === 0) {
+        <div class="card empty-box">
+          <app-icon name="search" [size]="26" />
+          <p class="empty-text">No encontramos canchas para tu búsqueda</p>
+        </div>
+      } @else {
+        <div class="clubs-list">
+          @for (court of filteredCourts(); track court.id) {
+            <article class="card club-card">
+              <div class="club-head">
+                <div>
+                  <span class="badge badge-muted">{{
+                    court.disciplineName
+                  }}</span>
+                  <h3 class="club-name">{{ court.venueName }}</h3>
+                  <p class="club-meta">
+                    {{ court.name }} · {{ court.neighborhood }},
+                    {{ court.city }}
+                  </p>
+                  <p class="club-schedule">{{ court.schedule }}</p>
+                </div>
+
+                @if (catalogService.isGpsEnabled()) {
+                  <span class="badge badge-lime">
+                    {{ court.distanceKm }} km
+                  </span>
+                }
+              </div>
+
+              <div class="club-footer">
+                <strong class="club-price">
+                  {{ court.pricePerHour | copCurrency }}/hora
+                </strong>
+                <a
+                  routerLink="/bookings/new"
+                  [queryParams]="{ courtId: court.id }"
+                  class="pill-btn reserve-pill"
+                >
+                  Reserva aquí
+                </a>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  <app-modal
+    [open]="locationModalOpen()"
+    variant="sheet"
+    (closed)="locationModalOpen.set(false)"
+  >
+    <div class="gps-sheet">
+      <h2 class="sheet-title">¿Permitir que CanchApp acceda a tu ubicación?</h2>
+      <p class="sheet-sub">La usamos solo para mostrarte canchas cercanas.</p>
+
+      <button
+        type="button"
+        class="btn-lime"
+        (click)="applyGpsChoice('precise')"
+      >
+        <app-icon name="target" [size]="18" />
+        <span>Ubicación precisa</span>
+      </button>
+
+      <button
+        type="button"
+        class="btn-dark"
+        (click)="applyGpsChoice('approximate')"
+      >
+        <app-icon name="compass" [size]="18" />
+        <span>Ubicación aproximada</span>
+      </button>
+
+      <button
+        type="button"
+        class="muted-link"
+        (click)="applyGpsChoice('denied')"
+      >
+        No permitir
+      </button>
+    </div>
+  </app-modal>
+</div>

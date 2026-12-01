@@ -1,0 +1,135 @@
+<div class="page-container">
+  <header class="page-header">
+    <div class="page-header-left">
+      <a
+        routerLink="/bookings"
+        class="back-btn"
+        aria-label="Volver a mis reservas"
+      >
+        <app-icon name="chevron-left" [size]="20" />
+      </a>
+      <div>
+        <h1 class="page-title">Reservar un horario</h1>
+        <p class="page-subtitle">Disponibilidad en tiempo real</p>
+      </div>
+    </div>
+  </header>
+
+  <form class="card booking-form-card" [formGroup]="bookingForm" novalidate>
+    <div class="field-group">
+      <label for="court-select" class="field-label">
+        Escenario deportivo seleccionado
+      </label>
+      <select id="court-select" formControlName="courtId" class="field-select">
+        @for (court of catalogService.courts(); track court.id) {
+          <option [value]="court.id">
+            {{ court.venueName }} — {{ court.name }} ({{
+              court.pricePerHour | copCurrency
+            }})
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label for="booking-date" class="field-label">
+        Fecha de reserva (no permite fechas pasadas)
+      </label>
+      <input
+        id="booking-date"
+        type="date"
+        formControlName="date"
+        [min]="todayIso"
+        class="field-input"
+        [class.is-invalid]="showDateError()"
+      />
+      @if (showDateError()) {
+        @if (bookingForm.controls.date.errors?.['required']) {
+          <span class="field-error">La fecha de reserva es obligatoria</span>
+        } @else if (bookingForm.controls.date.errors?.['pastDate']) {
+          <span class="field-error">No se permiten fechas pasadas</span>
+        }
+      }
+    </div>
+
+    <div class="slots-block">
+      <div class="slots-head">
+        <span class="field-label">Franjas horarias disponibles</span>
+        <span class="slots-hint">Toca una franja libre</span>
+      </div>
+
+      <div class="slots-grid">
+        @for (slot of slots(); track slot.time) {
+          <button
+            type="button"
+            class="slot-btn"
+            [class.is-selected]="selectedTime() === slot.time && slot.available"
+            [class.is-occupied]="!slot.available"
+            [disabled]="!slot.available"
+            (click)="selectSlot(slot.time, slot.available)"
+          >
+            <span class="slot-time">{{ slot.time }}</span>
+            @if (!slot.available) {
+              <span class="slot-tag">Ocupado</span>
+            }
+          </button>
+        }
+      </div>
+
+      @if (submitted() && !selectedTime() && !collisionError()) {
+        <span class="field-error">Debes seleccionar una franja horaria</span>
+      }
+    </div>
+
+    @if (collisionError()) {
+      <div class="alert-box alert-warning" role="alert">
+        <app-icon name="alert-triangle" [size]="18" />
+        <span>{{ collisionError() }}</span>
+      </div>
+    }
+  </form>
+
+  @if (selectedCourt(); as court) {
+    <section class="card-elevated summary-card">
+      <span class="summary-kicker">RESUMEN DE LA RESERVA</span>
+
+      <div class="summary-rows">
+        <div class="summary-row">
+          <span>Sede:</span>
+          <strong>{{ court.venueName }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Cancha:</span>
+          <strong>{{ court.name }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Fecha y Hora:</span>
+          <strong>
+            {{ selectedDate() }} · {{ selectedTime() ?? 'Por elegir' }}
+          </strong>
+        </div>
+      </div>
+
+      <div class="summary-total">
+        <span>Valor total:</span>
+        <strong class="total-amount">
+          {{ court.pricePerHour | copCurrency }}
+        </strong>
+      </div>
+
+      @if (confirmedSuccess()) {
+        <div class="alert-box alert-success" role="status">
+          <app-icon name="check-circle" [size]="18" />
+          <div class="confirmed-row">
+            <strong>¡Reserva confirmada!</strong>
+            <a routerLink="/bookings" class="accent-link">Ver Mis Reservas</a>
+          </div>
+        </div>
+      }
+
+      <button type="button" class="btn-lime" (click)="confirmBooking()">
+        Confirmar Reserva
+      </button>
+    </section>
+  }
+</div>

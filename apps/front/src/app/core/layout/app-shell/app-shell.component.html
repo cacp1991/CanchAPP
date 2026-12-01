@@ -1,0 +1,67 @@
+<div class="app-shell">
+  <app-toast />
+
+  @if (authService.isGuest()) {
+    <div class="guest-strip">
+      <span>Modo visitante · Solo exploración</span>
+      <button type="button" class="accent-link" (click)="goToAuth('login')">
+        Iniciar sesión
+      </button>
+    </div>
+  }
+
+  <main class="shell-main">
+    <router-outlet />
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <a routerLink="/home" routerLinkActive="active" class="bottom-nav-item">
+      <app-icon name="home" [size]="21" />
+      <span>Inicio</span>
+    </a>
+    <a routerLink="/explore" routerLinkActive="active" class="bottom-nav-item">
+      <app-icon name="search" [size]="21" />
+      <span>Explorar</span>
+    </a>
+    <a routerLink="/bookings" routerLinkActive="active" class="bottom-nav-item">
+      <app-icon name="calendar" [size]="21" />
+      <span>Reservas</span>
+    </a>
+    <a routerLink="/profile" routerLinkActive="active" class="bottom-nav-item">
+      <app-icon name="user" [size]="21" />
+      <span>Perfil</span>
+    </a>
+  </nav>
+
+  <app-modal
+    [open]="authService.guestPromptOpen()"
+    variant="center"
+    (closed)="authService.closeGuestPrompt()"
+  >
+    <div class="guest-modal">
+      <div class="guest-modal-icon">
+        <app-icon name="lock" [size]="26" />
+      </div>
+      <h2 class="guest-modal-title">Inicia sesión para continuar</h2>
+      <p class="guest-modal-desc">
+        Estás explorando como visitante. Crea tu cuenta o inicia sesión para
+        reservar canchas, unirte a partidos abiertos o inscribirte en torneos.
+      </p>
+      <div class="guest-modal-actions">
+        <button type="button" class="btn-lime" (click)="goToAuth('login')">
+          Iniciar sesión
+        </button>
+        <button type="button" class="btn-dark" (click)="goToAuth('register')">
+          Crear cuenta
+        </button>
+        <button
+          type="button"
+          class="muted-link"
+          (click)="authService.closeGuestPrompt()"
+        >
+          Seguir explorando
+        </button>
+      </div>
+    </div>
+  </app-modal>
+</div>

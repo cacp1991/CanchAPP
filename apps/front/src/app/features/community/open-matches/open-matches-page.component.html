@@ -1,0 +1,78 @@
+<div class="page-container">
+  <header class="page-header">
+    <div class="page-header-left">
+      <a routerLink="/explore" class="back-btn" aria-label="Volver a explorar">
+        <app-icon name="chevron-left" [size]="20" />
+      </a>
+      <h1 class="page-title">Partidos abiertos</h1>
+    </div>
+  </header>
+
+  <div class="level-filters" role="tablist" aria-label="Filtrar por nivel">
+    @for (level of levels; track level) {
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="selectedLevel() === level"
+        class="pill-btn level-chip"
+        [class.is-active]="selectedLevel() === level"
+        (click)="setLevel(level)"
+      >
+        {{ level }}
+      </button>
+    }
+  </div>
+
+  <div class="matches-stack">
+    @for (match of visibleMatches(); track match.id) {
+      <article
+        class="photo-card match-card"
+        [style.background]="match.fallbackGradient"
+      >
+        <img
+          [src]="match.imageUrl"
+          [alt]="match.disciplineName"
+          class="photo-card-bg"
+          loading="lazy"
+        />
+        <div class="photo-card-overlay"></div>
+
+        <div class="photo-card-content match-content">
+          <div class="match-info">
+            <span class="match-kicker">
+              {{ match.scheduleLabel }} · {{ match.level }}
+            </span>
+            <h2 class="match-title">
+              <span aria-hidden="true">{{ match.sportEmoji }}</span>
+              <span>{{ match.disciplineName }}</span>
+            </h2>
+            <p class="match-meta">
+              {{ match.venueName }} ·
+              @if (match.spotsLeft > 0) {
+                faltan {{ match.spotsLeft }}
+              } @else {
+                0 cupos disponibles
+              }
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="pill-btn match-action"
+            [class.btn-join]="!match.joined && match.spotsLeft > 0"
+            [disabled]="match.joined || match.spotsLeft === 0"
+            (click)="joinMatch(match)"
+          >
+            @if (match.joined) {
+              Unido
+            } @else if (match.spotsLeft === 0) {
+              Completo
+            } @else {
+              Unirme
+            }
+          </button>
+        </div>
+      </article>
+    }
+  </div>
+</div>

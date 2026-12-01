@@ -1,20 +1,35 @@
-import { TestBed } from '@angular/core/testing';
-import { App } from './app';
-import { NxWelcome } from './nx-welcome';
+import '@angular/compiler';
+import { describe, expect, it } from 'vitest';
+import { appRoutes } from './app.routes';
 
-describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App, NxWelcome],
-    }).compileComponents();
+describe('appRoutes', () => {
+  it('defines auth, forgot-password, and main shell routes', () => {
+    const topPaths = appRoutes.map((route) => route.path);
+    expect(topPaths).toContain('auth');
+    expect(topPaths).toContain('auth/forgot-password');
+    expect(topPaths).toContain('');
+    expect(topPaths).toContain('**');
   });
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain(
-      'Welcome front',
+  it('defines all feature routes inside the shell including guarded admin', () => {
+    const shellRoute = appRoutes.find((route) => route.path === '');
+    const childPaths = (shellRoute?.children ?? []).map((child) => child.path);
+    expect(childPaths).toEqual([
+      '',
+      'home',
+      'explore',
+      'bookings',
+      'bookings/new',
+      'notifications',
+      'matches',
+      'tournaments',
+      'profile',
+      'admin',
+    ]);
+
+    const adminRoute = shellRoute?.children?.find(
+      (child) => child.path === 'admin',
     );
+    expect(adminRoute?.canActivate?.length).toBe(1);
   });
 });

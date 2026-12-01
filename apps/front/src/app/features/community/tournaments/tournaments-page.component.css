@@ -1,0 +1,70 @@
+.tournaments-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tournament-card {
+  min-height: 162px;
+  padding: 16px;
+  display: flex;
+}
+
+.tournament-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.tournament-top {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tournament-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.prize-line {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #fbbf24;
+}
+
+.tournament-name {
+  margin: 0;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.tournament-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.tournament-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.tour-action {
+  flex-shrink: 0;
+  min-width: 106px;
+}
+
+.btn-register {
+  background: var(--accent-lime);
+  color: var(--accent-lime-text);
+  border-color: transparent;
+}

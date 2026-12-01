@@ -1,0 +1,69 @@
+<div class="page-container">
+  <header class="page-header">
+    <div class="page-header-left">
+      <a routerLink="/explore" class="back-btn" aria-label="Volver a explorar">
+        <app-icon name="chevron-left" [size]="20" />
+      </a>
+      <h1 class="page-title">Torneos</h1>
+    </div>
+  </header>
+
+  <div class="tournaments-stack">
+    @for (tournament of communityService.tournaments(); track tournament.id) {
+      <article
+        class="photo-card tournament-card"
+        [style.background]="tournament.fallbackGradient"
+      >
+        <img
+          [src]="tournament.imageUrl"
+          [alt]="tournament.name"
+          class="photo-card-bg"
+          loading="lazy"
+        />
+        <div class="photo-card-overlay"></div>
+
+        <div class="photo-card-content tournament-content">
+          <div class="tournament-top">
+            <span class="badge badge-solid-red">
+              {{ tournament.spotsLeft }} cupos
+            </span>
+          </div>
+
+          <div class="tournament-body">
+            <span class="prize-line">
+              🏆 Premio {{ tournament.prize | copCurrency: true }}
+            </span>
+            <h2 class="tournament-name">{{ tournament.name }}</h2>
+
+            <div class="tournament-footer">
+              <span class="tournament-meta">
+                <span aria-hidden="true">{{ tournament.sportEmoji }}</span>
+                <span
+                  >{{ tournament.dateLabel }} · {{ tournament.venueName }}</span
+                >
+              </span>
+
+              <button
+                type="button"
+                class="pill-btn tour-action"
+                [class.btn-register]="
+                  !tournament.registered && tournament.spotsLeft > 0
+                "
+                [disabled]="tournament.registered || tournament.spotsLeft === 0"
+                (click)="register(tournament)"
+              >
+                @if (tournament.registered) {
+                  Inscrito ✓
+                } @else if (tournament.spotsLeft === 0) {
+                  Sin cupos
+                } @else {
+                  Inscribirme
+                }
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+</div>

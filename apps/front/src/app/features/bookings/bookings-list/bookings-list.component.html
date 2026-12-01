@@ -1,0 +1,115 @@
+<div class="page-container">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Mis Reservas</h1>
+      <p class="page-subtitle">Consulta y organiza tu agenda deportiva</p>
+    </div>
+
+    <a routerLink="/bookings/new" class="pill-btn new-booking-btn">
+      <app-icon name="plus-circle" [size]="16" />
+      <span>Reservar</span>
+    </a>
+  </header>
+
+  <div class="filter-row" role="tablist" aria-label="Filtrar reservas">
+    @for (filter of filters; track filter) {
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="selectedFilter() === filter"
+        class="pill-btn filter-chip"
+        [class.is-active]="selectedFilter() === filter"
+        (click)="setFilter(filter)"
+      >
+        {{ filter }}
+      </button>
+    }
+  </div>
+
+  @if (visibleBookings().length === 0) {
+    <div class="card empty-bookings">
+      <app-icon name="calendar" [size]="28" />
+      <p>No tienes reservas en este estado.</p>
+      <a routerLink="/bookings/new" class="btn-lime btn-sm">
+        Reservar un horario
+      </a>
+    </div>
+  } @else {
+    <div class="bookings-stack">
+      @for (booking of visibleBookings(); track booking.id) {
+        <article class="card booking-card">
+          <div class="booking-top">
+            <span class="badge badge-muted">{{ booking.disciplineName }}</span>
+            <span class="badge" [class]="badgeClass(booking.status)">
+              {{ booking.status }}
+            </span>
+          </div>
+
+          <h2 class="booking-venue">{{ booking.venueName }}</h2>
+          <p class="booking-court">{{ booking.courtName }}</p>
+
+          <div class="booking-meta-row">
+            <span class="booking-time">
+              <app-icon name="clock" [size]="15" />
+              <span>{{ booking.date }} · {{ booking.time }}</span>
+            </span>
+            <strong class="booking-price">
+              {{ booking.price | copCurrency }}
+            </strong>
+          </div>
+
+          @if (booking.status !== 'Cancelada') {
+            <div class="booking-actions">
+              <button
+                type="button"
+                class="btn-outline cancel-btn"
+                [disabled]="!bookingService.canCancel(booking)"
+                (click)="requestCancel(booking)"
+              >
+                Cancelar reserva
+              </button>
+              @if (!bookingService.canCancel(booking)) {
+                <p class="cancel-rule-hint">
+                  Solo puedes cancelar hasta 2 horas antes del inicio.
+                </p>
+              }
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+
+  <app-modal
+    [open]="bookingToCancel() !== null"
+    variant="center"
+    (closed)="bookingToCancel.set(null)"
+  >
+    @if (bookingToCancel(); as target) {
+      <div class="cancel-modal">
+        <div class="cancel-icon-ring">
+          <app-icon name="alert-triangle" [size]="26" />
+        </div>
+        <h2 class="cancel-title">¿Seguro que quieres cancelar esta reserva?</h2>
+        <p class="cancel-desc">
+          {{ target.venueName }} · {{ target.date }} ({{ target.time }}). Al
+          confirmar, el estado cambiará a <strong>Cancelada</strong> y la franja
+          volverá a estar disponible.
+        </p>
+
+        <div class="cancel-modal-buttons">
+          <button
+            type="button"
+            class="btn-dark"
+            (click)="bookingToCancel.set(null)"
+          >
+            Conservar
+          </button>
+          <button type="button" class="btn-danger" (click)="confirmCancel()">
+            Sí, cancelar reserva
+          </button>
+        </div>
+      </div>
+    }
+  </app-modal>
+</div>

@@ -1,0 +1,238 @@
+.explore-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bell-btn {
+  position: relative;
+}
+
+.bell-dot {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-lime);
+}
+
+.search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-input {
+  border-radius: 999px;
+  padding-right: 40px;
+}
+
+.search-hint {
+  margin: -8px 0 0 8px;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.gps-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.gps-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.gps-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-lime);
+  color: var(--accent-lime-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.gps-title {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.gps-sub {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.gps-cta {
+  background: transparent;
+  border: 0;
+  color: var(--accent-lime);
+  font-weight: 800;
+  font-size: 0.88rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.section-title {
+  margin: 0;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.section-meta {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.disciplines-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.discipline-card {
+  height: 112px;
+  padding: 12px;
+  display: flex;
+  align-items: flex-end;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.discipline-card:hover {
+  transform: translateY(-2px);
+}
+
+.discipline-card.is-selected {
+  border: 2px solid var(--accent-lime);
+}
+
+.discipline-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sport-emoji {
+  font-size: 1rem;
+}
+
+.sport-name {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+.results-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.empty-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  color: var(--text-secondary);
+  padding: 26px 16px;
+}
+
+.empty-text {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.clubs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.club-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.club-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.club-name {
+  margin: 6px 0 2px;
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.club-meta,
+.club-schedule {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.club-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.club-price {
+  color: var(--accent-lime);
+  font-size: 0.94rem;
+}
+
+.reserve-pill {
+  background: var(--accent-lime);
+  color: var(--accent-lime-text);
+  border-color: transparent;
+}
+
+.gps-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.sheet-title {
+  margin: 0;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.sheet-sub {
+  margin: 0 0 4px;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}

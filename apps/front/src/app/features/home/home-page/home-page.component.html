@@ -1,0 +1,112 @@
+<div class="page-container">
+  <header class="page-header">
+    <div>
+      <p class="home-kicker">CanchApp · Bogotá</p>
+      <h1 class="page-title">Hola, {{ firstName() }}</h1>
+    </div>
+
+    <a
+      routerLink="/notifications"
+      class="back-btn bell-btn"
+      aria-label="Centro de notificaciones"
+    >
+      <app-icon name="bell" [size]="20" />
+      @if (notificationService.unreadCount() > 0) {
+        <span class="bell-dot"></span>
+      }
+    </a>
+  </header>
+
+  @if (nextBooking(); as booking) {
+    <section class="card-elevated next-booking-card">
+      <div class="next-top">
+        <span class="badge badge-lime">Próxima reserva</span>
+        <span class="badge badge-green">{{ booking.status }}</span>
+      </div>
+      <h2 class="next-venue">{{ booking.venueName }}</h2>
+      <p class="next-meta">
+        {{ booking.disciplineName }} · {{ booking.courtName }}
+      </p>
+      <div class="next-footer">
+        <span class="next-time">
+          <app-icon name="clock" [size]="15" />
+          <span>{{ booking.date }} · {{ booking.time }}</span>
+        </span>
+        <a routerLink="/bookings" class="accent-link">Gestionar</a>
+      </div>
+    </section>
+  } @else {
+    <section class="card-elevated next-booking-card">
+      <h2 class="next-venue">¿Listo para jugar hoy?</h2>
+      <p class="next-meta">
+        Encuentra canchas disponibles en Bogotá y reserva en segundos.
+      </p>
+      <a routerLink="/bookings/new" class="btn-lime btn-sm">
+        Reservar una cancha
+      </a>
+    </section>
+  }
+
+  <section class="quick-grid" aria-label="Accesos rápidos">
+    <a routerLink="/explore" class="card quick-tile">
+      <div class="quick-icon lime">
+        <app-icon name="compass" [size]="20" />
+      </div>
+      <strong>Explorar</strong>
+      <small>10 disciplinas</small>
+    </a>
+
+    <a routerLink="/bookings/new" class="card quick-tile">
+      <div class="quick-icon green">
+        <app-icon name="calendar" [size]="20" />
+      </div>
+      <strong>Reservar</strong>
+      <small>Horarios en vivo</small>
+    </a>
+
+    <a routerLink="/matches" class="card quick-tile">
+      <div class="quick-icon amber">
+        <app-icon name="users" [size]="20" />
+      </div>
+      <strong>Partidos</strong>
+      <small>{{ openMatchesCount() }} con cupos</small>
+    </a>
+
+    <a routerLink="/tournaments" class="card quick-tile">
+      <div class="quick-icon red">
+        <app-icon name="trophy" [size]="20" />
+      </div>
+      <strong>Torneos</strong>
+      <small>{{ tournamentsCount() }} activos</small>
+    </a>
+  </section>
+
+  <section class="featured-section">
+    <div class="section-row">
+      <h2 class="section-title">Canchas recomendadas</h2>
+      <a routerLink="/explore" class="accent-link">Ver todas</a>
+    </div>
+
+    <div class="featured-list">
+      @for (court of featuredCourts(); track court.id) {
+        <article class="card court-row">
+          <div class="court-info">
+            <span class="badge badge-muted">{{ court.disciplineName }}</span>
+            <h3 class="court-venue">{{ court.venueName }}</h3>
+            <p class="court-sub">{{ court.name }} · {{ court.neighborhood }}</p>
+            <strong class="court-price">
+              {{ court.pricePerHour | copCurrency }}/h
+            </strong>
+          </div>
+          <a
+            routerLink="/bookings/new"
+            [queryParams]="{ courtId: court.id }"
+            class="pill-btn lime-pill"
+          >
+            Reservar
+          </a>
+        </article>
+      }
+    </div>
+  </section>
+</div>

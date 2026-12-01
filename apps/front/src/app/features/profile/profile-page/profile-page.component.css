@@ -1,0 +1,154 @@
+.profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.avatar-circle {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--accent-lime);
+  color: var(--accent-lime-text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.profile-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.profile-name {
+  margin: 0;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.profile-email {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.stat-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 8px;
+}
+
+.stat-box strong {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.35rem;
+  color: var(--accent-lime);
+}
+
+.stat-box span {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.admin-promo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-color: rgba(163, 230, 53, 0.35);
+}
+
+.admin-promo-head {
+  display: flex;
+}
+
+.admin-promo-title {
+  margin: 0;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+
+.admin-promo-desc {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.settings-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.role-row {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.setting-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.setting-info strong {
+  font-size: 0.86rem;
+}
+
+.setting-info small {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.role-pills {
+  display: flex;
+  gap: 6px;
+}
+
+.pill-btn.is-on {
+  background: var(--accent-lime);
+  color: var(--accent-lime-text);
+  border-color: transparent;
+}
+
+.logout-btn {
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}

@@ -1,0 +1,253 @@
+<div class="page-container">
+  <header class="admin-header">
+    <div>
+      <span class="badge badge-lime">Rol Exclusivo Administrador</span>
+      <h1 class="page-title admin-title">Administración del Club</h1>
+    </div>
+    <a routerLink="/explore" class="accent-link">Ver catálogo</a>
+  </header>
+
+  <section class="card admin-section">
+    <h2 class="section-heading">
+      <app-icon name="plus-circle" [size]="19" />
+      <span>Registrar cancha, horarios y tarifas</span>
+    </h2>
+
+    @if (courtError()) {
+      <div class="alert-box alert-error" role="alert">
+        <app-icon name="alert-triangle" [size]="18" />
+        <span>{{ courtError() }}</span>
+      </div>
+    }
+
+    <form
+      class="admin-form"
+      [formGroup]="courtForm"
+      (ngSubmit)="saveCourt()"
+      novalidate
+    >
+      <div class="field-group">
+        <label for="court-name" class="field-label">
+          Nombre de la cancha (obligatorio)
+        </label>
+        <input
+          id="court-name"
+          type="text"
+          formControlName="name"
+          placeholder="Ej. Cancha 3 Cristal Panorámica"
+          class="field-input"
+          [class.is-invalid]="showCourtError('name')"
+        />
+        @if (showCourtError('name')) {
+          <span class="field-error">Este campo es obligatorio</span>
+        }
+      </div>
+
+      <div class="two-cols">
+        <div class="field-group">
+          <label for="court-discipline" class="field-label">Disciplina</label>
+          <select
+            id="court-discipline"
+            formControlName="disciplineId"
+            class="field-select"
+          >
+            @for (sport of catalogService.disciplines(); track sport.id) {
+              <option [value]="sport.id">{{ sport.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="court-venue" class="field-label">Sede</label>
+          <input
+            id="court-venue"
+            type="text"
+            formControlName="venueName"
+            placeholder="Pádel Club Zona T"
+            class="field-input"
+            [class.is-invalid]="showCourtError('venueName')"
+          />
+          @if (showCourtError('venueName')) {
+            <span class="field-error">Este campo es obligatorio</span>
+          }
+        </div>
+      </div>
+
+      <div class="two-cols">
+        <div class="field-group">
+          <label for="court-schedule" class="field-label">
+            Horario de atención
+          </label>
+          <input
+            id="court-schedule"
+            type="text"
+            formControlName="schedule"
+            placeholder="06:00 - 23:00"
+            class="field-input"
+            [class.is-invalid]="showCourtError('schedule')"
+          />
+          @if (showCourtError('schedule')) {
+            <span class="field-error">Este campo es obligatorio</span>
+          }
+        </div>
+
+        <div class="field-group">
+          <label for="court-price" class="field-label">
+            Tarifa por hora COP (&gt; 0)
+          </label>
+          <input
+            id="court-price"
+            type="number"
+            formControlName="pricePerHour"
+            min="1"
+            class="field-input"
+            [class.is-invalid]="showCourtError('pricePerHour')"
+          />
+          @if (showCourtError('pricePerHour')) {
+            @if (courtForm.controls.pricePerHour.errors?.['required']) {
+              <span class="field-error">Este campo es obligatorio</span>
+            } @else {
+              <span class="field-error">La tarifa debe ser mayor que 0</span>
+            }
+          }
+        </div>
+      </div>
+
+      @if (courtSavedMessage()) {
+        <div class="alert-box alert-success" role="status">
+          <app-icon name="check-circle" [size]="18" />
+          <span>{{ courtSavedMessage() }}</span>
+        </div>
+      }
+
+      <button type="submit" class="btn-lime">Guardar cancha</button>
+    </form>
+  </section>
+
+  <section class="card admin-section">
+    <h2 class="section-heading">
+      <app-icon name="trophy" [size]="19" />
+      <span>Crear un torneo (2 a 64 cupos)</span>
+    </h2>
+
+    <form
+      class="admin-form"
+      [formGroup]="tournamentForm"
+      (ngSubmit)="publishTournament()"
+      novalidate
+    >
+      <div class="field-group">
+        <label for="tour-name" class="field-label">Nombre del torneo</label>
+        <input
+          id="tour-name"
+          type="text"
+          formControlName="name"
+          placeholder="Ej. Copa Fin de Año CanchApp"
+          class="field-input"
+          [class.is-invalid]="showTournamentError('name')"
+        />
+        @if (showTournamentError('name')) {
+          <span class="field-error">Este campo es obligatorio</span>
+        }
+      </div>
+
+      <div class="two-cols">
+        <div class="field-group">
+          <label for="tour-discipline" class="field-label">Disciplina</label>
+          <select
+            id="tour-discipline"
+            formControlName="disciplineId"
+            class="field-select"
+          >
+            @for (sport of catalogService.disciplines(); track sport.id) {
+              <option [value]="sport.id">{{ sport.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="tour-date" class="field-label">Fecha futura</label>
+          <input
+            id="tour-date"
+            type="date"
+            formControlName="isoDate"
+            [min]="tomorrowIso"
+            class="field-input"
+            [class.is-invalid]="showTournamentError('isoDate')"
+          />
+          @if (showTournamentError('isoDate')) {
+            @if (tournamentForm.controls.isoDate.errors?.['required']) {
+              <span class="field-error">Este campo es obligatorio</span>
+            } @else {
+              <span class="field-error">
+                La fecha debe ser posterior a hoy
+              </span>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="tour-venue" class="field-label">Sede</label>
+        <input
+          id="tour-venue"
+          type="text"
+          formControlName="venueName"
+          placeholder="Golazo F5 Chicó"
+          class="field-input"
+          [class.is-invalid]="showTournamentError('venueName')"
+        />
+        @if (showTournamentError('venueName')) {
+          <span class="field-error">Este campo es obligatorio</span>
+        }
+      </div>
+
+      <div class="two-cols">
+        <div class="field-group">
+          <label for="tour-prize" class="field-label">Premio económico</label>
+          <input
+            id="tour-prize"
+            type="number"
+            formControlName="prize"
+            min="1"
+            class="field-input"
+            [class.is-invalid]="showTournamentError('prize')"
+          />
+          @if (showTournamentError('prize')) {
+            <span class="field-error">Ingresa un premio válido (&gt; 0)</span>
+          }
+        </div>
+
+        <div class="field-group">
+          <label for="tour-spots" class="field-label">
+            Cupos (Entero 2 a 64)
+          </label>
+          <input
+            id="tour-spots"
+            type="number"
+            formControlName="spots"
+            min="2"
+            max="64"
+            class="field-input"
+            [class.is-invalid]="showTournamentError('spots')"
+          />
+          @if (showTournamentError('spots')) {
+            <span class="field-error">Debe ser un entero entre 2 y 64</span>
+          }
+        </div>
+      </div>
+
+      @if (tournamentSavedMessage()) {
+        <div class="alert-box alert-success" role="status">
+          <app-icon name="check-circle" [size]="18" />
+          <div class="saved-row">
+            <span>{{ tournamentSavedMessage() }}</span>
+            <a routerLink="/tournaments" class="accent-link">Ver torneos</a>
+          </div>
+        </div>
+      }
+
+      <button type="submit" class="btn-white">Publicar torneo</button>
+    </form>
+  </section>
+</div>
