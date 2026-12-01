@@ -65,10 +65,12 @@
       }
     },
     "test": {
-      "executor": "@angular/build:unit-test",
+      "executor": "nx:run-commands",
       "options": {
-        "watch": false
-      }
+        "command": "npx vitest run --coverage",
+        "cwd": "apps/front"
+      },
+      "outputs": ["{workspaceRoot}/apps/front/coverage/front"]
     },
     "serve-static": {
       "continuous": true,
