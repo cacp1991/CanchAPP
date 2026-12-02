@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AppBottomNav } from './app-bottom-nav.component';
 
@@ -16,28 +17,30 @@ describe('AppBottomNav', () => {
   });
 
   it('should filter admin items when isAdmin is false', () => {
-    component.isAdmin = false;
+    fixture.componentRef.setInput('isAdmin', false);
     fixture.detectChanges();
     const adminItems = component.items().filter((i) => i.adminOnly);
     expect(adminItems.length).toBe(0);
   });
 
   it('should include admin items when isAdmin is true', () => {
-    component.isAdmin = true;
+    fixture.componentRef.setInput('isAdmin', true);
     fixture.detectChanges();
     const adminItems = component.items().filter((i) => i.adminOnly);
     expect(adminItems.length).toBeGreaterThan(0);
   });
 
-  it('should emit routeChange when item is selected', () => {
-    spyOn(component.routeChange, 'set');
+  it('should emit routeChange and routeSelected when item is selected', () => {
+    const setSpy = vi.spyOn(component.routeChange, 'set');
+    const selectedSpy = vi.spyOn(component.routeSelected, 'emit');
     component.onItemSelect('/explorar');
-    expect(component.routeChange.set).toHaveBeenCalledWith('/explorar');
+    expect(setSpy).toHaveBeenCalledWith('/explorar');
+    expect(selectedSpy).toHaveBeenCalledWith('/explorar');
   });
 
   it('should detect active route correctly', () => {
-    component.activeRoute = '/reservas';
-    expect(component.isItemActive('/reservas')).toBeTrue();
-    expect(component.isItemActive('/explorar')).toBeFalse();
+    fixture.componentRef.setInput('activeRoute', '/reservas');
+    expect(component.isItemActive('/reservas')).toBe(true);
+    expect(component.isItemActive('/explorar')).toBe(false);
   });
 });

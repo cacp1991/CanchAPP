@@ -1,6 +1,9 @@
 import { Component, computed, inject, input, model } from '@angular/core';
 import { SelectButtonModule } from 'primeng/selectbutton';
-import type { AppSlotGridVariant } from './interfaz/app-slot-grid.interfaz';
+import type {
+  AppSlotGridItem,
+  AppSlotGridVariant,
+} from './interfaz/app-slot-grid.interfaz';
 import {
   APP_SLOT_GRID_DEFAULTS,
   APP_SLOT_GRID_DEFAULT_SLOTS,
@@ -24,9 +27,7 @@ import { AppSlotGridService } from './services/app-slot-grid.service';
 export class AppSlotGrid {
   private readonly gridService = inject(AppSlotGridService);
 
-  readonly items = input<
-    Array<{ label: string; value: unknown; disabled?: boolean }>
-  >([]);
+  readonly items = input<AppSlotGridItem[]>([]);
   readonly columns = input<number>(3);
   readonly activeBgColor = input<string>(APP_SLOT_GRID_DEFAULTS.activeBgColor);
   readonly activeTextColor = input<string>(

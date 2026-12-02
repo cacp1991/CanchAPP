@@ -3,6 +3,8 @@
  * Barra inferior persistente con p-badge de notificaciones y rol Admin.
  */
 
+export type AppBottomNavVariant = 'bar' | 'floating';
+
 export interface AppBottomNavInputs {
   /** Ruta activa actual */
   activeRoute: string;
@@ -12,6 +14,8 @@ export interface AppBottomNavInputs {
   isAdmin?: boolean;
   /** Contador de notificaciones no leídas */
   unreadCount?: number;
+  /** Variante visual: barra fija completa o cápsula flotante */
+  variant?: AppBottomNavVariant;
 }
 
 export interface AppBottomNavOutputs {

@@ -25,6 +25,13 @@
   border-radius: 9999px;
 }
 
+:host ::ng-deep .p-button.btn-compact {
+  min-height: 38px;
+  padding: 0.45rem 1.05rem;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+
 :host ::ng-deep .p-button.btn-glow:not(:disabled) {
   box-shadow: 0 0 24px rgba(163, 230, 53, 0.35);
 }

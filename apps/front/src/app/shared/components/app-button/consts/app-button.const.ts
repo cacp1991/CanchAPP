@@ -23,6 +23,7 @@ export const APP_BUTTON_DEFAULTS: Required<AppButtonInputs> = {
   glow: false,
   iconColor: '',
   svgIcon: '',
+  compact: false,
 };
 
 /** Mapeo de variantes a colores (según tokens del documento de especificación) */

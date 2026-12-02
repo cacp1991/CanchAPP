@@ -7,7 +7,7 @@
   [fluid]="fullWidth()"
   [rounded]="rounded()"
   [style]="styles()"
-  [styleClass]="glow() ? 'btn-glow' : ''"
+  [styleClass]="(glow() ? 'btn-glow ' : '') + (compact() ? 'btn-compact' : '')"
   (onClick)="handleClick($event)"
 >
   @if (svgIcon() === 'fingerprint') {

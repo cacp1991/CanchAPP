@@ -55,4 +55,3 @@ export interface AuthOperationResult {
   banner: AuthBannerState;
   user?: Omit<AuthUser, 'password'>;
 }
-

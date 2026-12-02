@@ -13,6 +13,7 @@ export const APP_STATUS_BANNER_DEFAULTS: Required<
   icon: 'pi pi-info-circle',
   bgColor: '',
   timestamp: '',
+  actionLabel: '',
 };
 
 /** Mapeo de severidad a colores (según tokens del documento de especificación) */

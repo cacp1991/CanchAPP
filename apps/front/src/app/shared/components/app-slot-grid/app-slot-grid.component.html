@@ -1,6 +1,7 @@
 <div
   class="slot-grid"
   [class.pill]="variant() === 'pill'"
+  [class.slots]="variant() === 'slots'"
   [style.gridTemplateColumns]="'repeat(' + columns() + ', 1fr)'"
 >
   @for (item of items(); track item.value) {
@@ -14,7 +15,10 @@
       [disabled]="item.disabled"
       (click)="!item.disabled ? onItemSelect(item.value) : null"
     >
-      {{ item.label }}
+      <span class="slot-label">{{ item.label }}</span>
+      @if (item.sublabel) {
+        <span class="slot-sublabel">{{ item.sublabel }}</span>
+      }
     </button>
   } @empty {
     <div class="slot-empty">No hay franjas disponibles</div>

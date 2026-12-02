@@ -8,8 +8,10 @@ import {
 import { AppButton } from '../../../../shared/components/app-button/app-button.component';
 import { AppConfirmModal } from '../../../../shared/components/app-confirm-modal/app-confirm-modal.component';
 import { AppFormField } from '../../../../shared/components/app-form-field/app-form-field.component';
+import { AppSidebarNav } from '../../../../shared/components/app-sidebar-nav/app-sidebar-nav.component';
 import { AppSlotGrid } from '../../../../shared/components/app-slot-grid/app-slot-grid.component';
 import { AppStatusBanner } from '../../../../shared/components/app-status-banner/app-status-banner.component';
+import { ComponentsPasswordRecoveryComponent } from '../components-password-recovery/components-password-recovery.component';
 import {
   AUTH_BRAND,
   AUTH_COLORS,
@@ -18,7 +20,7 @@ import {
   AUTH_MODAL_DEFAULTS,
   AUTH_MODAL_PRESETS,
   AUTH_PATTERNS,
-  AUTH_ROLES,
+  AUTH_REGISTER_PRESETS,
   AUTH_TABS,
 } from './consts/auth.const';
 import type {
@@ -39,15 +41,20 @@ import { AuthService } from './services/auth.service';
   standalone: true,
   imports: [
     ReactiveFormsModule,
+    AppSidebarNav,
     AppSlotGrid,
     AppButton,
     AppFormField,
     AppStatusBanner,
     AppConfirmModal,
+    ComponentsPasswordRecoveryComponent,
   ],
   templateUrl: './auth.component.html',
   styleUrl: './auth.component.css',
   providers: [AuthService],
+  host: {
+    '(document:keydown.escape)': 'closeRecoveryOverlay()',
+  },
 })
 export class AuthComponent {
   protected readonly authService = inject(AuthService);
@@ -56,12 +63,15 @@ export class AuthComponent {
   protected readonly colors = AUTH_COLORS;
   protected readonly labels = AUTH_LABELS;
   protected readonly tabs = AUTH_TABS;
-  protected readonly roles = AUTH_ROLES;
   protected readonly errorMaps = AUTH_ERROR_MAPS;
 
   readonly activeTab = signal<AuthTab>('login');
   readonly banner = signal<AuthBannerState | null>(null);
+  readonly registerBanner = signal<AuthBannerState | null>(null);
+  readonly showValidationsDemo = signal<boolean>(false);
+  readonly showRequiredBanner = signal<boolean>(false);
   readonly modal = signal<AuthModalState>(AUTH_MODAL_DEFAULTS);
+  readonly showRecoveryOverlay = signal<boolean>(false);
 
   readonly loginForm = new FormGroup({
     email: new FormControl<string>('', {
@@ -122,11 +132,31 @@ export class AuthComponent {
     const nextTab: AuthTab = value === 'register' ? 'register' : 'login';
     this.activeTab.set(nextTab);
     this.banner.set(null);
+    this.registerBanner.set(null);
+    this.showValidationsDemo.set(false);
+    this.showRequiredBanner.set(false);
   }
 
-  onRoleChange(value: unknown): void {
-    const nextRole: UserRole = value === 'admin' ? 'admin' : 'deportista';
-    this.registerForm.controls.role.setValue(nextRole);
+  onShowValidationsDemo(): void {
+    this.registerBanner.set(null);
+    this.showRequiredBanner.set(false);
+    this.showValidationsDemo.set(true);
+    this.registerForm.patchValue({ ...AUTH_REGISTER_PRESETS.invalid });
+    Object.values(this.registerForm.controls).forEach((ctrl) => {
+      ctrl.markAsDirty();
+      ctrl.markAsTouched();
+    });
+    this.registerForm.updateValueAndValidity();
+  }
+
+  onFillValidRegisterData(): void {
+    this.showValidationsDemo.set(false);
+    this.showRequiredBanner.set(false);
+    this.registerBanner.set(null);
+    this.registerForm.patchValue({ ...AUTH_REGISTER_PRESETS.valid });
+    this.registerForm.markAsPristine();
+    this.registerForm.markAsUntouched();
+    this.registerForm.updateValueAndValidity();
   }
 
   onLoginSubmit(): void {
@@ -143,6 +173,10 @@ export class AuthComponent {
   onRegisterSubmit(): void {
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
+      const hasRequired = Object.values(this.registerForm.controls).some(
+        (ctrl) => !!ctrl.errors?.['required'],
+      );
+      this.showRequiredBanner.set(hasRequired);
       return;
     }
 
@@ -153,17 +187,9 @@ export class AuthComponent {
       password,
       role,
     });
-    this.banner.set(result.banner);
-
-    if (result.ok) {
-      this.registerForm.reset({
-        fullName: '',
-        email: '',
-        password: '',
-        confirmPassword: '',
-        role: 'deportista',
-      });
-    }
+    this.showValidationsDemo.set(false);
+    this.showRequiredBanner.set(false);
+    this.registerBanner.set(result.banner);
   }
 
   onSimulateError(): void {
@@ -174,6 +200,14 @@ export class AuthComponent {
   onGuestExplore(): void {
     const result = this.authService.enterGuestMode();
     this.banner.set(result.banner);
+  }
+
+  goToRecovery(): void {
+    this.showRecoveryOverlay.set(true);
+  }
+
+  closeRecoveryOverlay(): void {
+    this.showRecoveryOverlay.set(false);
   }
 
   openModal(kind: Exclude<AuthModalKind, null>): void {

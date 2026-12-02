@@ -22,18 +22,24 @@ app-media-card/
 ## Inputs (`input()`)
 | Entrada | Tipo | Por defecto | Descripción |
 |---|---|---|---|
-| `variant` | `'discipline' \| 'venue' \| 'match' \| 'tournament'` | `'discipline'` | Variante visual |
+| `variant` | `'discipline' \| 'venue' \| 'match' \| 'match-hero' \| 'tournament' \| 'tournament-hero' \| 'reservation'` | `'discipline'` | Variante visual |
 | `title` | `string` | `''` | Título de la tarjeta |
 | `subtitle` | `string` | `''` | Subtítulo |
 | `imageUrl` | `string` | `''` | URL de la imagen |
 | `badgeText` | `string` | `''` | Texto del badge |
 | `badgeColor` | `string` | `#94A3B8` | Color del badge |
 | `actionLabel` | `string` | `''` | Etiqueta del botón de acción |
+| `eyebrow` | `string` | `''` | Código/disciplina superior (variante `reservation`) |
+| `highlightText` | `string` | `''` | Texto destacado en verde lima (ej. precio COP) |
+| `badgeBgColor` | `string` | `''` | Fondo personalizado del badge |
+| `badgeTextColor` | `string` | `''` | Color del texto del badge |
+| `badgeBorderColor` | `string` | `''` | Color del borde del badge |
 
-## Outputs (`model()`)
+## Outputs (`model()` / `output()`)
 | Salida | Tipo | Descripción |
 |---|---|---|
-| `onAction` | `boolean` | Emite `true` al pulsar acción |
+| `onAction` | `model<boolean>` | Emite `true` al pulsar acción |
+| `actionClicked` | `output<void>` | Emite evento al pulsar acción |
 
 ## Variantes predefinidas
 `discipline`, `venue`, `match`, `tournament` con colores de badge distintos.

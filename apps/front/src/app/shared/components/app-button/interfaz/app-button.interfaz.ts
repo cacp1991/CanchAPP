@@ -37,6 +37,8 @@ export interface AppButtonInputs {
   iconColor?: string;
   /** Ícono SVG integrado (ej. huella biométrica) */
   svgIcon?: AppButtonSvgIcon;
+  /** Variante compacta para píldoras pequeñas (+ Nueva, Cancelar reserva) */
+  compact?: boolean;
 }
 
 export interface AppButtonOutputs {
