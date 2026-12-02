@@ -1,0 +1,29 @@
+<div class="media-card" [class.variant]="variant()">
+  @if (resolvedImageUrl()) {
+    <img class="media-card-image" [src]="resolvedImageUrl()" [alt]="title()" />
+  }
+
+  <div class="media-card-content">
+    <div class="media-card-header">
+      <h3 class="media-card-title">{{ title() }}</h3>
+      @if (badgeText()) {
+        <span
+          class="media-card-badge"
+          [style.backgroundColor]="styles().badgeColor"
+        >
+          {{ badgeText() }}
+        </span>
+      }
+    </div>
+
+    @if (subtitle()) {
+      <p class="media-card-subtitle">{{ subtitle() }}</p>
+    }
+
+    @if (hasAction()) {
+      <button class="media-card-action" (click)="onCardAction()">
+        {{ actionLabel() }}
+      </button>
+    }
+  </div>
+</div>

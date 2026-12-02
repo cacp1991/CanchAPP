@@ -1,0 +1,18 @@
+:host {
+  display: inline-block;
+}
+
+:host ::ng-deep .p-button {
+  border-radius: 8px;
+  font-weight: 600;
+  transition: opacity 0.2s ease;
+}
+
+:host ::ng-deep .p-button:not(:disabled):hover {
+  opacity: 0.9;
+}
+
+:host ::ng-deep .p-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

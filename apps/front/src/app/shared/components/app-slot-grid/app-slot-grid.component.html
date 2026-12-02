@@ -1,0 +1,18 @@
+<div class="slot-grid" [style.gridTemplateColumns]="'repeat(' + columns() + ', 1fr)'">
+  @for (item of items(); track item.value) {
+    <button
+      class="slot-item"
+      [class.disabled]="item.disabled"
+      [class.selected]="isItemSelected(item.value)"
+      [style.backgroundColor]="resolveItemBgColor(item, item.value)"
+      [style.color]="isItemSelected(item.value) ? activeTextColor() : ''"
+      [disabled]="item.disabled"
+      (click)="!item.disabled ? onItemSelect(item.value) : null"
+    >
+      {{ item.label }}
+    </button>
+  }
+  @empty {
+    <div class="slot-empty">No hay franjas disponibles</div>
+  }
+</div>

@@ -1,0 +1,54 @@
+.status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border-left: 4px solid;
+  background: #151C2C;
+  color: #F8FAFC;
+  font-size: 0.875rem;
+}
+
+.banner-icon {
+  font-size: 1.25rem;
+  margin-inline-end: 0.75rem;
+  flex-shrink: 0;
+}
+
+.banner-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.banner-title {
+  font-weight: 600;
+  margin: 0 0 0.25rem 0;
+  color: #F8FAFC;
+}
+
+.banner-detail {
+  font-size: 0.8125rem;
+  color: #94A3B8;
+  margin: 0;
+}
+
+.banner-timestamp {
+  font-size: 0.75rem;
+  color: #94A3B8;
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.banner-close {
+  background: none;
+  border: none;
+  color: #94A3B8;
+  cursor: pointer;
+  padding: 0.25rem;
+  line-height: 1;
+}
+
+.banner-close:hover {
+  color: #F8FAFC;
+}

@@ -1,0 +1,15 @@
+<div class="status-banner" [style]="styles()">
+  @if (icon()) {
+    <i class="banner-icon" [class]="icon()" [style.color]="accentColor()" aria-hidden="true"></i>
+  }
+  <div class="banner-content">
+    <div class="banner-title">{{ title() }}</div>
+    @if (detail()) {
+      <div class="banner-detail">{{ detail() }}</div>
+    }
+  </div>
+  @if (formattedTimestamp()) {
+    <span class="banner-timestamp">{{ formattedTimestamp() }}</span>
+  }
+  <button class="banner-close" (click)="close()">&times;</button>
+</div>

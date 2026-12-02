@@ -1,0 +1,52 @@
+<div class="form-field-wrapper" [class]="type()">
+  <label class="form-field-label">
+    @if (accentColor()) {
+      <span class="accent-bar" [style.backgroundColor]="accentColor()"></span>
+    }
+    {{ label() }}
+  </label>
+
+  <div class="form-field-control">
+    @if (type() === 'password') {
+      <p-password
+        [formControl]="formControl()"
+        [feedback]="false"
+        [toggleMask]="true"
+        [fluid]="true"
+        [placeholder]="placeholder()"
+      ></p-password>
+    } @else if (type() === 'date') {
+      <p-datepicker
+        [formControl]="formControl()"
+        [minDate]="minDateValue()"
+        dateFormat="yy-mm-dd"
+        [showIcon]="true"
+        [fluid]="true"
+        appendTo="body"
+        [placeholder]="placeholder()"
+      ></p-datepicker>
+    } @else if (type() === 'select') {
+      <p-select
+        [formControl]="formControl()"
+        [options]="options()"
+        optionLabel="label"
+        optionValue="value"
+        [fluid]="true"
+        appendTo="body"
+        [placeholder]="placeholder()"
+      ></p-select>
+    } @else {
+      <input
+        pInputText
+        [type]="type() === 'number' ? 'number' : 'text'"
+        [formControl]="formControl()"
+        [placeholder]="placeholder()"
+        class="form-text-input"
+      />
+    }
+  </div>
+
+  @if (showError()) {
+    <small class="error-text">{{ errorText() }}</small>
+  }
+</div>
