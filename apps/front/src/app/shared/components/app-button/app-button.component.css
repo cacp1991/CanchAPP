@@ -2,17 +2,44 @@
   display: inline-block;
 }
 
+:host(.full-width) {
+  display: block;
+  width: 100%;
+}
+
 :host ::ng-deep .p-button {
+  min-height: 48px;
+  padding-inline: 1rem;
   border-radius: 8px;
-  font-weight: 600;
-  transition: opacity 0.2s ease;
+  font-size: clamp(0.85rem, 3.5vw, 0.95rem);
+  font-weight: 700;
+  gap: 0.625rem;
+  justify-content: center;
+  transition:
+    opacity 0.2s ease,
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
+}
+
+:host ::ng-deep .p-button.p-button-rounded {
+  border-radius: 9999px;
+}
+
+:host ::ng-deep .p-button.btn-glow:not(:disabled) {
+  box-shadow: 0 0 24px rgba(163, 230, 53, 0.35);
 }
 
 :host ::ng-deep .p-button:not(:disabled):hover {
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 :host ::ng-deep .p-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.btn-svg-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
 }

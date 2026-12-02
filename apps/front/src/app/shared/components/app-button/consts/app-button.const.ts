@@ -1,4 +1,7 @@
-import type { AppButtonInputs, AppButtonVariant } from '../interfaz/app-button.interfaz';
+import type {
+  AppButtonInputs,
+  AppButtonVariant,
+} from '../interfaz/app-button.interfaz';
 
 /**
  * Valores por defecto y constantes del componente <app-button>.
@@ -14,6 +17,12 @@ export const APP_BUTTON_DEFAULTS: Required<AppButtonInputs> = {
   borderColor: '',
   loading: false,
   disabled: false,
+  buttonType: 'button',
+  fullWidth: false,
+  rounded: false,
+  glow: false,
+  iconColor: '',
+  svgIcon: '',
 };
 
 /** Mapeo de variantes a colores (según tokens del documento de especificación) */

@@ -14,7 +14,8 @@ export class AppButtonService {
     return {
       backgroundColor: inputs.bgColor ?? APP_BUTTON_DEFAULTS.bgColor,
       color: inputs.textColor ?? APP_BUTTON_DEFAULTS.textColor,
-      borderColor: inputs.borderColor || undefined,
+      borderColor: inputs.borderColor || inputs.bgColor || undefined,
+      width: inputs.fullWidth ? '100%' : undefined,
     };
   }
 

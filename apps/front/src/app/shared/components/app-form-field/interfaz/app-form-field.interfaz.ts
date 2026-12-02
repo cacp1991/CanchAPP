@@ -4,8 +4,8 @@
  */
 
 export interface AppFormFieldInputs {
-  /** Tipo de control PrimeNG: text | password | number | date | select */
-  type: 'text' | 'password' | 'number' | 'date' | 'select';
+  /** Tipo de control PrimeNG: text | email | password | number | date | select */
+  type: AppFormFieldType;
   /** Etiqueta visible del campo */
   label: string;
   /** Control de formulario reactivo (FormControl) */
@@ -18,6 +18,14 @@ export interface AppFormFieldInputs {
   options?: Array<{ label: string; value: unknown }>;
   /** Mapa de mensajes de error por tipo de validación */
   errorMap?: Record<string, string>;
+  /** Placeholder personalizado (prioritario sobre el valor por tipo) */
+  placeholder?: string;
+  /** Ícono de PrimeIcons a la izquierda del campo */
+  icon?: string;
+  /** Activa bordes suaves tipo cápsula/tarjeta del mockup */
+  rounded?: boolean;
+  /** Atributo autocomplete HTML */
+  autocomplete?: string;
 }
 
 export interface AppFormFieldOutputs {
@@ -25,4 +33,5 @@ export interface AppFormFieldOutputs {
   valueChange: unknown;
 }
 
-export type AppFormFieldType = 'text' | 'password' | 'number' | 'date' | 'select';
+export type AppFormFieldType =
+  'text' | 'email' | 'password' | 'number' | 'date' | 'select';

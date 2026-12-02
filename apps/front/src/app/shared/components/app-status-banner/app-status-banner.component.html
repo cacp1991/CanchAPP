@@ -1,6 +1,11 @@
 <div class="status-banner" [style]="styles()">
   @if (icon()) {
-    <i class="banner-icon" [class]="icon()" [style.color]="accentColor()" aria-hidden="true"></i>
+    <i
+      class="banner-icon"
+      [class]="icon()"
+      [style.color]="accentColor()"
+      aria-hidden="true"
+    ></i>
   }
   <div class="banner-content">
     <div class="banner-title">{{ title() }}</div>
@@ -11,5 +16,14 @@
   @if (formattedTimestamp()) {
     <span class="banner-timestamp">{{ formattedTimestamp() }}</span>
   }
-  <button class="banner-close" (click)="close()">&times;</button>
+  @if (dismissible()) {
+    <button
+      type="button"
+      class="banner-close"
+      aria-label="Cerrar aviso"
+      (click)="close()"
+    >
+      &times;
+    </button>
+  }
 </div>

@@ -25,10 +25,11 @@ export class AppSlotGridService {
   resolveItemBgColor(
     item: { disabled?: boolean },
     selected: boolean,
-    inputs: Partial<AppSlotGridInputs>
+    inputs: Partial<AppSlotGridInputs>,
   ): string {
     if (item.disabled) return '#2A354D';
-    if (selected) return inputs['activeBgColor'] ?? APP_SLOT_GRID_DEFAULTS['activeBgColor'];
+    if (selected)
+      return inputs['activeBgColor'] ?? APP_SLOT_GRID_DEFAULTS['activeBgColor'];
     return '';
   }
 }

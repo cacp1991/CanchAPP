@@ -1,11 +1,21 @@
-import { Component, input, model, computed } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  model,
+  output,
+} from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import type {
-  AppButtonInputs,
-  AppButtonOutputs,
+  AppButtonSvgIcon,
+  AppButtonType,
   AppButtonVariant,
 } from './interfaz/app-button.interfaz';
-import { APP_BUTTON_DEFAULTS, APP_BUTTON_VARIANTS } from './consts/app-button.const';
+import {
+  APP_BUTTON_DEFAULTS,
+  APP_BUTTON_VARIANTS,
+} from './consts/app-button.const';
 import { AppButtonService } from './services/app-button.service';
 
 /**
@@ -21,8 +31,13 @@ import { AppButtonService } from './services/app-button.service';
   templateUrl: './app-button.component.html',
   styleUrl: './app-button.component.css',
   providers: [AppButtonService],
+  host: {
+    '[class.full-width]': 'fullWidth()',
+  },
 })
 export class AppButton {
+  private readonly buttonService = inject(AppButtonService);
+
   /** Entradas tipadas según la interfaz del componente */
   readonly label = input<string>(APP_BUTTON_DEFAULTS.label);
   readonly icon = input<string>(APP_BUTTON_DEFAULTS.icon ?? '');
@@ -31,31 +46,49 @@ export class AppButton {
   readonly borderColor = input<string>(APP_BUTTON_DEFAULTS.borderColor);
   readonly loading = input<boolean>(APP_BUTTON_DEFAULTS.loading);
   readonly disabled = input<boolean>(APP_BUTTON_DEFAULTS.disabled);
+  readonly buttonType = input<AppButtonType>(APP_BUTTON_DEFAULTS.buttonType);
+  readonly fullWidth = input<boolean>(APP_BUTTON_DEFAULTS.fullWidth);
+  readonly rounded = input<boolean>(APP_BUTTON_DEFAULTS.rounded);
+  readonly glow = input<boolean>(APP_BUTTON_DEFAULTS.glow);
+  readonly iconColor = input<string>(APP_BUTTON_DEFAULTS.iconColor);
+  readonly svgIcon = input<AppButtonSvgIcon>(APP_BUTTON_DEFAULTS.svgIcon);
 
-  /** Emite el clic del botón */
+  /** Emite el clic del botón (compatibilidad two-way y evento directo) */
   readonly onClick = model<boolean>(false);
+  readonly clicked = output<MouseEvent>();
 
   /** Estilos computados por el servicio a partir de los inputs actuales */
   readonly styles = computed(() =>
-    new AppButtonService().computeStyles({
+    this.buttonService.computeStyles({
       bgColor: this.bgColor(),
       textColor: this.textColor(),
       borderColor: this.borderColor(),
-    })
+      fullWidth: this.fullWidth(),
+    }),
   );
 
   /** Estado de carga resuelto */
   readonly isLoading = computed(() =>
-    new AppButtonService().isLoading({ loading: this.loading() })
+    this.buttonService.isLoading({ loading: this.loading() }),
   );
 
   /** Estado deshabilitado resuelto */
   readonly isDisabled = computed(() =>
-    new AppButtonService().isDisabled({ disabled: this.disabled() })
+    this.buttonService.isDisabled({ disabled: this.disabled() }),
   );
 
+  /** Alias para evitar colisión con la referencia de template #icon */
+  readonly iconClass = computed(() => this.icon());
+
+  handleClick(event: MouseEvent): void {
+    this.onClick.set(true);
+    this.clicked.emit(event);
+  }
+
   /** Resuelve una variante predefinida si se desea usar */
-  resolveVariant(variant?: AppButtonVariant): { bg: string; text: string } | undefined {
+  resolveVariant(
+    variant?: AppButtonVariant,
+  ): { bg: string; text: string } | undefined {
     return variant ? APP_BUTTON_VARIANTS[variant] : undefined;
   }
 }

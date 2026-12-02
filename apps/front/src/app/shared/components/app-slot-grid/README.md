@@ -27,6 +27,7 @@ app-slot-grid/
 | `activeBgColor` | `string` | `#A3E635` | Color de fondo del ítem activo |
 | `activeTextColor` | `string` | `#0B0F17` | Color del texto del ítem activo |
 | `multiple` | `boolean` | `false` | Selección múltiple |
+| `variant` | `'grid' \| 'pill'` | `'grid'` | Variante de grilla o selector tipo píldora |
 
 ## Outputs (`model()`)
 | Salida | Tipo | Descripción |

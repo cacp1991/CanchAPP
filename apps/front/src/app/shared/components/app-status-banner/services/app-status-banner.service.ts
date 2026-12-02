@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import type { AppStatusBannerInputs } from '../interfaz/app-status-banner.interfaz';
-import { APP_STATUS_BANNER_DEFAULTS } from '../consts/app-status-banner.const';
 
 /**
  * Servicio de lógica reutilizable para <app-status-banner>.

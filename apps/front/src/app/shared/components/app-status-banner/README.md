@@ -28,11 +28,13 @@ app-status-banner/
 | `accentColor` | `string` | `#94A3B8` | Color de acento del borde / ícono |
 | `bgColor` | `string` | `''` | Color de fondo |
 | `timestamp` | `string` | `''` | Marca de tiempo |
+| `dismissible` | `boolean` | `true` | Muestra el botón para cerrar el banner |
 
-## Outputs (`model()`)
+## Outputs (`model()` / `output()`)
 | Salida | Tipo | Descripción |
 |---|---|---|
-| `onClose` | `boolean` | Emite `true` al cerrar el banner |
+| `onClose` | `model<boolean>` | Emite `true` al cerrar el banner |
+| `closed` | `output<void>` | Emite el cierre del banner |
 
 ## Severidades predefinidas
 `success`, `warn`, `error`, `info`. La severidad `warn` usa el tono amarillo `#EAB308` obligatorio para notificaciones de pago pendiente (CA-12.1).

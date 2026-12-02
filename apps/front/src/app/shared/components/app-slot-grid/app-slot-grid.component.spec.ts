@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AppSlotGrid } from './app-slot-grid.component';
 
@@ -16,31 +17,31 @@ describe('AppSlotGrid', () => {
   });
 
   it('should calculate rows correctly', () => {
-    component.items = [
+    fixture.componentRef.setInput('items', [
       { label: 'A', value: 'A' },
       { label: 'B', value: 'B' },
       { label: 'C', value: 'C' },
       { label: 'D', value: 'D' },
-    ];
-    component.columns = 2;
+    ]);
+    fixture.componentRef.setInput('columns', 2);
     fixture.detectChanges();
     expect(component.rows()).toBe(2);
   });
 
   it('should select single item', () => {
-    component.items = [{ label: 'A', value: 'A' }];
-    component.multiple = false;
+    fixture.componentRef.setInput('items', [{ label: 'A', value: 'A' }]);
+    fixture.componentRef.setInput('multiple', false);
     fixture.detectChanges();
     component.onItemSelect('A');
     expect(component.selectionChange()).toBe('A');
   });
 
   it('should toggle multiple selection', () => {
-    component.items = [
+    fixture.componentRef.setInput('items', [
       { label: 'A', value: 'A' },
       { label: 'B', value: 'B' },
-    ];
-    component.multiple = true;
+    ]);
+    fixture.componentRef.setInput('multiple', true);
     fixture.detectChanges();
     component.onItemSelect('A');
     component.onItemSelect('B');

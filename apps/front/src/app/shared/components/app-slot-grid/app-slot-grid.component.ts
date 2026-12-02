@@ -1,10 +1,6 @@
-import { Component, input, model, computed } from '@angular/core';
+import { Component, computed, inject, input, model } from '@angular/core';
 import { SelectButtonModule } from 'primeng/selectbutton';
-import type {
-  AppSlotGridInputs,
-  AppSlotGridOutputs,
-  AppSlotGridMode,
-} from './interfaz/app-slot-grid.interfaz';
+import type { AppSlotGridVariant } from './interfaz/app-slot-grid.interfaz';
 import {
   APP_SLOT_GRID_DEFAULTS,
   APP_SLOT_GRID_DEFAULT_SLOTS,
@@ -26,27 +22,30 @@ import { AppSlotGridService } from './services/app-slot-grid.service';
   providers: [AppSlotGridService],
 })
 export class AppSlotGrid {
-  private readonly gridService = new AppSlotGridService();
+  private readonly gridService = inject(AppSlotGridService);
 
-  readonly items = input<Array<{ label: string; value: unknown; disabled?: boolean }>>(
-    []
-  );
+  readonly items = input<
+    Array<{ label: string; value: unknown; disabled?: boolean }>
+  >([]);
   readonly columns = input<number>(3);
-  readonly activeBgColor = input<string>(APP_SLOT_GRID_DEFAULTS['activeBgColor']);
-  readonly activeTextColor = input<string>(APP_SLOT_GRID_DEFAULTS['activeTextColor']);
-  readonly multiple = input<boolean>(APP_SLOT_GRID_DEFAULTS['multiple']);
+  readonly activeBgColor = input<string>(APP_SLOT_GRID_DEFAULTS.activeBgColor);
+  readonly activeTextColor = input<string>(
+    APP_SLOT_GRID_DEFAULTS.activeTextColor,
+  );
+  readonly multiple = input<boolean>(APP_SLOT_GRID_DEFAULTS.multiple);
+  readonly variant = input<AppSlotGridVariant>(APP_SLOT_GRID_DEFAULTS.variant);
 
   readonly selectionChange = model<unknown | Array<unknown>>(undefined);
 
   readonly rows = computed(() =>
-    this.gridService.calculateRows(this.items().length, this.columns())
+    this.gridService.calculateRows(this.items().length, this.columns()),
   );
 
   readonly isMultiple = computed(() => this.multiple());
 
   onItemSelect(itemValue: unknown): void {
     if (this.isMultiple()) {
-      const current = this.selectionChange() as Array<unknown> ?? [];
+      const current = (this.selectionChange() as Array<unknown>) ?? [];
       const updated = current.includes(itemValue)
         ? current.filter((v) => v !== itemValue)
         : [...current, itemValue];
@@ -64,7 +63,7 @@ export class AppSlotGrid {
     return this.gridService.resolveItemBgColor(
       item,
       this.isItemSelected(itemValue),
-      { activeBgColor: this.activeBgColor() }
+      { activeBgColor: this.activeBgColor() },
     );
   }
 

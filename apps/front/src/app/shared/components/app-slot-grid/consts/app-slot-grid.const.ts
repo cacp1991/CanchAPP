@@ -4,10 +4,13 @@ import type { AppSlotGridInputs } from '../interfaz/app-slot-grid.interfaz';
  * Valores por defecto y constantes del componente <app-slot-grid>.
  */
 
-export const APP_SLOT_GRID_DEFAULTS: Required<Omit<AppSlotGridInputs, 'items' | 'columns'>> = {
+export const APP_SLOT_GRID_DEFAULTS: Required<
+  Omit<AppSlotGridInputs, 'items' | 'columns'>
+> = {
   activeBgColor: '#A3E635',
   activeTextColor: '#0B0F17',
   multiple: false,
+  variant: 'grid',
 };
 
 /** Franjas horarias predeterminadas (06:00 a 22:00) */

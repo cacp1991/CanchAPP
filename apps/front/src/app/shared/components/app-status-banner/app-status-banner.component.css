@@ -3,10 +3,11 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 1rem;
-  border-radius: 8px;
-  border-left: 4px solid;
-  background: #151C2C;
-  color: #F8FAFC;
+  border-radius: 12px;
+  border: 1px solid rgba(42, 53, 77, 0.9);
+  border-left-width: 4px;
+  background: #151c2c;
+  color: #f8fafc;
   font-size: 0.875rem;
 }
 
@@ -24,18 +25,18 @@
 .banner-title {
   font-weight: 600;
   margin: 0 0 0.25rem 0;
-  color: #F8FAFC;
+  color: #f8fafc;
 }
 
 .banner-detail {
   font-size: 0.8125rem;
-  color: #94A3B8;
+  color: #94a3b8;
   margin: 0;
 }
 
 .banner-timestamp {
   font-size: 0.75rem;
-  color: #94A3B8;
+  color: #94a3b8;
   margin-inline-start: auto;
   white-space: nowrap;
 }
@@ -43,12 +44,12 @@
 .banner-close {
   background: none;
   border: none;
-  color: #94A3B8;
+  color: #94a3b8;
   cursor: pointer;
   padding: 0.25rem;
   line-height: 1;
 }
 
 .banner-close:hover {
-  color: #F8FAFC;
+  color: #f8fafc;
 }

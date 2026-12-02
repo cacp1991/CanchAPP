@@ -35,11 +35,18 @@ app-button/
 | `borderColor` | `string` | `''` | Color del borde |
 | `loading` | `boolean` | `false` | Muestra estado de carga |
 | `disabled` | `boolean` | `false` | Deshabilita el botón |
+| `buttonType` | `'button' \| 'submit'` | `'button'` | Tipo nativo del botón |
+| `fullWidth` | `boolean` | `false` | Expande al 100% del ancho |
+| `rounded` | `boolean` | `false` | Estilo píldora (`9999px`) |
+| `glow` | `boolean` | `false` | Resplandor suave para acción primaria |
+| `iconColor` | `string` | `''` | Color personalizado del ícono |
+| `svgIcon` | `'' \| 'fingerprint'` | `''` | Ícono SVG integrado |
 
-## Outputs (`model()`)
+## Outputs (`model()` / `output()`)
 | Salida | Tipo | Descripción |
 |---|---|---|
-| `onClick` | `boolean` | Emite `true` al hacer clic |
+| `onClick` | `model<boolean>` | Emite `true` al hacer clic |
+| `clicked` | `output<MouseEvent>` | Emite el evento de clic en cada pulsación |
 
 ## Variantes (`AppButtonVariant`)
 `primary`, `secondary`, `danger`, `ghost`. Se resuelven mediante `APP_BUTTON_VARIANTS`.

@@ -22,13 +22,17 @@ app-form-field/
 ## Inputs (`input()`)
 | Entrada | Tipo | Por defecto | Descripción |
 |---|---|---|---|
-| `type` | `'text' \| 'password' \| 'number' \| 'date' \| 'select'` | `'text'` | Tipo de control PrimeNG |
-| `label` | `string` | `''` | Etiqueta visible del campo |
-| `control` | `unknown` | `undefined` | FormControl de Angular |
+| `type` | `'text' \| 'email' \| 'password' \| 'number' \| 'date' \| 'select'` | `'text'` | Tipo de control PrimeNG |
+| `label` | `string` | `''` | Etiqueta visible del campo (si está vacía se oculta) |
+| `control` | `AbstractControl \| FormControl` | `undefined` | Control de formulario reactivo |
 | `accentColor` | `string` | `#94A3B8` | Color de acento del campo |
 | `minDate` | `string` | `''` | Fecha mínima (solo `date`) |
 | `options` | `Array<{label,value}>` | `[]` | Opciones para `select` |
 | `errorMap` | `Record<string,string>` | `{}` | Mensajes de error personalizados |
+| `placeholder` | `string` | `''` | Placeholder personalizado |
+| `icon` | `string` | `''` | Ícono PrimeIcons a la izquierda |
+| `rounded` | `boolean` | `false` | Estilo redondeado oscuro del mockup |
+| `autocomplete` | `string` | `''` | Atributo HTML `autocomplete` |
 
 ## Outputs (`model()`)
 | Salida | Tipo | Descripción |

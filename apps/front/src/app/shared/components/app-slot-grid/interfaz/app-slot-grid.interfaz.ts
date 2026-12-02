@@ -3,6 +3,8 @@
  * Wrapper de p-selectbutton para pestañas y franjas horarias.
  */
 
+export type AppSlotGridVariant = 'grid' | 'pill';
+
 export interface AppSlotGridInputs {
   /** Ítems de la grilla / pestañas */
   items: Array<{ label: string; value: unknown; disabled?: boolean }>;
@@ -14,6 +16,8 @@ export interface AppSlotGridInputs {
   activeTextColor?: string;
   /** Permite selección múltiple */
   multiple?: boolean;
+  /** Variante visual: grilla estándar o selector píldora */
+  variant?: AppSlotGridVariant;
 }
 
 export interface AppSlotGridOutputs {

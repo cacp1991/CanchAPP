@@ -1,52 +1,70 @@
 <div class="form-field-wrapper" [class]="type()">
-  <label class="form-field-label">
-    @if (accentColor()) {
-      <span class="accent-bar" [style.backgroundColor]="accentColor()"></span>
-    }
-    {{ label() }}
-  </label>
+  @if (label()) {
+    <label class="form-field-label" [attr.for]="fieldId">
+      @if (accentColor()) {
+        <span class="accent-bar" [style.backgroundColor]="accentColor()"></span>
+      }
+      {{ label() }}
+    </label>
+  }
 
-  <div class="form-field-control">
+  <div
+    class="form-field-control"
+    [class.has-icon]="!!icon()"
+    [class.is-rounded]="rounded()"
+    [class.is-invalid]="showError()"
+  >
+    @if (icon()) {
+      <i class="field-leading-icon" [class]="icon()" aria-hidden="true"></i>
+    }
+
     @if (type() === 'password') {
       <p-password
+        [inputId]="fieldId"
         [formControl]="formControl()"
         [feedback]="false"
         [toggleMask]="true"
         [fluid]="true"
-        [placeholder]="placeholder()"
+        [placeholder]="resolvedPlaceholder()"
+        [autocomplete]="autocomplete() || 'current-password'"
       ></p-password>
     } @else if (type() === 'date') {
       <p-datepicker
+        [inputId]="fieldId"
         [formControl]="formControl()"
         [minDate]="minDateValue()"
         dateFormat="yy-mm-dd"
         [showIcon]="true"
         [fluid]="true"
         appendTo="body"
-        [placeholder]="placeholder()"
+        [placeholder]="resolvedPlaceholder()"
       ></p-datepicker>
     } @else if (type() === 'select') {
       <p-select
+        [inputId]="fieldId"
         [formControl]="formControl()"
         [options]="options()"
         optionLabel="label"
         optionValue="value"
         [fluid]="true"
         appendTo="body"
-        [placeholder]="placeholder()"
+        [placeholder]="resolvedPlaceholder()"
       ></p-select>
     } @else {
       <input
         pInputText
-        [type]="type() === 'number' ? 'number' : 'text'"
+        [id]="fieldId"
+        [type]="inputHtmlType()"
         [formControl]="formControl()"
-        [placeholder]="placeholder()"
+        [placeholder]="resolvedPlaceholder()"
+        [attr.autocomplete]="autocomplete() || null"
+        [attr.aria-label]="label() || resolvedPlaceholder()"
         class="form-text-input"
       />
     }
   </div>
 
   @if (showError()) {
-    <small class="error-text">{{ errorText() }}</small>
+    <small class="error-text" role="alert">{{ errorText() }}</small>
   }
 </div>
