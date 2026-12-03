@@ -1,6 +1,5 @@
 import type {
   OpenMatchFilterOption,
-  OpenMatchItem,
   OpenMatchNavItem,
 } from '../interfaz/components-open-match.interfaz';
 
@@ -18,6 +17,9 @@ export const OPEN_MATCH_TEXTS = {
   fullMatchTitle: 'Partido completo',
   fullMatchDetail: 'No quedan cupos disponibles en este partido (CA-13.4).',
   joinSuccessTitle: '¡Te uniste al partido!',
+  authRequiredTitle: 'Inicia sesión para unirte',
+  authRequiredDetail:
+    'Debes iniciar sesión con tu cuenta para reservar un cupo en este partido.',
 } as const;
 
 export const OPEN_MATCH_COLORS = {
@@ -66,60 +68,5 @@ export const OPEN_MATCH_SIDEBAR_NAV: OpenMatchNavItem[] = [
     label: 'Administración',
     icon: 'pi-sliders-h',
     route: '/admin',
-  },
-];
-
-export const INITIAL_OPEN_MATCHES: OpenMatchItem[] = [
-  {
-    id: 'MCH-01',
-    discipline: 'padel',
-    sportIcon: '🏓',
-    disciplineLabel: 'Pádel',
-    scheduleLabel: 'Hoy 19:00',
-    levelLabel: 'Intermedio',
-    venue: 'Pádel Club Zona T',
-    slotsRemaining: 1,
-    maxPlayers: 4,
-    joined: false,
-    imageUrl: 'assets/images/tournament-padel.png',
-  },
-  {
-    id: 'MCH-02',
-    discipline: 'futbol',
-    sportIcon: '⚽',
-    disciplineLabel: 'Fútbol',
-    scheduleLabel: 'Hoy 20:00',
-    levelLabel: 'Recreativo',
-    venue: 'Golazo F5 Chicó',
-    slotsRemaining: 3,
-    maxPlayers: 10,
-    joined: false,
-    imageUrl: 'assets/images/tournament-futbol.png',
-  },
-  {
-    id: 'MCH-03',
-    discipline: 'tenis',
-    sportIcon: '🎾',
-    disciplineLabel: 'Tenis',
-    scheduleLabel: 'Mañana 07:00',
-    levelLabel: 'Avanzado',
-    venue: 'Arena Usaquén',
-    slotsRemaining: 1,
-    maxPlayers: 2,
-    joined: false,
-    imageUrl: 'assets/images/tournament-tenis.png',
-  },
-  {
-    id: 'MCH-04',
-    discipline: 'voleibol',
-    sportIcon: '🏐',
-    disciplineLabel: 'Voleibol',
-    scheduleLabel: 'Mañana 18:00',
-    levelLabel: 'Intermedio',
-    venue: 'Coliseo Salitre',
-    slotsRemaining: 0,
-    maxPlayers: 12,
-    joined: false,
-    imageUrl: 'assets/images/match-voleibol.png',
   },
 ];

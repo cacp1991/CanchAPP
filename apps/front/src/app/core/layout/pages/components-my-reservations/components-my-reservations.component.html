@@ -72,7 +72,7 @@
       @for (item of reservationsService.filteredReservations(); track item.id) {
         <app-media-card
           variant="reservation"
-          [eyebrow]="item.id + ' · ' + item.discipline"
+          [eyebrow]="(item.code || item.id) + ' · ' + item.discipline"
           [title]="item.venue"
           [subtitle]="item.court + ' · ' + item.scheduleLabel"
           [highlightText]="reservationsService.formatPriceCop(item.priceCop)"
@@ -132,8 +132,8 @@
     [confirmLabel]="texts.cancelModalConfirm"
     [cancelLabel]="texts.cancelModalCancel"
     (visibleChange)="cancelModalVisible.set($event)"
-    (onConfirm)="confirmCancel()"
-    (onClose)="closeCancelModal()"
+    (confirmed)="confirmCancel()"
+    (closed)="closeCancelModal()"
   ></app-confirm-modal>
 
   <div class="mobile-bottom-nav">

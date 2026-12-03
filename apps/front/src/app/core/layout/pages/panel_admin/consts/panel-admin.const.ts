@@ -1,22 +1,6 @@
-import type { DisciplineOption } from '../interfaz/panel-admin.interfaz';
-
 /**
- * Constantes, catálogo de 10 disciplinas (HU-07), textos exactos y tokens
- * del Panel Exclusivo de Administración del Club (HU-15 y HU-16).
+ * Constantes, textos exactos y tokens del Panel Exclusivo de Administración (HU-15 y HU-16).
  */
-
-export const PANEL_ADMIN_DISCIPLINES: DisciplineOption[] = [
-  { label: 'Tenis', value: 'Tenis' },
-  { label: 'Pádel', value: 'Pádel' },
-  { label: 'Fútbol', value: 'Fútbol' },
-  { label: 'Squash', value: 'Squash' },
-  { label: 'Voleibol', value: 'Voleibol' },
-  { label: 'Vóley playa', value: 'Vóley playa' },
-  { label: 'Simulador de golf', value: 'Simulador de golf' },
-  { label: 'Bolirana', value: 'Bolirana' },
-  { label: 'Yoga', value: 'Yoga' },
-  { label: 'Ping pong', value: 'Ping pong' },
-];
 
 export const PANEL_ADMIN_NAV_ITEMS: Array<{
   label: string;
@@ -40,13 +24,13 @@ export const PANEL_ADMIN_TEXTS = {
   kpiCourts: 'Canchas registradas',
   kpiTournaments: 'Torneos publicados',
   kpiDisciplines: 'Disciplinas activas',
-  recentActivityTitle: 'Publicados en esta sesión',
+  recentActivityTitle: 'Publicados en base de datos',
   courtSectionTitle: 'HU-15 · Registrar cancha, horarios y tarifas',
   courtNameLabel: 'Nombre de la cancha (obligatorio)',
   courtNamePlaceholder: 'Cancha 3 Cristal Panorámica',
   disciplineLabel: 'Disciplina',
   venueLabel: 'Sede',
-  venuePlaceholder: 'Pádel Club Zona T',
+  venuePlaceholder: 'Nombre de la sede',
   scheduleLabel: 'Horario de atención',
   schedulePlaceholder: '06:00 - 23:00',
   rateLabel: 'Tarifa por hora COP (> 0)',
@@ -56,7 +40,7 @@ export const PANEL_ADMIN_TEXTS = {
   courtDuplicateError: 'Ya existe una cancha con ese nombre en la misma sede',
   tournamentSectionTitle: 'HU-16 · Crear un torneo (2 a 64 cupos)',
   tournamentNameLabel: 'Nombre del torneo',
-  tournamentNamePlaceholder: 'Copa Fin de Año CanchApp',
+  tournamentNamePlaceholder: 'Nombre del torneo',
   eventDateLabel: 'Fecha futura (CA-16.2)',
   eventDatePlaceholder: 'dd/mm/aaaa',
   prizeLabel: 'Premio económico',
@@ -67,7 +51,7 @@ export const PANEL_ADMIN_TEXTS = {
   tournamentSuccess:
     'Torneo publicado en la sección Torneos con sus cupos disponibles.',
   catalogModalTitle: 'Catálogo publicado del club',
-  catalogConfirmLabel: 'Ir a preview',
+  catalogConfirmLabel: 'Ir a explorar',
   catalogCancelLabel: 'Cerrar',
 } as const;
 

@@ -1,9 +1,17 @@
-import { Injectable, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { inject, Injectable, signal } from '@angular/core';
 import type {
   AbstractControl,
   ValidationErrors,
   ValidatorFn,
 } from '@angular/forms';
+import { firstValueFrom, forkJoin } from 'rxjs';
+import type {
+  ApiDiscipline,
+  ApiVenue,
+} from '../../../../../core/api/interfaz/api.interfaz';
+import { CanchappApiService } from '../../../../../core/api/services/canchapp-api.service';
+import { SessionService } from '../../../../../core/auth/session.service';
 import {
   PANEL_ADMIN_COLORS,
   PANEL_ADMIN_ERROR_MAPS,
@@ -19,12 +27,16 @@ import type {
 } from '../interfaz/panel-admin.interfaz';
 
 /**
- * Servicio de negocio del Panel de Administración del Club (HU-15 y HU-16).
- * Centraliza validadores de tarifa, fecha futura y cupos, prevención de
- * duplicados por sede y persistencia en memoria de canchas y torneos.
+ * Servicio de negocio del Panel de Administración del Club (HU-15 y HU-16)
+ * conectado a disciplines, venues, courts y tournaments en NestJS + PostgreSQL.
  */
 @Injectable()
 export class PanelAdminService {
+  private readonly api = inject(CanchappApiService);
+  private readonly sessionService = inject(SessionService);
+
+  readonly disciplines = signal<ApiDiscipline[]>([]);
+  readonly venues = signal<ApiVenue[]>([]);
   readonly courts = signal<CourtRecord[]>([]);
   readonly tournaments = signal<TournamentRecord[]>([]);
 
@@ -92,6 +104,47 @@ export class PanelAdminService {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate());
   }
 
+  /** Carga disciplinas, sedes, canchas y torneos reales desde PostgreSQL. */
+  async loadCatalog(): Promise<void> {
+    const { apiDisciplines, apiVenues, apiCourts, apiTournaments } =
+      await firstValueFrom(
+        forkJoin({
+          apiDisciplines: this.api.getDisciplines(true),
+          apiVenues: this.api.getVenues(),
+          apiCourts: this.api.getCourts(),
+          apiTournaments: this.api.getTournaments(),
+        }),
+      );
+
+    this.disciplines.set(apiDisciplines);
+    this.venues.set(apiVenues);
+
+    const discMap = new Map(apiDisciplines.map((d) => [d.id, d.name]));
+    const venueMap = new Map(apiVenues.map((v) => [v.id, v.name]));
+
+    this.courts.set(
+      apiCourts.map((c) => ({
+        id: c.id,
+        name: c.name,
+        discipline: discMap.get(c.discipline_id) ?? c.discipline_id,
+        venue: venueMap.get(c.venue_id) ?? c.venue_id,
+        schedule: `${c.open_time.slice(0, 5)} - ${c.close_time.slice(0, 5)}`,
+        hourlyRate: Number(c.hourly_rate_cop),
+      })),
+    );
+
+    this.tournaments.set(
+      apiTournaments.map((t) => ({
+        id: t.id,
+        name: t.name,
+        discipline: discMap.get(t.discipline_id) ?? t.discipline_id,
+        eventDate: t.event_date,
+        prize: `$ ${Number(t.prize_cop).toLocaleString('es-CO')}`,
+        slots: t.max_slots,
+      })),
+    );
+  }
+
   /** Retorna el día siguiente en formato YYYY-MM-DD para bloquear fechas no futuras */
   getTomorrowIso(referenceDate?: Date): string {
     const base = PanelAdminService.stripTime(referenceDate ?? new Date());
@@ -102,72 +155,117 @@ export class PanelAdminService {
     return `${yyyy}-${mm}-${dd}`;
   }
 
-  /** Registra una nueva cancha verificando unicidad por nombre y sede (HU-15, CA-15.3) */
-  registerCourt(payload: CreateCourtPayload): AdminActionResult<CourtRecord> {
+  /** Registra una cancha real en POST /api/courts (y sede en POST /api/venues si no existe) */
+  async registerCourt(
+    payload: CreateCourtPayload,
+  ): Promise<AdminActionResult<CourtRecord>> {
     const name = payload.name.trim();
-    const venue = payload.venue.trim();
+    const venueName = payload.venue.trim();
     const schedule = payload.schedule.trim();
     const rate = Number(payload.hourlyRate);
 
-    if (!name || !venue || !schedule || !Number.isFinite(rate) || rate <= 0) {
-      return {
-        ok: false,
-        banner: {
-          title: PANEL_ADMIN_ERROR_MAPS.hourlyRate.positiveNumber,
-          detail: '',
-          accentColor: PANEL_ADMIN_COLORS.errorAccent,
-          bgColor: PANEL_ADMIN_COLORS.errorBg,
-          icon: 'pi pi-times-circle',
-        },
-      };
+    if (
+      !name ||
+      !venueName ||
+      !schedule ||
+      !Number.isFinite(rate) ||
+      rate <= 0
+    ) {
+      return this.errorResult(PANEL_ADMIN_ERROR_MAPS.hourlyRate.positiveNumber);
     }
 
     const duplicated = this.courts().some(
       (court) =>
         court.name.toLowerCase() === name.toLowerCase() &&
-        court.venue.toLowerCase() === venue.toLowerCase(),
+        court.venue.toLowerCase() === venueName.toLowerCase(),
     );
-
     if (duplicated) {
-      return {
-        ok: false,
-        banner: {
-          title: PANEL_ADMIN_TEXTS.courtDuplicateError,
-          detail: '',
-          accentColor: PANEL_ADMIN_COLORS.errorAccent,
-          bgColor: PANEL_ADMIN_COLORS.errorBg,
-          icon: 'pi pi-exclamation-triangle',
-        },
-      };
+      return this.errorResult(PANEL_ADMIN_TEXTS.courtDuplicateError, true);
     }
 
-    const created: CourtRecord = {
-      id: `court-${this.courts().length + 1}`,
-      name,
-      discipline: payload.discipline,
-      venue,
-      schedule,
-      hourlyRate: rate,
-    };
-    this.courts.update((list) => [...list, created]);
+    const discipline = this.findDiscipline(payload.discipline);
+    if (!discipline) {
+      return this.errorResult(
+        'No se encontró la disciplina seleccionada en el catálogo de base de datos.',
+      );
+    }
 
-    return {
-      ok: true,
-      data: created,
-      banner: {
-        title: PANEL_ADMIN_TEXTS.courtSuccess,
-        detail: '',
-        accentColor: PANEL_ADMIN_COLORS.successAccent,
-        bgColor: PANEL_ADMIN_COLORS.successBg,
-        icon: 'pi pi-check-circle',
-      },
-    };
+    const user = this.sessionService.currentUser();
+    let targetVenue = this.venues().find(
+      (v) => v.name.toLowerCase() === venueName.toLowerCase(),
+    );
+
+    if (!targetVenue) {
+      if (!user) {
+        return this.errorResult(
+          'Inicia sesión como administrador para registrar una nueva sede y cancha.',
+        );
+      }
+      try {
+        targetVenue = await firstValueFrom(
+          this.api.createVenue({
+            admin_user_id: user.id,
+            name: venueName,
+            neighborhood: 'Bogotá',
+            city: 'Bogotá',
+            address: venueName,
+            latitude: 4.667,
+            longitude: -74.054,
+          }),
+        );
+        this.venues.update((list) => [...list, targetVenue as ApiVenue]);
+      } catch (error) {
+        return this.errorResult(this.extractHttpError(error));
+      }
+    }
+
+    const { openTime, closeTime } = this.parseSchedule(schedule);
+    try {
+      const saved = await firstValueFrom(
+        this.api.createCourt({
+          venue_id: targetVenue.id,
+          discipline_id: discipline.id,
+          name,
+          open_time: openTime,
+          close_time: closeTime,
+          hourly_rate_cop: rate,
+          is_active: true,
+        }),
+      );
+
+      const created: CourtRecord = {
+        id: saved.id,
+        name: saved.name,
+        discipline: discipline.name,
+        venue: targetVenue.name,
+        schedule: `${openTime} - ${closeTime}`,
+        hourlyRate: Number(saved.hourly_rate_cop),
+      };
+      this.courts.update((list) => [...list, created]);
+
+      return {
+        ok: true,
+        data: created,
+        banner: {
+          title: PANEL_ADMIN_TEXTS.courtSuccess,
+          detail: '',
+          accentColor: PANEL_ADMIN_COLORS.successAccent,
+          bgColor: PANEL_ADMIN_COLORS.successBg,
+          icon: 'pi pi-check-circle',
+        },
+      };
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 409) {
+        return this.errorResult(PANEL_ADMIN_TEXTS.courtDuplicateError, true);
+      }
+      return this.errorResult(this.extractHttpError(error));
+    }
   }
 
-  /** Publica un torneo validando fecha futura y cupos enteros entre 2 y 64 (HU-16, CA-16.2) */
-  publishTournament(
+  /** Publica un torneo real en POST /api/tournaments (HU-16, CA-16.2) */
+  async publishTournament(
     payload: CreateTournamentPayload,
-  ): AdminActionResult<TournamentRecord> {
+  ): Promise<AdminActionResult<TournamentRecord>> {
     const name = payload.name.trim();
     const prize = payload.prize.trim();
     const slots = Number(payload.slots);
@@ -178,16 +276,7 @@ export class PanelAdminService {
       !parsedDate ||
       PanelAdminService.stripTime(parsedDate).getTime() <= today.getTime()
     ) {
-      return {
-        ok: false,
-        banner: {
-          title: PANEL_ADMIN_ERROR_MAPS.eventDate.futureDate,
-          detail: '',
-          accentColor: PANEL_ADMIN_COLORS.errorAccent,
-          bgColor: PANEL_ADMIN_COLORS.errorBg,
-          icon: 'pi pi-times-circle',
-        },
-      };
+      return this.errorResult(PANEL_ADMIN_ERROR_MAPS.eventDate.futureDate);
     }
 
     if (
@@ -195,43 +284,61 @@ export class PanelAdminService {
       slots < PANEL_ADMIN_LIMITS.minSlots ||
       slots > PANEL_ADMIN_LIMITS.maxSlots
     ) {
-      return {
-        ok: false,
-        banner: {
-          title: PANEL_ADMIN_ERROR_MAPS.slots.integerRange,
-          detail: '',
-          accentColor: PANEL_ADMIN_COLORS.errorAccent,
-          bgColor: PANEL_ADMIN_COLORS.errorBg,
-          icon: 'pi pi-times-circle',
-        },
-      };
+      return this.errorResult(PANEL_ADMIN_ERROR_MAPS.slots.integerRange);
     }
 
-    const formattedDate = `${String(parsedDate.getDate()).padStart(2, '0')}/${String(
-      parsedDate.getMonth() + 1,
-    ).padStart(2, '0')}/${parsedDate.getFullYear()}`;
+    const user = this.sessionService.currentUser();
+    const discipline = this.findDiscipline(payload.discipline);
+    const defaultVenue = this.venues()[0];
+    if (!user || !discipline || !defaultVenue) {
+      return this.errorResult(
+        'Asegúrate de estar autenticado y contar con al menos una sede y disciplina en PostgreSQL.',
+      );
+    }
 
-    const created: TournamentRecord = {
-      id: `tournament-${this.tournaments().length + 1}`,
-      name,
-      discipline: payload.discipline,
-      eventDate: formattedDate,
-      prize,
-      slots,
-    };
-    this.tournaments.update((list) => [...list, created]);
+    const yyyy = parsedDate.getFullYear();
+    const mm = String(parsedDate.getMonth() + 1).padStart(2, '0');
+    const dd = String(parsedDate.getDate()).padStart(2, '0');
+    const eventDateIso = `${yyyy}-${mm}-${dd}`;
+    const numericPrize = Number(prize.replace(/[^0-9]/g, '')) || 0;
 
-    return {
-      ok: true,
-      data: created,
-      banner: {
-        title: PANEL_ADMIN_TEXTS.tournamentSuccess,
-        detail: '',
-        accentColor: PANEL_ADMIN_COLORS.successAccent,
-        bgColor: PANEL_ADMIN_COLORS.successBg,
-        icon: 'pi pi-check-circle',
-      },
-    };
+    try {
+      const saved = await firstValueFrom(
+        this.api.createTournament({
+          created_by_admin_id: user.id,
+          venue_id: defaultVenue.id,
+          discipline_id: discipline.id,
+          name,
+          event_date: eventDateIso,
+          prize_cop: numericPrize,
+          max_slots: slots,
+        }),
+      );
+
+      const created: TournamentRecord = {
+        id: saved.id,
+        name: saved.name,
+        discipline: discipline.name,
+        eventDate: `${dd}/${mm}/${yyyy}`,
+        prize: `$ ${numericPrize.toLocaleString('es-CO')}`,
+        slots: saved.max_slots,
+      };
+      this.tournaments.update((list) => [...list, created]);
+
+      return {
+        ok: true,
+        data: created,
+        banner: {
+          title: PANEL_ADMIN_TEXTS.tournamentSuccess,
+          detail: '',
+          accentColor: PANEL_ADMIN_COLORS.successAccent,
+          bgColor: PANEL_ADMIN_COLORS.successBg,
+          icon: 'pi pi-check-circle',
+        },
+      };
+    } catch (error) {
+      return this.errorResult(this.extractHttpError(error));
+    }
   }
 
   /** Construye el resumen del catálogo publicado para el modal "Ver catálogo" */
@@ -239,7 +346,7 @@ export class PanelAdminService {
     const courtsCount = this.courts().length;
     const tournamentsCount = this.tournaments().length;
     if (courtsCount === 0 && tournamentsCount === 0) {
-      return 'Aún no has publicado canchas ni torneos en esta sesión. Registra una cancha o publica un torneo para verlo listado aquí.';
+      return 'Aún no hay canchas ni torneos registrados en la base de datos. Registra una cancha o publica un torneo para verlo listado aquí.';
     }
 
     const courtNames = this.courts()
@@ -257,5 +364,55 @@ export class PanelAdminService {
       parts.push(`Torneos (${tournamentsCount}): ${tournamentNames}.`);
     }
     return parts.join(' ');
+  }
+
+  private findDiscipline(input: string): ApiDiscipline | undefined {
+    const q = input.trim().toLowerCase();
+    return this.disciplines().find(
+      (d) =>
+        d.name.toLowerCase() === q ||
+        d.slug.toLowerCase() === q ||
+        d.id.toLowerCase() === q,
+    );
+  }
+
+  private parseSchedule(schedule: string): {
+    openTime: string;
+    closeTime: string;
+  } {
+    const matches = schedule.match(/\b([01]?\d|2[0-3]):[0-5]\d\b/g);
+    if (matches && matches.length >= 2) {
+      return {
+        openTime: matches[0].padStart(5, '0'),
+        closeTime: matches[1].padStart(5, '0'),
+      };
+    }
+    return { openTime: '06:00', closeTime: '23:00' };
+  }
+
+  private errorResult<T>(
+    title: string,
+    isWarning = false,
+  ): AdminActionResult<T> {
+    return {
+      ok: false,
+      banner: {
+        title,
+        detail: '',
+        accentColor: PANEL_ADMIN_COLORS.errorAccent,
+        bgColor: PANEL_ADMIN_COLORS.errorBg,
+        icon: isWarning ? 'pi pi-exclamation-triangle' : 'pi pi-times-circle',
+      },
+    };
+  }
+
+  private extractHttpError(error: unknown): string {
+    if (
+      error instanceof HttpErrorResponse &&
+      typeof error.error?.message === 'string'
+    ) {
+      return error.error.message;
+    }
+    return 'No se pudo completar la operación contra el servidor.';
   }
 }

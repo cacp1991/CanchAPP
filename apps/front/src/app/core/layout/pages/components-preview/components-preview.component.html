@@ -216,7 +216,9 @@
         (selectionChangeChange)="setSelectedSlot($event)"
       ></app-slot-grid>
 
-      <p *ngIf="selectedSlot()">Franja seleccionada: <strong>{{ selectedSlot() }}</strong></p>
+      @if (selectedSlot()) {
+        <p>Franja seleccionada: <strong>{{ selectedSlot() }}</strong></p>
+      }
     </section>
 
     <!-- 6. app-confirm-modal -->
@@ -233,8 +235,8 @@
         accentColor="#EAB308"
         confirmLabel="Sí, cancelar reserva"
         cancelLabel="Conservar"
-        (onConfirm)="onConfirmCancel()"
-        (onClose)="closeConfirmModal()"
+        (confirmed)="onConfirmCancel()"
+        (closed)="closeConfirmModal()"
       ></app-confirm-modal>
     </section>
 

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FormControl,
@@ -17,14 +17,12 @@ import {
   BOOKING_COLORS,
   BOOKING_ERROR_MAPS,
   BOOKING_TEXTS,
-  BOOKING_VENUES,
 } from './consts/components-book-a-time-slot.const';
 import type { BookingBannerState } from './interfaz/components-book-a-time-slot.interfaz';
 import { ComponentsBookATimeSlotService } from './services/components-book-a-time-slot.service';
 
 /**
- * Página Reservar un horario (HU-10: disponibilidad, bloqueo de fechas pasadas,
- * prevención de colisiones y resumen de reserva).
+ * Página Reservar un horario conectada al backend NestJS (HU-10).
  */
 @Component({
   selector: 'app-components-book-a-time-slot',
@@ -51,10 +49,13 @@ export class ComponentsBookATimeSlotComponent {
   protected readonly colors = BOOKING_COLORS;
   protected readonly errorMaps = BOOKING_ERROR_MAPS;
   protected readonly todayIso = this.bookingService.getTodayIso();
-  protected readonly venueOptions = BOOKING_VENUES.map((v) => ({
-    label: v.label,
-    value: v.id,
-  }));
+
+  readonly venueOptions = computed(() =>
+    this.bookingService.venues().map((v) => ({
+      label: v.label,
+      value: v.id,
+    })),
+  );
 
   readonly selectedSlotView = signal<string>(
     this.bookingService.selectedSlot(),
@@ -63,7 +64,7 @@ export class ComponentsBookATimeSlotComponent {
   readonly confirmBanner = signal<BookingBannerState | null>(null);
 
   readonly bookingForm = new FormGroup({
-    venueId: new FormControl<string>(this.bookingService.selectedVenueId(), {
+    venueId: new FormControl<string>('', {
       nonNullable: true,
       validators: [Validators.required],
     }),
@@ -81,21 +82,20 @@ export class ComponentsBookATimeSlotComponent {
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
-      const courtId = params.get('courtId');
-      if (courtId) {
-        this.bookingService.selectVenue(courtId);
-        this.bookingForm.controls.venueId.setValue(
-          this.bookingService.selectedVenueId(),
-          { emitEvent: false },
-        );
-        this.selectedSlotView.set(this.bookingService.selectedSlot());
-      }
+      const courtId = params.get('courtId') ?? undefined;
+      void this.initVenues(courtId);
     });
 
     this.bookingForm.controls.venueId.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe((venueId) => {
+        if (!venueId) return;
         this.bookingService.selectVenue(venueId);
+        void this.bookingService
+          .loadOccupiedSlots(venueId, this.bookingService.selectedDateIso())
+          .then(() => {
+            this.selectedSlotView.set(this.bookingService.selectedSlot());
+          });
         this.selectedSlotView.set(this.bookingService.selectedSlot());
         this.collisionBanner.set(null);
         this.confirmBanner.set(null);
@@ -105,9 +105,30 @@ export class ComponentsBookATimeSlotComponent {
       .pipe(takeUntilDestroyed())
       .subscribe((dateValue) => {
         this.bookingService.setDate(dateValue);
+        void this.bookingService
+          .loadOccupiedSlots(
+            this.bookingService.selectedVenueId(),
+            this.bookingService.selectedDateIso(),
+          )
+          .then(() => {
+            this.selectedSlotView.set(this.bookingService.selectedSlot());
+          });
         this.collisionBanner.set(null);
         this.confirmBanner.set(null);
       });
+  }
+
+  private async initVenues(preselectedCourtId?: string): Promise<void> {
+    try {
+      await this.bookingService.loadVenuesAndCourts(preselectedCourtId);
+      this.bookingForm.controls.venueId.setValue(
+        this.bookingService.selectedVenueId(),
+        { emitEvent: false },
+      );
+      this.selectedSlotView.set(this.bookingService.selectedSlot());
+    } catch {
+      // Silencioso si no hay conexión aún; el resumen muestra estado vacío sin mocks
+    }
   }
 
   onSlotSelect(value: unknown): void {
@@ -126,13 +147,13 @@ export class ComponentsBookATimeSlotComponent {
     }
   }
 
-  onConfirmBooking(): void {
+  async onConfirmBooking(): Promise<void> {
     if (this.bookingForm.invalid) {
       this.bookingForm.markAllAsTouched();
       return;
     }
 
-    const result = this.bookingService.confirmBooking();
+    const result = await this.bookingService.confirmBooking();
     if (result.collision) {
       this.collisionBanner.set(result.banner);
       return;
@@ -140,12 +161,7 @@ export class ComponentsBookATimeSlotComponent {
 
     this.confirmBanner.set(result.banner);
     if (result.ok) {
-      const nextFree =
-        this.bookingService
-          .slots()
-          .find((s) => !s.disabled && s.value !== '22:00')?.value ?? '';
-      this.bookingService.selectedSlot.set(nextFree);
-      this.selectedSlotView.set(nextFree);
+      this.selectedSlotView.set(this.bookingService.selectedSlot());
     }
   }
 

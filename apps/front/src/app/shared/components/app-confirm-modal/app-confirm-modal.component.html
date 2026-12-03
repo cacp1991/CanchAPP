@@ -1,6 +1,17 @@
 @if (visible()) {
-  <div class="confirm-modal-overlay" (click)="cancel()">
-    <div class="confirm-modal" (click)="$event.stopPropagation()" [style.borderColor]="styles().accentColor">
+  <div
+    class="confirm-modal-overlay"
+    role="presentation"
+    tabindex="-1"
+    (click)="onOverlayClick($event)"
+    (keydown.escape)="cancel()"
+  >
+    <div
+      class="confirm-modal"
+      role="dialog"
+      aria-modal="true"
+      [style.borderColor]="styles().accentColor"
+    >
       <div class="modal-header">
         @if (icon()) {
           <i class="modal-icon" [class]="icon()" [style.color]="styles().accentColor" aria-hidden="true"></i>

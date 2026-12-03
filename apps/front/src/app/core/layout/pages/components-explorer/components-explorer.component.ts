@@ -11,14 +11,13 @@ import { AppSidebarNav } from '../../../../shared/components/app-sidebar-nav/app
 import { AppStatusBanner } from '../../../../shared/components/app-status-banner/app-status-banner.component';
 import {
   EXPLORER_COLORS,
-  EXPLORER_DISCIPLINES,
   EXPLORER_TEXTS,
-  INITIAL_EXPLORER_CLUBS,
 } from './consts/components-explorer.const';
 import type {
   ExplorerBannerState,
   ExplorerClubItem,
   ExplorerDisciplineId,
+  ExplorerDisciplineItem,
   ExplorerGpsMode,
 } from './interfaz/components-explorer.interfaz';
 import { ComponentsExplorerService } from './services/components-explorer.service';
@@ -46,7 +45,6 @@ export class ComponentsExplorer {
 
   protected readonly texts = EXPLORER_TEXTS;
   protected readonly colors = EXPLORER_COLORS;
-  protected readonly disciplines = EXPLORER_DISCIPLINES;
 
   readonly isLoggedIn = this.sessionService.isAuthenticated;
 
@@ -57,7 +55,8 @@ export class ComponentsExplorer {
   readonly banner = signal<ExplorerBannerState | null>(null);
   readonly gpsModalVisible = signal<boolean>(false);
 
-  readonly clubs = signal<ExplorerClubItem[]>(INITIAL_EXPLORER_CLUBS);
+  readonly disciplines = signal<ExplorerDisciplineItem[]>([]);
+  readonly clubs = signal<ExplorerClubItem[]>([]);
 
   readonly filteredClubs = computed(() =>
     this.service.filterAndSortClubs(
@@ -73,7 +72,7 @@ export class ComponentsExplorer {
     if (!id) {
       return '';
     }
-    return this.disciplines.find((d) => d.id === id)?.label ?? '';
+    return this.disciplines().find((d) => d.id === id)?.label ?? '';
   });
 
   constructor() {
@@ -82,6 +81,21 @@ export class ComponentsExplorer {
       .subscribe((value) => {
         this.searchQuery.set(value);
       });
+
+    void this.loadExplorerData();
+  }
+
+  async loadExplorerData(): Promise<void> {
+    try {
+      const { clubs, disciplines } = await this.service.loadExplorerData(
+        this.gpsMode(),
+      );
+      this.clubs.set(clubs);
+      this.disciplines.set(disciplines);
+    } catch {
+      this.clubs.set([]);
+      this.disciplines.set([]);
+    }
   }
 
   getClubDistance(club: ExplorerClubItem): string {
@@ -114,25 +128,63 @@ export class ComponentsExplorer {
   confirmGpsChange(): void {
     this.gpsModalVisible.set(false);
     this.gpsMode.update((mode) => (mode === 'gps' ? 'north' : 'gps'));
+    void this.loadExplorerData();
   }
 
   closeGpsModal(): void {
     this.gpsModalVisible.set(false);
   }
 
-  toggleNotifications(): void {
+  async toggleNotifications(): Promise<void> {
     if (this.banner()) {
       this.banner.set(null);
       return;
     }
-    this.banner.set({
-      title: this.texts.notifBannerTitle,
-      detail: this.texts.notifBannerDetail,
-      icon: 'pi-bell',
-      accentColor: this.colors.infoAccent,
-      bgColor: this.colors.infoBg,
-      actionLabel: this.texts.notifActionLabel,
-    });
+
+    const user = this.sessionService.currentUser();
+    if (!user) {
+      this.banner.set({
+        title: this.texts.notifEmptyTitle,
+        detail: this.texts.notifGuestDetail,
+        icon: 'pi-bell',
+        accentColor: this.colors.infoAccent,
+        bgColor: this.colors.infoBg,
+      });
+      return;
+    }
+
+    try {
+      const notifications = await this.service.loadUnreadNotifications(user.id);
+      if (notifications.length === 0) {
+        this.banner.set({
+          title: this.texts.notifEmptyTitle,
+          detail: this.texts.notifEmptyDetail,
+          icon: 'pi-bell',
+          accentColor: this.colors.infoAccent,
+          bgColor: this.colors.infoBg,
+          actionLabel: this.texts.notifActionLabel,
+        });
+        return;
+      }
+
+      const latest = notifications[0];
+      this.banner.set({
+        title: latest.title,
+        detail: latest.detail,
+        icon: 'pi-bell',
+        accentColor: this.colors.infoAccent,
+        bgColor: this.colors.infoBg,
+        actionLabel: this.texts.notifActionLabel,
+      });
+    } catch {
+      this.banner.set({
+        title: this.texts.notifEmptyTitle,
+        detail: this.texts.notifEmptyDetail,
+        icon: 'pi-bell',
+        accentColor: this.colors.infoAccent,
+        bgColor: this.colors.infoBg,
+      });
+    }
   }
 
   dismissBanner(): void {

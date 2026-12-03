@@ -22,7 +22,7 @@ export default defineConfig({
         statements: 80,
       },
       reporter: ['text', 'json', 'html'],
-      outputDirectory: 'coverage/back',
+      reportsDirectory: 'coverage/back',
     },
   },
 });

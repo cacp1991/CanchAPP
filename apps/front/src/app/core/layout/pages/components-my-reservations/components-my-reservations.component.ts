@@ -21,8 +21,7 @@ import type {
 import { ComponentsMyReservationsService } from './services/components-my-reservations.service';
 
 /**
- * Página Mis Reservas (HU-11: consulta de estados, regla temporal de 2h y cancelación).
- * Reutiliza los componentes parametrizados de shared/components.
+ * Página Mis Reservas conectada a /api/reservations (HU-11).
  */
 @Component({
   selector: 'app-components-my-reservations',
@@ -54,6 +53,12 @@ export class ComponentsMyReservationsComponent {
   readonly pendingCancelId = signal<string | null>(null);
   readonly cancelModalVisible = signal<boolean>(false);
 
+  constructor() {
+    void this.reservationsService.loadReservations().catch(() => {
+      // Mantiene lista vacía sin mocks si el backend aún no responde
+    });
+  }
+
   badgeStyle(item: ReservationItem): ReservationBadgeStyle {
     return this.reservationsService.getBadgeStyle(item);
   }
@@ -69,13 +74,13 @@ export class ComponentsMyReservationsComponent {
     this.cancelModalVisible.set(true);
   }
 
-  confirmCancel(): void {
+  async confirmCancel(): Promise<void> {
     const id = this.pendingCancelId();
     this.cancelModalVisible.set(false);
     this.pendingCancelId.set(null);
     if (!id) return;
 
-    const result = this.reservationsService.cancelReservation(id);
+    const result = await this.reservationsService.cancelReservation(id);
     this.banner.set(result.banner);
   }
 

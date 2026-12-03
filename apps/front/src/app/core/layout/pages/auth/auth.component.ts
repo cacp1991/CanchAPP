@@ -16,13 +16,11 @@ import { ComponentsPasswordRecoveryComponent } from '../components-password-reco
 import {
   AUTH_BRAND,
   AUTH_COLORS,
-  AUTH_DEMO_USERS,
   AUTH_ERROR_MAPS,
   AUTH_LABELS,
   AUTH_MODAL_DEFAULTS,
   AUTH_MODAL_PRESETS,
   AUTH_PATTERNS,
-  AUTH_REGISTER_PRESETS,
   AUTH_TABS,
 } from './consts/auth.const';
 import type {
@@ -35,8 +33,7 @@ import type {
 import { AuthService } from './services/auth.service';
 
 /**
- * Página de autenticación de CanchApp (HU-01 a HU-06).
- * Reutiliza los componentes parametrizados de shared/components sobre PrimeNG.
+ * Página de autenticación de CanchApp (HU-01 a HU-06) conectada al backend NestJS.
  */
 @Component({
   selector: 'app-auth',
@@ -106,7 +103,6 @@ export class AuthComponent {
           Validators.required,
           Validators.email,
           Validators.pattern(AUTH_PATTERNS.email),
-          this.authService.uniqueEmailValidator(),
         ],
       }),
       password: new FormControl<string>('', {
@@ -144,7 +140,6 @@ export class AuthComponent {
     this.registerBanner.set(null);
     this.showRequiredBanner.set(false);
     this.showValidationsDemo.set(true);
-    this.registerForm.patchValue({ ...AUTH_REGISTER_PRESETS.invalid });
     Object.values(this.registerForm.controls).forEach((ctrl) => {
       ctrl.markAsDirty();
       ctrl.markAsTouched();
@@ -152,29 +147,21 @@ export class AuthComponent {
     this.registerForm.updateValueAndValidity();
   }
 
-  onFillValidRegisterData(): void {
-    this.showValidationsDemo.set(false);
-    this.showRequiredBanner.set(false);
-    this.registerBanner.set(null);
-    this.registerForm.patchValue({ ...AUTH_REGISTER_PRESETS.valid });
-    this.registerForm.markAsPristine();
-    this.registerForm.markAsUntouched();
-    this.registerForm.updateValueAndValidity();
+  async onLoginSubmit(): Promise<void> {
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      return;
+    }
+
+    const result = await this.authService.login(this.loginForm.getRawValue());
+    this.banner.set(result.banner);
+    if (result.ok && result.user) {
+      this.sessionService.login(result.user);
+      void this.router.navigateByUrl('/explorar');
+    }
   }
 
-  onLoginSubmit(): void {
-    const { email } = this.loginForm.getRawValue();
-    const fallbackUser = AUTH_DEMO_USERS[0];
-    this.sessionService.login({
-      id: fallbackUser.id,
-      fullName: fallbackUser.fullName,
-      email: email.trim() || fallbackUser.email,
-      role: fallbackUser.role,
-    });
-    void this.router.navigateByUrl('/explorar');
-  }
-
-  onRegisterSubmit(): void {
+  async onRegisterSubmit(): Promise<void> {
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
       const hasRequired = Object.values(this.registerForm.controls).some(
@@ -185,7 +172,7 @@ export class AuthComponent {
     }
 
     const { fullName, email, password, role } = this.registerForm.getRawValue();
-    const result = this.authService.register({
+    const result = await this.authService.register({
       fullName,
       email,
       password,
@@ -229,12 +216,16 @@ export class AuthComponent {
     this.modal.update((state) => ({ ...state, visible }));
   }
 
-  onModalConfirm(): void {
+  async onModalConfirm(): Promise<void> {
     const kind = this.modal().kind;
     this.closeModal();
+    const typedEmail = this.loginForm.controls.email.value;
 
     if (kind === 'google') {
-      const result = this.authService.completeGoogleLogin(true);
+      const result = await this.authService.completeGoogleLogin(
+        true,
+        typedEmail,
+      );
       this.banner.set(result.banner);
       const user = this.authService.currentUser();
       if (result.ok && user) {
@@ -242,7 +233,10 @@ export class AuthComponent {
         void this.router.navigateByUrl('/explorar');
       }
     } else if (kind === 'biometric') {
-      const result = this.authService.handleBiometricAttempt(true);
+      const result = await this.authService.handleBiometricAttempt(
+        true,
+        typedEmail,
+      );
       this.banner.set(result.banner);
       const user = this.authService.currentUser();
       if (result.ok && user) {
@@ -254,14 +248,20 @@ export class AuthComponent {
     }
   }
 
-  onModalCancel(): void {
+  async onModalCancel(): Promise<void> {
     const kind = this.modal().kind;
     this.closeModal();
+    const typedEmail = this.loginForm.controls.email.value;
 
     if (kind === 'google') {
-      this.banner.set(this.authService.completeGoogleLogin(false).banner);
+      const result = await this.authService.completeGoogleLogin(false);
+      this.banner.set(result.banner);
     } else if (kind === 'biometric') {
-      this.banner.set(this.authService.handleBiometricAttempt(false).banner);
+      const result = await this.authService.handleBiometricAttempt(
+        false,
+        typedEmail,
+      );
+      this.banner.set(result.banner);
     }
   }
 

@@ -1,15 +1,23 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
-import { Repository } from 'typeorm';
+import { FindOptionsWhere, Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
+import { LoginUserDto } from './dto/login-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User, UserRole } from './entities/user.entity';
+
+export interface UserFilterOptions {
+  role?: UserRole;
+  email?: string;
+}
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_FAILED_LOGIN_ATTEMPTS = 5;
@@ -22,14 +30,18 @@ export class UsersService {
     private readonly userRepository: Repository<User>,
   ) {}
 
-  findAll(role?: UserRole): Promise<User[]> {
-    if (role) {
-      return this.userRepository.find({
-        where: { role },
-        order: { created_at: 'DESC' },
-      });
+  findAll(filters?: UserFilterOptions): Promise<User[]> {
+    const where: FindOptionsWhere<User> = {};
+    if (filters?.role) {
+      where.role = filters.role;
     }
-    return this.userRepository.find({ order: { created_at: 'DESC' } });
+    if (filters?.email) {
+      where.email = filters.email.trim().toLowerCase();
+    }
+    return this.userRepository.find({
+      where,
+      order: { created_at: 'DESC' },
+    });
   }
 
   async findOne(id: string): Promise<User> {
@@ -139,6 +151,47 @@ export class UsersService {
 
     const merged = this.userRepository.merge(existing, patch);
     return this.userRepository.save(merged);
+  }
+
+  async login(data: LoginUserDto): Promise<User> {
+    const normalizedEmail = (data.email ?? '').trim().toLowerCase();
+    const user = await this.userRepository.findOneBy({
+      email: normalizedEmail,
+    });
+    if (!user) {
+      throw new UnauthorizedException('Correo o contraseña incorrectos');
+    }
+
+    if (
+      user.locked_until &&
+      new Date(user.locked_until).getTime() > Date.now()
+    ) {
+      throw new ForbiddenException(
+        'Acceso temporalmente bloqueado por múltiples intentos fallidos (CA-02.5)',
+      );
+    }
+
+    const passwordMatches =
+      Boolean(user.password_hash) &&
+      (await bcrypt.compare(data.password ?? '', user.password_hash ?? ''));
+
+    if (!passwordMatches) {
+      const updated = await this.recordFailedLogin(user.id);
+      if (updated.failed_login_attempts >= MAX_FAILED_LOGIN_ATTEMPTS) {
+        throw new ForbiddenException(
+          'Acceso temporalmente bloqueado durante 15 minutos tras 5 intentos fallidos (CA-02.5)',
+        );
+      }
+      throw new UnauthorizedException('Correo o contraseña incorrectos');
+    }
+
+    if (user.failed_login_attempts > 0 || user.locked_until !== null) {
+      user.failed_login_attempts = 0;
+      user.locked_until = null;
+      await this.userRepository.save(user);
+    }
+
+    return { ...user, password_hash: null };
   }
 
   async recordFailedLogin(id: string): Promise<User> {

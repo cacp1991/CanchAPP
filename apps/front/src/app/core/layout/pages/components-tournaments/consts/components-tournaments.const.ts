@@ -1,6 +1,5 @@
 import type {
   TournamentFilterOption,
-  TournamentItem,
   TournamentNavItem,
 } from '../interfaz/components-tournaments.interfaz';
 
@@ -20,6 +19,9 @@ export const TOURNAMENTS_TEXTS = {
   closedTitle: 'Inscripciones cerradas',
   closedDetail: 'Este torneo alcanzó el máximo de cupos disponibles (CA-14.4).',
   enrollSuccessTitle: 'Inscripción confirmada',
+  authRequiredTitle: 'Inicia sesión para inscribirte',
+  authRequiredDetail:
+    'Debes iniciar sesión con tu cuenta para confirmar tu inscripción al torneo.',
 } as const;
 
 export const TOURNAMENTS_COLORS = {
@@ -70,47 +72,5 @@ export const TOURNAMENT_SIDEBAR_NAV: TournamentNavItem[] = [
     label: 'Administración',
     icon: 'pi-sliders-h',
     route: '/admin',
-  },
-];
-
-export const INITIAL_TOURNAMENTS: TournamentItem[] = [
-  {
-    id: 'TRN-01',
-    title: 'Copa Nocturna de Pádel',
-    discipline: 'padel',
-    sportIcon: '🏓',
-    prizeAmount: 3000000,
-    dateLabel: '15 Nov',
-    venue: 'Pádel Club Zona T',
-    slotsRemaining: 6,
-    maxSlots: 16,
-    enrolled: true,
-    imageUrl: 'assets/images/tournament-padel.png',
-  },
-  {
-    id: 'TRN-02',
-    title: 'Open Tenis Usaquén',
-    discipline: 'tenis',
-    sportIcon: '🎾',
-    prizeAmount: 5000000,
-    dateLabel: '22 Nov',
-    venue: 'Arena Usaquén',
-    slotsRemaining: 12,
-    maxSlots: 24,
-    enrolled: false,
-    imageUrl: 'assets/images/tournament-tenis.png',
-  },
-  {
-    id: 'TRN-03',
-    title: 'Relámpago F5 Bogotá',
-    discipline: 'futbol',
-    sportIcon: '⚽',
-    prizeAmount: 2500000,
-    dateLabel: '29 Nov',
-    venue: 'Golazo F5 Chicó',
-    slotsRemaining: 3,
-    maxSlots: 12,
-    enrolled: false,
-    imageUrl: 'assets/images/tournament-futbol.png',
   },
 ];

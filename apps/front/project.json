@@ -65,12 +65,17 @@
       }
     },
     "test": {
-      "executor": "nx:run-commands",
+      "executor": "@angular/build:unit-test",
+      "outputs": ["{workspaceRoot}/apps/front/coverage/front"],
       "options": {
-        "command": "npx vitest run --coverage",
-        "cwd": "apps/front"
-      },
-      "outputs": ["{workspaceRoot}/apps/front/coverage/front"]
+        "buildTarget": "front:build:development",
+        "tsConfig": "apps/front/tsconfig.spec.json",
+        "runner": "vitest",
+        "runnerConfig": "apps/front/vitest.config.ts",
+        "watch": false,
+        "coverage": true,
+        "coverageReporters": ["text", "json", "html"]
+      }
     },
     "serve-static": {
       "continuous": true,

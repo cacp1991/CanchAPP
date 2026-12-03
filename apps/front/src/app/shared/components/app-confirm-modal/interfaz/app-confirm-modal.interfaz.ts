@@ -22,9 +22,9 @@ export interface AppConfirmModalInputs {
 
 export interface AppConfirmModalOutputs {
   /** Emite true al confirmar, false al cancelar */
-  onConfirm: boolean;
+  confirmed: boolean;
   /** Emite true al cerrar el modal */
-  onClose: boolean;
+  closed: boolean;
 }
 
 export type AppConfirmModalSeverity = 'gps' | 'cancellation' | 'biometric' | 'visitor';

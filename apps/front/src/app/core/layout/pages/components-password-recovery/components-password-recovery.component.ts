@@ -81,25 +81,25 @@ export class ComponentsPasswordRecoveryComponent {
     },
   );
 
-  onRequestLink(): void {
+  async onRequestLink(): Promise<void> {
     if (this.requestForm.invalid) {
       this.requestForm.markAllAsTouched();
       return;
     }
 
     const { email } = this.requestForm.getRawValue();
-    const result = this.recoveryService.requestResetLink(email);
+    const result = await this.recoveryService.requestResetLink(email);
     this.step1Banner.set(result.banner);
   }
 
-  onSavePassword(): void {
+  async onSavePassword(): Promise<void> {
     if (this.resetForm.invalid) {
       this.resetForm.markAllAsTouched();
       return;
     }
 
     const { newPassword } = this.resetForm.getRawValue();
-    const result = this.recoveryService.updatePassword(newPassword);
+    const result = await this.recoveryService.updatePassword(newPassword);
     this.step2Banner.set(result.banner);
 
     if (result.ok) {

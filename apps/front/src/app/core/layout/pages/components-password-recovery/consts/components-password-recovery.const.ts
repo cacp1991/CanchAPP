@@ -20,7 +20,7 @@ export const RECOVERY_TEXTS = {
   tokenBadge: 'Vence a los 30 minutos (CA-05.5)',
   step1Description:
     'Ingresa el correo asociado a tu cuenta. Te enviaremos un enlace temporal para restablecer tu clave.',
-  emailPlaceholder: 'cristian.calderon@ibero.edu.co',
+  emailPlaceholder: 'correo@ejemplo.com',
   sendLinkButton: 'Enviar enlace',
   neutralTitle: '«Te enviamos un enlace para restablecer tu contraseña»',
   neutralDetail:

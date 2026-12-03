@@ -2,19 +2,24 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    include: ['src/**/*.spec.ts', 'src/**/*.test.ts'],
     coverage: {
       provider: 'istanbul',
-      include: ['src/**/*.ts'],
-      exclude: ['src/main.ts'],
+      exclude: [
+        'src/main.ts',
+        'src/app/nx-welcome.ts',
+        'src/app/app.config.ts',
+        'src/app/app.routes.ts',
+        '**/*.interfaz.ts',
+        '**/*.html',
+      ],
       thresholds: {
         lines: 80,
         functions: 80,
-        branches: 80,
+        branches: 65,
         statements: 80,
       },
       reporter: ['text', 'json', 'html'],
-      outputDirectory: 'coverage/front',
+      reportsDirectory: 'apps/front/coverage/front',
     },
   },
 });

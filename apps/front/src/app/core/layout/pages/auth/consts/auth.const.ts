@@ -1,7 +1,6 @@
 import type {
   AuthModalState,
   AuthTab,
-  AuthUser,
   UserRole,
 } from '../interfaz/auth.interfaz';
 
@@ -91,8 +90,14 @@ export const AUTH_MESSAGES = {
   googleSuccessDetail: 'Perfil federado sincronizado sin duplicados.',
   googleCancelledTitle: 'No se completó el ingreso con Google',
   googleCancelledDetail: 'Puedes intentarlo de nuevo o ingresar con tu correo.',
+  googleMissingEmailTitle: 'Ingresa tu correo primero',
+  googleMissingEmailDetail:
+    'Escribe tu correo electrónico en el campo superior para vincular tu acceso con Google.',
   biometricSuccessTitle: 'Ingreso biométrico verificado',
   biometricSuccessDetail: 'Identidad confirmada correctamente.',
+  biometricMissingDeviceTitle: 'Biometría no configurada',
+  biometricMissingDeviceDetail:
+    'Ingresa tu correo electrónico asociado a un dispositivo biométrico registrado en la base de datos.',
   biometricFailedTitle: 'No se pudo verificar tu biometría',
   biometricBlockedTitle: 'Biometría bloqueada temporalmente',
   biometricBlockedDetail:
@@ -102,6 +107,9 @@ export const AUTH_MESSAGES = {
   guestTitle: 'Modo visitante activo',
   guestDetail:
     'Explora canchas y disciplinas sin cuenta. Para reservar deberás iniciar sesión.',
+  connectionErrorTitle: 'No fue posible conectar con el servidor',
+  connectionErrorDetail:
+    'Verifica que el backend esté en ejecución y accesible vía /api.',
 } as const;
 
 export const AUTH_LABELS = {
@@ -120,46 +128,11 @@ export const AUTH_LABELS = {
   biometricButton: 'Ingreso rápido con biometría',
   guestLink: 'Explorar sin cuenta',
   registerHeader: 'Crea tu cuenta deportiva (HU-01)',
-  viewValidations: 'Ver validaciones (Fig. 7)',
+  viewValidations: 'Validar campos',
   requiredBannerTitle: 'CA-01.1: Este campo es obligatorio',
   duplicateEmailHint:
     '• Este correo ya está registrado. Inicia sesión o recupera tu contraseña (CA-01.6)',
-  fillValidButton: 'Llenar datos válidos',
 } as const;
-
-export const AUTH_REGISTER_PRESETS = {
-  valid: {
-    fullName: 'Juan Pablo Delgado',
-    email: 'juan.delgado@ibero.edu.co',
-    password: 'CanchApp2026',
-    confirmPassword: 'CanchApp2026',
-  },
-  invalid: {
-    fullName: 'A1',
-    email: 'correo-invalido',
-    password: '12345',
-    confirmPassword: '12345678',
-  },
-} as const;
-
-export const AUTH_DEMO_USERS: AuthUser[] = [
-  {
-    id: 'demo-1',
-    fullName: 'Deportista Demo',
-    email: 'deportista@canchapp.com',
-    password: 'CanchApp1',
-    role: 'deportista',
-    provider: 'email',
-  },
-  {
-    id: 'demo-admin',
-    fullName: 'Administrador Demo',
-    email: 'admin@canchapp.com',
-    password: 'Admin1234',
-    role: 'admin',
-    provider: 'email',
-  },
-];
 
 export const AUTH_MODAL_DEFAULTS: AuthModalState = {
   visible: false,
@@ -180,7 +153,7 @@ export const AUTH_MODAL_PRESETS: Record<
     kind: 'google',
     title: 'Continuar con Google',
     message:
-      'Selecciona tu cuenta de Google (deportista.google@gmail.com) para ingresar sin duplicar tu perfil.',
+      'Sincroniza tu cuenta con Google usando el correo ingresado para evitar perfiles duplicados.',
     icon: 'pi pi-google',
     accentColor: AUTH_COLORS.info,
     confirmLabel: 'Autorizar cuenta',
@@ -194,7 +167,7 @@ export const AUTH_MODAL_PRESETS: Record<
     icon: 'pi pi-shield',
     accentColor: AUTH_COLORS.lime,
     confirmLabel: 'Verificar huella',
-    cancelLabel: 'Simular fallo',
+    cancelLabel: 'Cancelar',
   },
   recovery: {
     kind: 'recovery',

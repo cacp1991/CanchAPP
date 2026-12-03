@@ -2,7 +2,7 @@
  * Contratos de datos para la vista de Partidos abiertos (HU-13).
  */
 
-export type OpenMatchDiscipline = 'padel' | 'futbol' | 'tenis' | 'voleibol';
+export type OpenMatchDiscipline = string;
 
 export type OpenMatchFilter = 'all' | OpenMatchDiscipline | 'joined';
 

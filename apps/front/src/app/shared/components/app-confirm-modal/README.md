@@ -30,11 +30,11 @@ app-confirm-modal/
 | `confirmLabel` | `string` | `Sí, confirmar` | Etiqueta del botón confirmar |
 | `cancelLabel` | `string` | `Cancelar` | Etiqueta del botón cancelar |
 
-## Outputs (`model()`)
+## Outputs (`output()`)
 | Salida | Tipo | Descripción |
 |---|---|---|
-| `onConfirm` | `boolean` | Emite `true` al confirmar |
-| `onClose` | `boolean` | Emite `true` al cerrar/cancelar |
+| `confirmed` | `boolean` | Emite `true` al confirmar |
+| `closed` | `boolean` | Emite `true` al cerrar/cancelar |
 
 ## Presets predefinidos
 `gps`, `cancellation`, `biometric`, `visitor` con títulos y etiquetas ya definidos.
@@ -47,8 +47,8 @@ app-confirm-modal/
   accentColor="#EAB308"
   confirmLabel="Sí, cancelar reserva"
   cancelLabel="Conservar"
-  (onConfirm)="onCancelConfirmed()"
-  (onClose)="onCancelClosed()"
+  (confirmed)="onCancelConfirmed()"
+  (closed)="onCancelClosed()"
 ></app-confirm-modal>
 ```
 

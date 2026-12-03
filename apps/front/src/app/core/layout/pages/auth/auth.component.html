@@ -230,17 +230,6 @@
 
             <div class="register-actions">
               <app-button
-                [label]="labels.fillValidButton"
-                [bgColor]="colors.biometricBg"
-                [textColor]="colors.biometricText"
-                [borderColor]="colors.biometricBorder"
-                [fullWidth]="true"
-                [rounded]="true"
-                [compact]="true"
-                (clicked)="onFillValidRegisterData()"
-              ></app-button>
-
-              <app-button
                 buttonType="submit"
                 [label]="labels.registerButton"
                 [bgColor]="colors.lime"
@@ -248,7 +237,6 @@
                 [fullWidth]="true"
                 [rounded]="true"
                 [glow]="true"
-                [compact]="true"
               ></app-button>
             </div>
           </form>
@@ -266,8 +254,8 @@
     [confirmLabel]="modal().confirmLabel"
     [cancelLabel]="modal().cancelLabel"
     (visibleChange)="onModalVisibilityChange($event)"
-    (onConfirm)="onModalConfirm()"
-    (onClose)="onModalCancel()"
+    (confirmed)="onModalConfirm()"
+    (closed)="onModalCancel()"
   ></app-confirm-modal>
 
   @if (showRecoveryOverlay()) {

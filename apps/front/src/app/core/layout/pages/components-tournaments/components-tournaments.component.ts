@@ -8,7 +8,6 @@ import { AppSlotGrid } from '../../../../shared/components/app-slot-grid/app-slo
 import type { AppSlotGridItem } from '../../../../shared/components/app-slot-grid/interfaz/app-slot-grid.interfaz';
 import { AppStatusBanner } from '../../../../shared/components/app-status-banner/app-status-banner.component';
 import {
-  INITIAL_TOURNAMENTS,
   TOURNAMENTS_COLORS,
   TOURNAMENTS_TEXTS,
   TOURNAMENT_FILTERS,
@@ -47,7 +46,7 @@ export class ComponentsTournaments {
     value: opt.id,
   }));
 
-  readonly tournaments = signal<TournamentItem[]>(INITIAL_TOURNAMENTS);
+  readonly tournaments = signal<TournamentItem[]>([]);
   readonly activeFilter = signal<TournamentFilter>('all');
   readonly banner = signal<TournamentBannerState | null>(null);
 
@@ -58,6 +57,18 @@ export class ComponentsTournaments {
   readonly counts = computed(() =>
     this.service.computeCounts(this.tournaments()),
   );
+
+  constructor() {
+    void this.loadTournaments();
+  }
+
+  async loadTournaments(): Promise<void> {
+    try {
+      this.tournaments.set(await this.service.loadTournaments());
+    } catch {
+      this.tournaments.set([]);
+    }
+  }
 
   formatPrize(amount: number): string {
     return this.service.formatPrize(amount);
@@ -86,8 +97,8 @@ export class ComponentsTournaments {
     }
   }
 
-  onEnroll(item: TournamentItem): void {
-    const result = this.service.enroll(this.tournaments(), item.id);
+  async onEnroll(item: TournamentItem): Promise<void> {
+    const result = await this.service.enroll(this.tournaments(), item.id);
     this.tournaments.set(result.updatedList);
     this.banner.set(result.banner);
   }
