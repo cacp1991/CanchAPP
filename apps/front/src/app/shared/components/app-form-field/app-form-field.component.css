@@ -14,6 +14,13 @@
   color: #f8fafc;
 }
 
+.form-field-label.subtle-label {
+  font-size: 0.78125rem;
+  font-weight: 500;
+  color: #94a3b8;
+  padding-left: 0.15rem;
+}
+
 .form-field-control {
   position: relative;
   display: flex;
@@ -48,28 +55,46 @@
 }
 
 .form-field-control.is-rounded .form-text-input,
-.form-field-control.is-rounded ::ng-deep .p-password-input {
-  min-height: 50px;
+.form-field-control.is-rounded ::ng-deep .p-password-input,
+.form-field-control.is-rounded ::ng-deep .p-select,
+.form-field-control.is-rounded ::ng-deep .p-datepicker-input {
+  min-height: 48px;
   border-radius: 16px;
-  background: #1b2436;
+  background: #101726;
   border: 1px solid #2b3750;
   color: #f8fafc;
   font-size: 0.9375rem;
 }
 
+.form-field-control.is-rounded ::ng-deep .p-select-label {
+  display: flex;
+  align-items: center;
+  color: #f8fafc;
+}
+
+.form-field-control.is-rounded ::ng-deep .p-select-dropdown,
+.form-field-control.is-rounded ::ng-deep .p-datepicker-input-icon-container {
+  color: #94a3b8;
+}
+
 .form-field-control.is-rounded .form-text-input::placeholder,
-.form-field-control.is-rounded ::ng-deep .p-password-input::placeholder {
+.form-field-control.is-rounded ::ng-deep .p-password-input::placeholder,
+.form-field-control.is-rounded ::ng-deep .p-datepicker-input::placeholder {
   color: #94a3b8;
 }
 
 .form-field-control.is-rounded .form-text-input:focus,
-.form-field-control.is-rounded ::ng-deep .p-password-input:focus {
+.form-field-control.is-rounded ::ng-deep .p-password-input:focus,
+.form-field-control.is-rounded ::ng-deep .p-select.p-focus,
+.form-field-control.is-rounded ::ng-deep .p-datepicker-input:focus {
   border-color: #a3e635;
   box-shadow: 0 0 0 1px rgba(163, 230, 53, 0.35);
 }
 
 .form-field-control.is-invalid .form-text-input,
-.form-field-control.is-invalid ::ng-deep .p-password-input {
+.form-field-control.is-invalid ::ng-deep .p-password-input,
+.form-field-control.is-invalid ::ng-deep .p-select,
+.form-field-control.is-invalid ::ng-deep .p-datepicker-input {
   border-color: #ef4444;
 }
 

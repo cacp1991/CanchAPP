@@ -39,9 +39,11 @@ export class AppStatusBanner {
   readonly bgColor = input<string>(APP_STATUS_BANNER_DEFAULTS.bgColor);
   readonly timestamp = input<string>(APP_STATUS_BANNER_DEFAULTS.timestamp);
   readonly dismissible = input<boolean>(true);
+  readonly actionLabel = input<string>(APP_STATUS_BANNER_DEFAULTS.actionLabel);
 
   readonly onClose = model<boolean>(false);
   readonly closed = output<void>();
+  readonly actionClicked = output<void>();
 
   readonly styles = computed(() =>
     this.bannerService.resolveStyles({
@@ -61,6 +63,10 @@ export class AppStatusBanner {
   close(): void {
     this.onClose.set(true);
     this.closed.emit();
+  }
+
+  triggerAction(): void {
+    this.actionClicked.emit();
   }
 
   resolveSeverity(severity: AppStatusBannerSeverity): void {

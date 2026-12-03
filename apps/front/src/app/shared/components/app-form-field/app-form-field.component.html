@@ -1,6 +1,10 @@
 <div class="form-field-wrapper" [class]="type()">
   @if (label()) {
-    <label class="form-field-label" [attr.for]="fieldId">
+    <label
+      class="form-field-label"
+      [class.subtle-label]="!accentColor()"
+      [attr.for]="fieldId"
+    >
       @if (accentColor()) {
         <span class="accent-bar" [style.backgroundColor]="accentColor()"></span>
       }
@@ -33,8 +37,9 @@
         [inputId]="fieldId"
         [formControl]="formControl()"
         [minDate]="minDateValue()"
-        dateFormat="yy-mm-dd"
+        [dateFormat]="dateFormat()"
         [showIcon]="true"
+        iconDisplay="input"
         [fluid]="true"
         appendTo="body"
         [placeholder]="resolvedPlaceholder()"

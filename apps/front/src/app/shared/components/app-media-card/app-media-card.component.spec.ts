@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AppMediaCard } from './app-media-card.component';
 
@@ -16,20 +17,22 @@ describe('AppMediaCard', () => {
   });
 
   it('should render title and badge', () => {
-    component.title = 'Pádel';
-    component.badgeText = '10 sedes';
-    component.badgeColor = '#A3E635';
+    fixture.componentRef.setInput('title', 'Pádel');
+    fixture.componentRef.setInput('badgeText', '10 sedes');
+    fixture.componentRef.setInput('badgeColor', '#A3E635');
     fixture.detectChanges();
 
-    const title: HTMLElement = fixture.nativeElement.querySelector('.media-card-title');
-    const badge: HTMLElement = fixture.nativeElement.querySelector('.media-card-badge');
+    const title: HTMLElement =
+      fixture.nativeElement.querySelector('.media-card-title');
+    const badge: HTMLElement =
+      fixture.nativeElement.querySelector('.media-card-badge');
     expect(title.textContent).toContain('Pádel');
     expect(badge.textContent).toContain('10 sedes');
   });
 
   it('should detect action when actionLabel is present', () => {
-    component.actionLabel = 'Reservar';
-    expect(component.hasAction()).toBeTrue();
+    fixture.componentRef.setInput('actionLabel', 'Reservar');
+    expect(component.hasAction()).toBe(true);
   });
 
   it('should resolve variant colors', () => {

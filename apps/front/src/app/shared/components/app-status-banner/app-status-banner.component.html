@@ -16,6 +16,11 @@
   @if (formattedTimestamp()) {
     <span class="banner-timestamp">{{ formattedTimestamp() }}</span>
   }
+  @if (actionLabel()) {
+    <button type="button" class="banner-action" (click)="triggerAction()">
+      {{ actionLabel() }}
+    </button>
+  }
   @if (dismissible()) {
     <button
       type="button"

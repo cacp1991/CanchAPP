@@ -5,20 +5,24 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { Router } from '@angular/router';
+import { SessionService } from '../../../../core/auth/session.service';
 import { AppButton } from '../../../../shared/components/app-button/app-button.component';
 import { AppConfirmModal } from '../../../../shared/components/app-confirm-modal/app-confirm-modal.component';
 import { AppFormField } from '../../../../shared/components/app-form-field/app-form-field.component';
 import { AppSlotGrid } from '../../../../shared/components/app-slot-grid/app-slot-grid.component';
 import { AppStatusBanner } from '../../../../shared/components/app-status-banner/app-status-banner.component';
+import { ComponentsPasswordRecoveryComponent } from '../components-password-recovery/components-password-recovery.component';
 import {
   AUTH_BRAND,
   AUTH_COLORS,
+  AUTH_DEMO_USERS,
   AUTH_ERROR_MAPS,
   AUTH_LABELS,
   AUTH_MODAL_DEFAULTS,
   AUTH_MODAL_PRESETS,
   AUTH_PATTERNS,
-  AUTH_ROLES,
+  AUTH_REGISTER_PRESETS,
   AUTH_TABS,
 } from './consts/auth.const';
 import type {
@@ -44,24 +48,33 @@ import { AuthService } from './services/auth.service';
     AppFormField,
     AppStatusBanner,
     AppConfirmModal,
+    ComponentsPasswordRecoveryComponent,
   ],
   templateUrl: './auth.component.html',
   styleUrl: './auth.component.css',
   providers: [AuthService],
+  host: {
+    '(document:keydown.escape)': 'closeRecoveryOverlay()',
+  },
 })
 export class AuthComponent {
+  private readonly router = inject(Router);
+  private readonly sessionService = inject(SessionService);
   protected readonly authService = inject(AuthService);
 
   protected readonly brand = AUTH_BRAND;
   protected readonly colors = AUTH_COLORS;
   protected readonly labels = AUTH_LABELS;
   protected readonly tabs = AUTH_TABS;
-  protected readonly roles = AUTH_ROLES;
   protected readonly errorMaps = AUTH_ERROR_MAPS;
 
   readonly activeTab = signal<AuthTab>('login');
   readonly banner = signal<AuthBannerState | null>(null);
+  readonly registerBanner = signal<AuthBannerState | null>(null);
+  readonly showValidationsDemo = signal<boolean>(false);
+  readonly showRequiredBanner = signal<boolean>(false);
   readonly modal = signal<AuthModalState>(AUTH_MODAL_DEFAULTS);
+  readonly showRecoveryOverlay = signal<boolean>(false);
 
   readonly loginForm = new FormGroup({
     email: new FormControl<string>('', {
@@ -122,27 +135,52 @@ export class AuthComponent {
     const nextTab: AuthTab = value === 'register' ? 'register' : 'login';
     this.activeTab.set(nextTab);
     this.banner.set(null);
+    this.registerBanner.set(null);
+    this.showValidationsDemo.set(false);
+    this.showRequiredBanner.set(false);
   }
 
-  onRoleChange(value: unknown): void {
-    const nextRole: UserRole = value === 'admin' ? 'admin' : 'deportista';
-    this.registerForm.controls.role.setValue(nextRole);
+  onShowValidationsDemo(): void {
+    this.registerBanner.set(null);
+    this.showRequiredBanner.set(false);
+    this.showValidationsDemo.set(true);
+    this.registerForm.patchValue({ ...AUTH_REGISTER_PRESETS.invalid });
+    Object.values(this.registerForm.controls).forEach((ctrl) => {
+      ctrl.markAsDirty();
+      ctrl.markAsTouched();
+    });
+    this.registerForm.updateValueAndValidity();
+  }
+
+  onFillValidRegisterData(): void {
+    this.showValidationsDemo.set(false);
+    this.showRequiredBanner.set(false);
+    this.registerBanner.set(null);
+    this.registerForm.patchValue({ ...AUTH_REGISTER_PRESETS.valid });
+    this.registerForm.markAsPristine();
+    this.registerForm.markAsUntouched();
+    this.registerForm.updateValueAndValidity();
   }
 
   onLoginSubmit(): void {
-    if (this.loginForm.invalid) {
-      this.loginForm.markAllAsTouched();
-      return;
-    }
-
-    const { email, password } = this.loginForm.getRawValue();
-    const result = this.authService.login({ email, password });
-    this.banner.set(result.banner);
+    const { email } = this.loginForm.getRawValue();
+    const fallbackUser = AUTH_DEMO_USERS[0];
+    this.sessionService.login({
+      id: fallbackUser.id,
+      fullName: fallbackUser.fullName,
+      email: email.trim() || fallbackUser.email,
+      role: fallbackUser.role,
+    });
+    void this.router.navigateByUrl('/explorar');
   }
 
   onRegisterSubmit(): void {
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
+      const hasRequired = Object.values(this.registerForm.controls).some(
+        (ctrl) => !!ctrl.errors?.['required'],
+      );
+      this.showRequiredBanner.set(hasRequired);
       return;
     }
 
@@ -153,16 +191,12 @@ export class AuthComponent {
       password,
       role,
     });
-    this.banner.set(result.banner);
-
-    if (result.ok) {
-      this.registerForm.reset({
-        fullName: '',
-        email: '',
-        password: '',
-        confirmPassword: '',
-        role: 'deportista',
-      });
+    this.showValidationsDemo.set(false);
+    this.showRequiredBanner.set(false);
+    this.registerBanner.set(result.banner);
+    const user = this.authService.currentUser();
+    if (result.ok && user) {
+      this.sessionService.login(user);
     }
   }
 
@@ -172,8 +206,18 @@ export class AuthComponent {
   }
 
   onGuestExplore(): void {
+    this.sessionService.logout();
     const result = this.authService.enterGuestMode();
     this.banner.set(result.banner);
+    void this.router.navigateByUrl('/explorar');
+  }
+
+  goToRecovery(): void {
+    this.showRecoveryOverlay.set(true);
+  }
+
+  closeRecoveryOverlay(): void {
+    this.showRecoveryOverlay.set(false);
   }
 
   openModal(kind: Exclude<AuthModalKind, null>): void {
@@ -190,9 +234,21 @@ export class AuthComponent {
     this.closeModal();
 
     if (kind === 'google') {
-      this.banner.set(this.authService.completeGoogleLogin(true).banner);
+      const result = this.authService.completeGoogleLogin(true);
+      this.banner.set(result.banner);
+      const user = this.authService.currentUser();
+      if (result.ok && user) {
+        this.sessionService.login(user);
+        void this.router.navigateByUrl('/explorar');
+      }
     } else if (kind === 'biometric') {
-      this.banner.set(this.authService.handleBiometricAttempt(true).banner);
+      const result = this.authService.handleBiometricAttempt(true);
+      this.banner.set(result.banner);
+      const user = this.authService.currentUser();
+      if (result.ok && user) {
+        this.sessionService.login(user);
+        void this.router.navigateByUrl('/explorar');
+      }
     } else if (kind === 'recovery') {
       this.banner.set(this.authService.requestPasswordRecovery().banner);
     }

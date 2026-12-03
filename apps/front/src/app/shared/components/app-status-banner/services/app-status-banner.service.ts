@@ -7,11 +7,14 @@ import type { AppStatusBannerInputs } from '../interfaz/app-status-banner.interf
  */
 @Injectable()
 export class AppStatusBannerService {
-  /** Resuelve los estilos según la severidad o los inputs personalizados */
+  /** Resuelve los estilos CSS válidos según la severidad o los inputs personalizados */
   resolveStyles(inputs: Partial<AppStatusBannerInputs>) {
+    const accent = inputs.accentColor ?? '#94A3B8';
+    const bg = inputs.bgColor || undefined;
     return {
-      accentColor: inputs.accentColor ?? '#94A3B8',
-      bgColor: inputs.bgColor ?? '',
+      borderLeftColor: accent,
+      borderColor: bg ? accent : undefined,
+      backgroundColor: bg,
     };
   }
 

@@ -26,6 +26,8 @@ export interface AppFormFieldInputs {
   rounded?: boolean;
   /** Atributo autocomplete HTML */
   autocomplete?: string;
+  /** Formato de fecha para p-datepicker */
+  dateFormat?: string;
 }
 
 export interface AppFormFieldOutputs {

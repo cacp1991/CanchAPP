@@ -67,6 +67,7 @@ export class AppFormField {
   readonly icon = input<string>(APP_FORM_FIELD_DEFAULTS.icon);
   readonly rounded = input<boolean>(APP_FORM_FIELD_DEFAULTS.rounded);
   readonly autocomplete = input<string>(APP_FORM_FIELD_DEFAULTS.autocomplete);
+  readonly dateFormat = input<string>(APP_FORM_FIELD_DEFAULTS.dateFormat);
 
   readonly valueChange = model<unknown>(undefined);
 

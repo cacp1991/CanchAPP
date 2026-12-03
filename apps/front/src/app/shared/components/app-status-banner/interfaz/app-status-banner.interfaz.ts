@@ -16,11 +16,15 @@ export interface AppStatusBannerInputs {
   bgColor?: string;
   /** Marca de tiempo (ej. "Hace 5 min") */
   timestamp?: string;
+  /** Etiqueta de acción opcional a la derecha */
+  actionLabel?: string;
 }
 
 export interface AppStatusBannerOutputs {
   /** Emite true cuando el usuario cierra el banner */
   onClose: boolean;
+  /** Emite cuando se pulsa la acción opcional */
+  actionClicked: void;
 }
 
 export type AppStatusBannerSeverity = 'success' | 'warn' | 'error' | 'info';

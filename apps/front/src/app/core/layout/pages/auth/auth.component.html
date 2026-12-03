@@ -1,7 +1,11 @@
 <main class="auth-page">
-  <div class="auth-backdrop" aria-hidden="true"></div>
+  <div
+    class="auth-backdrop"
+    [class.is-blurred]="showRecoveryOverlay()"
+    aria-hidden="true"
+  ></div>
 
-  <div class="auth-shell">
+  <div class="auth-shell" [class.is-blurred]="showRecoveryOverlay()">
     <header class="auth-brand">
       <h1 class="brand-title">
         <span>{{ brand.prefix }}</span><span class="brand-highlight">{{
@@ -86,7 +90,7 @@
               <button
                 type="button"
                 class="link-primary"
-                (click)="openModal('recovery')"
+                (click)="goToRecovery()"
               >
                 {{ labels.forgotPassword }}
               </button>
@@ -113,7 +117,6 @@
               [fullWidth]="true"
               [rounded]="true"
               [glow]="true"
-              [disabled]="authService.isLockedOut()"
             ></app-button>
           </form>
 
@@ -129,7 +132,35 @@
             [disabled]="authService.isBiometricBlocked()"
             (clicked)="openModal('biometric')"
           ></app-button>
+
+          <div class="auth-footer">
+            <button type="button" class="link-guest" (click)="onGuestExplore()">
+              {{ labels.guestLink }}
+            </button>
+          </div>
         } @else {
+          <div class="register-header">
+            <span class="register-subtitle">{{ labels.registerHeader }}</span>
+            <button
+              type="button"
+              class="validation-pill"
+              (click)="onShowValidationsDemo()"
+            >
+              {{ labels.viewValidations }}
+            </button>
+          </div>
+
+          @if (showValidationsDemo() || showRequiredBanner()) {
+            <app-status-banner
+              [title]="labels.requiredBannerTitle"
+              detail=""
+              icon="pi pi-exclamation-triangle"
+              [accentColor]="colors.error"
+              [bgColor]="colors.errorBg"
+              [dismissible]="false"
+            ></app-status-banner>
+          }
+
           <form
             class="auth-form"
             [formGroup]="registerForm"
@@ -139,7 +170,6 @@
             <app-form-field
               type="text"
               label=""
-              icon="pi pi-user"
               [placeholder]="labels.fullNamePlaceholder"
               [rounded]="true"
               autocomplete="name"
@@ -147,21 +177,25 @@
               [errorMap]="errorMaps.fullName"
             ></app-form-field>
 
-            <app-form-field
-              type="email"
-              label=""
-              icon="pi pi-envelope"
-              [placeholder]="labels.emailPlaceholder"
-              [rounded]="true"
-              autocomplete="email"
-              [control]="registerForm.controls.email"
-              [errorMap]="errorMaps.email"
-            ></app-form-field>
+            <div class="email-field-group">
+              <app-form-field
+                type="email"
+                label=""
+                [placeholder]="labels.emailPlaceholder"
+                [rounded]="true"
+                autocomplete="email"
+                [control]="registerForm.controls.email"
+                [errorMap]="errorMaps.email"
+              ></app-form-field>
+
+              @if (showValidationsDemo()) {
+                <small class="warn-hint">{{ labels.duplicateEmailHint }}</small>
+              }
+            </div>
 
             <app-form-field
               type="password"
               label=""
-              icon="pi pi-lock"
               [placeholder]="labels.registerPasswordPlaceholder"
               [rounded]="true"
               autocomplete="new-password"
@@ -172,7 +206,6 @@
             <app-form-field
               type="password"
               label=""
-              icon="pi pi-lock"
               [placeholder]="labels.confirmPasswordPlaceholder"
               [rounded]="true"
               autocomplete="new-password"
@@ -180,36 +213,46 @@
               [errorMap]="errorMaps.confirmPassword"
             ></app-form-field>
 
-            <div class="role-selector">
-              <span class="role-label">{{ labels.roleLabel }}</span>
-              <app-slot-grid
-                variant="pill"
-                [items]="roles"
-                [columns]="2"
-                [activeBgColor]="colors.lime"
-                [activeTextColor]="colors.darkText"
-                [selectionChange]="registerForm.controls.role.value"
-                (selectionChangeChange)="onRoleChange($event)"
-              ></app-slot-grid>
-            </div>
+            @if (registerBanner(); as regBanner) {
+              <app-status-banner
+                [title]="regBanner.title"
+                [detail]="regBanner.detail"
+                [icon]="regBanner.icon"
+                [accentColor]="regBanner.accentColor"
+                [bgColor]="
+                  regBanner.type === 'success'
+                    ? colors.successBg
+                    : colors.errorBg
+                "
+                [dismissible]="false"
+              ></app-status-banner>
+            }
 
-            <app-button
-              buttonType="submit"
-              [label]="labels.registerButton"
-              [bgColor]="colors.lime"
-              [textColor]="colors.darkText"
-              [fullWidth]="true"
-              [rounded]="true"
-              [glow]="true"
-            ></app-button>
+            <div class="register-actions">
+              <app-button
+                [label]="labels.fillValidButton"
+                [bgColor]="colors.biometricBg"
+                [textColor]="colors.biometricText"
+                [borderColor]="colors.biometricBorder"
+                [fullWidth]="true"
+                [rounded]="true"
+                [compact]="true"
+                (clicked)="onFillValidRegisterData()"
+              ></app-button>
+
+              <app-button
+                buttonType="submit"
+                [label]="labels.registerButton"
+                [bgColor]="colors.lime"
+                [textColor]="colors.darkText"
+                [fullWidth]="true"
+                [rounded]="true"
+                [glow]="true"
+                [compact]="true"
+              ></app-button>
+            </div>
           </form>
         }
-
-        <div class="auth-footer">
-          <button type="button" class="link-guest" (click)="onGuestExplore()">
-            {{ labels.guestLink }}
-          </button>
-        </div>
       </section>
     </div>
   </div>
@@ -226,4 +269,26 @@
     (onConfirm)="onModalConfirm()"
     (onClose)="onModalCancel()"
   ></app-confirm-modal>
+
+  @if (showRecoveryOverlay()) {
+    <div
+      class="recovery-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Recuperar contraseña"
+    >
+      <button
+        type="button"
+        class="recovery-overlay-backdrop"
+        aria-label="Cerrar recuperación"
+        (click)="closeRecoveryOverlay()"
+      ></button>
+      <div class="recovery-overlay-content">
+        <app-components-password-recovery
+          [overlay]="true"
+          (closed)="closeRecoveryOverlay()"
+        ></app-components-password-recovery>
+      </div>
+    </div>
+  }
 </main>

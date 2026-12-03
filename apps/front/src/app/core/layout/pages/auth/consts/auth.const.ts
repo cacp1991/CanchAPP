@@ -27,7 +27,9 @@ export const AUTH_COLORS = {
   biometricText: '#F8FAFC',
   biometricBorder: '#2A354D',
   error: '#EF4444',
+  errorBg: 'rgba(239, 68, 68, 0.14)',
   success: '#22C55E',
+  successBg: 'rgba(16, 185, 129, 0.14)',
   warning: '#EAB308',
   info: '#3B82F6',
 } as const;
@@ -57,30 +59,30 @@ export const AUTH_PATTERNS = {
 export const AUTH_ERROR_MAPS = {
   fullName: {
     required: 'Este campo es obligatorio',
-    pattern: 'El nombre admite solo letras y espacios, entre 3 y 60 caracteres',
+    pattern:
+      '• El nombre admite solo letras y espacios, entre 3 y 60 caracteres. (CA-01.2)',
   },
   email: {
     required: 'Este campo es obligatorio',
-    email: 'Ingresa un correo electrónico válido',
-    pattern: 'Ingresa un correo electrónico válido',
+    email: '• Ingresa un correo electrónico válido (CA-01.3)',
+    pattern: '• Ingresa un correo electrónico válido (CA-01.3)',
     duplicateEmail:
-      'Este correo ya está registrado. Inicia sesión o recupera tu contraseña',
+      '• Este correo ya está registrado. Inicia sesión o recupera tu contraseña (CA-01.6)',
   },
   password: {
     required: 'Este campo es obligatorio',
     pattern:
-      'La contraseña debe tener entre 8 y 16 caracteres, con letras y números',
+      '• La contraseña debe tener entre 8 y 16 caracteres, con letras y números (CA-01.4)',
   },
   confirmPassword: {
     required: 'Este campo es obligatorio',
-    passwordMismatch: 'Las contraseñas no coinciden',
+    passwordMismatch: '• Las contraseñas no coinciden (CA-01.5)',
   },
 } as const;
 
 export const AUTH_MESSAGES = {
-  registerSuccessTitle: '¡Cuenta creada con éxito!',
-  registerSuccessDetail:
-    'Bienvenido a CanchApp. Tu perfil ya está listo para reservar.',
+  registerSuccessTitle: '¡Cuenta creada con éxito! (CA-01.7)',
+  registerSuccessDetail: '',
   loginSuccessTitle: 'Ingreso exitoso',
   loginSuccessDetail: 'Sesión iniciada correctamente.',
   loginInvalidTitle: 'Correo o contraseña incorrectos',
@@ -117,6 +119,27 @@ export const AUTH_LABELS = {
   registerButton: 'Registrarse',
   biometricButton: 'Ingreso rápido con biometría',
   guestLink: 'Explorar sin cuenta',
+  registerHeader: 'Crea tu cuenta deportiva (HU-01)',
+  viewValidations: 'Ver validaciones (Fig. 7)',
+  requiredBannerTitle: 'CA-01.1: Este campo es obligatorio',
+  duplicateEmailHint:
+    '• Este correo ya está registrado. Inicia sesión o recupera tu contraseña (CA-01.6)',
+  fillValidButton: 'Llenar datos válidos',
+} as const;
+
+export const AUTH_REGISTER_PRESETS = {
+  valid: {
+    fullName: 'Juan Pablo Delgado',
+    email: 'juan.delgado@ibero.edu.co',
+    password: 'CanchApp2026',
+    confirmPassword: 'CanchApp2026',
+  },
+  invalid: {
+    fullName: 'A1',
+    email: 'correo-invalido',
+    password: '12345',
+    confirmPassword: '12345678',
+  },
 } as const;
 
 export const AUTH_DEMO_USERS: AuthUser[] = [
@@ -126,6 +149,14 @@ export const AUTH_DEMO_USERS: AuthUser[] = [
     email: 'deportista@canchapp.com',
     password: 'CanchApp1',
     role: 'deportista',
+    provider: 'email',
+  },
+  {
+    id: 'demo-admin',
+    fullName: 'Administrador Demo',
+    email: 'admin@canchapp.com',
+    password: 'Admin1234',
+    role: 'admin',
     provider: 'email',
   },
 ];

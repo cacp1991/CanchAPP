@@ -26,11 +26,13 @@ app-bottom-nav/
 | `activeColor` | `string` | `#A3E635` | Color de la ruta activa |
 | `isAdmin` | `boolean` | `false` | Si el usuario es administrador |
 | `unreadCount` | `number` | `0` | Contador de notificaciones no leídas |
+| `variant` | `'bar' \| 'floating'` | `'bar'` | Barra fija inferior o cápsula flotante |
 
-## Outputs (`model()`)
+## Outputs (`model()` / `output()`)
 | Salida | Tipo | Descripción |
 |---|---|---|
-| `routeChange` | `string` | Emite la ruta seleccionada |
+| `routeChange` | `model<string>` | Emite la ruta seleccionada |
+| `routeSelected` | `output<string>` | Evento de navegación seleccionado |
 
 ## Ítems predeterminados
 `Inicio`, `Explorar`, `Reservas`, `Perfil` (este último solo visible si `isAdmin` es `true`).

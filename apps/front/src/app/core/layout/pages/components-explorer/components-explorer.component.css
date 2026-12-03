@@ -1,0 +1,300 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #0b0f17;
+  color: #f8fafc;
+}
+
+.explorer-shell {
+  min-height: 100vh;
+  display: flex;
+}
+
+.desktop-sidebar {
+  display: none;
+}
+
+.explorer-main {
+  flex: 1;
+  min-width: 0;
+  padding: 1.15rem 1rem 6.25rem;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.row-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+  gap: 0.2rem;
+}
+
+.heading {
+  margin: 0;
+  color: #fff;
+  font-weight: 800;
+}
+
+.surface {
+  background: #141925;
+  border: 1px solid #232d42;
+}
+
+.muted {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  line-height: 1.35;
+}
+
+.chip-btn {
+  border: 1px solid #263147;
+  background: #141925;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+
+.explorer-container {
+  max-width: 480px;
+  margin: 0 auto;
+  gap: 1.15rem;
+}
+
+.page-title {
+  font-size: 1.65rem;
+}
+
+.section-title {
+  font-size: 1.15rem;
+}
+
+.club-name {
+  margin-top: 0.1rem;
+  font-size: 1.05rem;
+}
+
+.nav-pill {
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.bell-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bell-dot {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a3e635;
+}
+
+.search-gps-row {
+  gap: 0.9rem;
+}
+
+.gps-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+}
+
+.gps-pin {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #a3e635;
+  color: #0b0f17;
+  display: grid;
+  place-items: center;
+}
+
+.gps-title {
+  font-size: 0.92rem;
+  color: #fff;
+}
+
+.gps-change {
+  border: 0;
+  background: transparent;
+  color: #a3e635;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.section-head {
+  margin-bottom: 0.75rem;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid #a3e635;
+  background: rgba(163, 230, 53, 0.12);
+  color: #a3e635;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.clubs-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+.club-card {
+  padding: 1rem;
+  border-radius: 16px;
+}
+
+.club-sport {
+  color: #a3e635;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.club-dist {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: #1c2436;
+  border: 1px solid #2b364e;
+  color: #e2e8f0;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.empty-clubs {
+  gap: 0.75rem;
+}
+
+.disciplines-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.discipline-card {
+  position: relative;
+  height: 116px;
+  padding: 0.75rem;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  cursor: pointer;
+  text-align: left;
+}
+
+.discipline-card.selected {
+  border-color: #a3e635;
+  box-shadow: 0 0 0 1px #a3e635;
+}
+
+.disc-img,
+.disc-scrim {
+  position: absolute;
+  inset: 0;
+}
+
+.disc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.disc-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(11, 15, 23, 0.12),
+    rgba(11, 15, 23, 0.88)
+  );
+}
+
+.disc-label {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+@media (min-width: 640px) {
+  .explorer-main {
+    padding: 1.75rem 1.5rem 6.5rem;
+  }
+
+  .explorer-container {
+    max-width: 960px;
+  }
+
+  .clubs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .disciplines-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .explorer-main {
+    padding: 2rem 2.25rem;
+  }
+
+  .explorer-container {
+    max-width: 1180px;
+  }
+
+  .search-gps-row {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+  }
+
+  .disciplines-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .mobile-nav-wrap {
+    display: none;
+  }
+}

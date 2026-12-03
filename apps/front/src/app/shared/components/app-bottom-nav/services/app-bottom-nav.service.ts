@@ -1,5 +1,8 @@
 import { Injectable } from '@angular/core';
-import type { AppBottomNavInputs, AppBottomNavItem } from '../interfaz/app-bottom-nav.interfaz';
+import type {
+  AppBottomNavInputs,
+  AppBottomNavItem,
+} from '../interfaz/app-bottom-nav.interfaz';
 import { APP_BOTTOM_NAV_DEFAULTS } from '../consts/app-bottom-nav.const';
 import { APP_BOTTOM_NAV_ITEMS } from '../consts/app-bottom-nav.const';
 
@@ -21,7 +24,10 @@ export class AppBottomNavService {
   }
 
   /** Resuelve el color de un ítem según si está activo */
-  resolveItemColor(isActive: boolean, inputs: Partial<AppBottomNavInputs>): string {
+  resolveItemColor(
+    isActive: boolean,
+    inputs: Partial<AppBottomNavInputs>,
+  ): string {
     return isActive
       ? (inputs['activeColor'] ?? APP_BOTTOM_NAV_DEFAULTS['activeColor'])
       : '#94A3B8';
