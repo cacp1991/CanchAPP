@@ -1,0 +1,25 @@
+<nav class="bottom-nav" [class.floating]="variant() === 'floating'">
+  @for (item of items(); track item.route) {
+    <button
+      type="button"
+      class="nav-item"
+      [class.active]="isItemActive(item.route)"
+      [style.color]="resolveItemColor(item.route)"
+      [style.backgroundColor]="
+        variant() === 'floating' && isItemActive(item.route)
+          ? activeColor()
+          : ''
+      "
+      [class.admin-only]="item.adminOnly"
+      (click)="onItemSelect(item.route)"
+    >
+      <i class="nav-icon" [class]="item.icon" aria-hidden="true"></i>
+      @if (variant() !== 'floating' || item.route === '/explorar') {
+        <span class="nav-label">{{ item.label }}</span>
+      }
+      @if (item.route === '/reservas' && unreadCountValue() > 0) {
+        <span class="nav-badge">{{ unreadCountValue() }}</span>
+      }
+    </button>
+  }
+</nav>

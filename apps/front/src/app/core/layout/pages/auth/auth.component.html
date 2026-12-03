@@ -1,0 +1,282 @@
+<main class="auth-page">
+  <div
+    class="auth-backdrop"
+    [class.is-blurred]="showRecoveryOverlay()"
+    aria-hidden="true"
+  ></div>
+
+  <div class="auth-shell" [class.is-blurred]="showRecoveryOverlay()">
+    <header class="auth-brand">
+      <h1 class="brand-title">
+        <span>{{ brand.prefix }}</span><span class="brand-highlight">{{
+          brand.highlight
+        }}</span>
+      </h1>
+      <p class="brand-tagline">{{ brand.tagline }}</p>
+      <ul class="brand-highlights" aria-label="Beneficios principales">
+        @for (item of brand.highlights; track item) {
+          <li>{{ item }}</li>
+        }
+      </ul>
+    </header>
+
+    <div class="auth-panel">
+      <section class="auth-card" aria-label="Autenticación CanchApp">
+        <app-slot-grid
+          variant="pill"
+          [items]="tabs"
+          [columns]="2"
+          [activeBgColor]="colors.lime"
+          [activeTextColor]="colors.darkText"
+          [selectionChange]="activeTab()"
+          (selectionChangeChange)="onTabChange($event)"
+        ></app-slot-grid>
+
+        @if (banner(); as activeBanner) {
+          <app-status-banner
+            [title]="activeBanner.title"
+            [detail]="activeBanner.detail"
+            [icon]="activeBanner.icon"
+            [accentColor]="activeBanner.accentColor"
+            (closed)="dismissBanner()"
+          ></app-status-banner>
+        }
+
+        @if (activeTab() === 'login') {
+          <app-button
+            [label]="labels.googleButton"
+            icon="pi pi-google"
+            [bgColor]="colors.white"
+            [textColor]="colors.slateText"
+            [borderColor]="colors.white"
+            [fullWidth]="true"
+            [rounded]="true"
+            (clicked)="openModal('google')"
+          ></app-button>
+
+          <div class="auth-divider" role="separator">
+            <span>{{ labels.divider }}</span>
+          </div>
+
+          <form
+            class="auth-form"
+            [formGroup]="loginForm"
+            (ngSubmit)="onLoginSubmit()"
+            novalidate
+          >
+            <app-form-field
+              type="email"
+              label=""
+              icon="pi pi-envelope"
+              [placeholder]="labels.emailPlaceholder"
+              [rounded]="true"
+              autocomplete="email"
+              [control]="loginForm.controls.email"
+              [errorMap]="errorMaps.email"
+            ></app-form-field>
+
+            <app-form-field
+              type="password"
+              label=""
+              icon="pi pi-lock"
+              [placeholder]="labels.passwordPlaceholder"
+              [rounded]="true"
+              autocomplete="current-password"
+              [control]="loginForm.controls.password"
+              [errorMap]="errorMaps.password"
+            ></app-form-field>
+
+            <div class="auth-links-row">
+              <button
+                type="button"
+                class="link-primary"
+                (click)="goToRecovery()"
+              >
+                {{ labels.forgotPassword }}
+              </button>
+              <button
+                type="button"
+                class="link-muted"
+                (click)="onSimulateError()"
+              >
+                {{ labels.simulateError }}
+              </button>
+            </div>
+
+            @if (authService.isLockedOut()) {
+              <p class="lockout-note" role="status">
+                Bloqueo activo: {{ authService.lockoutCountdown() }}
+              </p>
+            }
+
+            <app-button
+              buttonType="submit"
+              [label]="labels.loginButton"
+              [bgColor]="colors.lime"
+              [textColor]="colors.darkText"
+              [fullWidth]="true"
+              [rounded]="true"
+              [glow]="true"
+            ></app-button>
+          </form>
+
+          <app-button
+            [label]="labels.biometricButton"
+            svgIcon="fingerprint"
+            [iconColor]="colors.lime"
+            [bgColor]="colors.biometricBg"
+            [textColor]="colors.biometricText"
+            [borderColor]="colors.biometricBorder"
+            [fullWidth]="true"
+            [rounded]="true"
+            [disabled]="authService.isBiometricBlocked()"
+            (clicked)="openModal('biometric')"
+          ></app-button>
+
+          <div class="auth-footer">
+            <button type="button" class="link-guest" (click)="onGuestExplore()">
+              {{ labels.guestLink }}
+            </button>
+          </div>
+        } @else {
+          <div class="register-header">
+            <span class="register-subtitle">{{ labels.registerHeader }}</span>
+            <button
+              type="button"
+              class="validation-pill"
+              (click)="onShowValidationsDemo()"
+            >
+              {{ labels.viewValidations }}
+            </button>
+          </div>
+
+          @if (showValidationsDemo() || showRequiredBanner()) {
+            <app-status-banner
+              [title]="labels.requiredBannerTitle"
+              detail=""
+              icon="pi pi-exclamation-triangle"
+              [accentColor]="colors.error"
+              [bgColor]="colors.errorBg"
+              [dismissible]="false"
+            ></app-status-banner>
+          }
+
+          <form
+            class="auth-form"
+            [formGroup]="registerForm"
+            (ngSubmit)="onRegisterSubmit()"
+            novalidate
+          >
+            <app-form-field
+              type="text"
+              label=""
+              [placeholder]="labels.fullNamePlaceholder"
+              [rounded]="true"
+              autocomplete="name"
+              [control]="registerForm.controls.fullName"
+              [errorMap]="errorMaps.fullName"
+            ></app-form-field>
+
+            <div class="email-field-group">
+              <app-form-field
+                type="email"
+                label=""
+                [placeholder]="labels.emailPlaceholder"
+                [rounded]="true"
+                autocomplete="email"
+                [control]="registerForm.controls.email"
+                [errorMap]="errorMaps.email"
+              ></app-form-field>
+
+              @if (showValidationsDemo()) {
+                <small class="warn-hint">{{ labels.duplicateEmailHint }}</small>
+              }
+            </div>
+
+            <app-form-field
+              type="password"
+              label=""
+              [placeholder]="labels.registerPasswordPlaceholder"
+              [rounded]="true"
+              autocomplete="new-password"
+              [control]="registerForm.controls.password"
+              [errorMap]="errorMaps.password"
+            ></app-form-field>
+
+            <app-form-field
+              type="password"
+              label=""
+              [placeholder]="labels.confirmPasswordPlaceholder"
+              [rounded]="true"
+              autocomplete="new-password"
+              [control]="registerForm.controls.confirmPassword"
+              [errorMap]="errorMaps.confirmPassword"
+            ></app-form-field>
+
+            @if (registerBanner(); as regBanner) {
+              <app-status-banner
+                [title]="regBanner.title"
+                [detail]="regBanner.detail"
+                [icon]="regBanner.icon"
+                [accentColor]="regBanner.accentColor"
+                [bgColor]="
+                  regBanner.type === 'success'
+                    ? colors.successBg
+                    : colors.errorBg
+                "
+                [dismissible]="false"
+              ></app-status-banner>
+            }
+
+            <div class="register-actions">
+              <app-button
+                buttonType="submit"
+                [label]="labels.registerButton"
+                [bgColor]="colors.lime"
+                [textColor]="colors.darkText"
+                [fullWidth]="true"
+                [rounded]="true"
+                [glow]="true"
+              ></app-button>
+            </div>
+          </form>
+        }
+      </section>
+    </div>
+  </div>
+
+  <app-confirm-modal
+    [visible]="modal().visible"
+    [title]="modal().title"
+    [message]="modal().message"
+    [icon]="modal().icon"
+    [accentColor]="modal().accentColor"
+    [confirmLabel]="modal().confirmLabel"
+    [cancelLabel]="modal().cancelLabel"
+    (visibleChange)="onModalVisibilityChange($event)"
+    (confirmed)="onModalConfirm()"
+    (closed)="onModalCancel()"
+  ></app-confirm-modal>
+
+  @if (showRecoveryOverlay()) {
+    <div
+      class="recovery-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Recuperar contraseña"
+    >
+      <button
+        type="button"
+        class="recovery-overlay-backdrop"
+        aria-label="Cerrar recuperación"
+        (click)="closeRecoveryOverlay()"
+      ></button>
+      <div class="recovery-overlay-content">
+        <app-components-password-recovery
+          [overlay]="true"
+          (closed)="closeRecoveryOverlay()"
+        ></app-components-password-recovery>
+      </div>
+    </div>
+  }
+</main>
