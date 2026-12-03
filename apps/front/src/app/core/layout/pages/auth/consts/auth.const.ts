@@ -151,6 +151,14 @@ export const AUTH_DEMO_USERS: AuthUser[] = [
     role: 'deportista',
     provider: 'email',
   },
+  {
+    id: 'demo-admin',
+    fullName: 'Administrador Demo',
+    email: 'admin@canchapp.com',
+    password: 'Admin1234',
+    role: 'admin',
+    provider: 'email',
+  },
 ];
 
 export const AUTH_MODAL_DEFAULTS: AuthModalState = {

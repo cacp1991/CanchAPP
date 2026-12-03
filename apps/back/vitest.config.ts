@@ -8,6 +8,8 @@ export default defineConfig({
       include: ['src/**/*.ts'],
       exclude: [
         'src/main.ts',
+        'src/data-source.ts',
+        'src/migrations/**/*.ts',
         'src/**/*.module.ts',
         'src/**/*.controller.ts',
         'src/**/*.dto.ts',

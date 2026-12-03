@@ -16,6 +16,8 @@ export interface AppSidebarNavInputs {
   subtitle?: string;
   /** Ítems del menú lateral */
   items?: AppSidebarNavItem[];
+  /** Si es true, solo muestra el menú cuando hay una sesión iniciada */
+  requireAuth?: boolean;
 }
 
 export interface AppSidebarNavOutputs {

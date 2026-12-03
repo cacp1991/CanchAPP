@@ -10,10 +10,9 @@ describe('AppSidebarNavService', () => {
     service = new AppSidebarNavService();
   });
 
-  it('debe definir los 7 ítems del menú lateral en el orden exacto solicitado', () => {
+  it('debe definir los 6 ítems del menú lateral con Inicio apuntando a /explorar', () => {
     expect(APP_SIDEBAR_NAV_ITEMS.map((item) => item.label)).toEqual([
       'Inicio',
-      'Explorar',
       'Mis reservas',
       'Partidos abiertos',
       'Reservar',
@@ -22,7 +21,6 @@ describe('AppSidebarNavService', () => {
     ]);
 
     expect(APP_SIDEBAR_NAV_ITEMS.map((item) => item.route)).toEqual([
-      '/auth',
       '/explorar',
       '/reservas',
       '/partidos',

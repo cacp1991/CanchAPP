@@ -8,7 +8,6 @@ import {
 import { Router } from '@angular/router';
 import { AppButton } from '../../../../shared/components/app-button/app-button.component';
 import { AppFormField } from '../../../../shared/components/app-form-field/app-form-field.component';
-import { AppSidebarNav } from '../../../../shared/components/app-sidebar-nav/app-sidebar-nav.component';
 import { AppStatusBanner } from '../../../../shared/components/app-status-banner/app-status-banner.component';
 import {
   RECOVERY_COLORS,
@@ -26,13 +25,7 @@ import { ComponentsPasswordRecoveryService } from './services/components-passwor
 @Component({
   selector: 'app-components-password-recovery',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    AppSidebarNav,
-    AppFormField,
-    AppButton,
-    AppStatusBanner,
-  ],
+  imports: [ReactiveFormsModule, AppFormField, AppButton, AppStatusBanner],
   templateUrl: './components-password-recovery.component.html',
   styleUrl: './components-password-recovery.component.css',
   providers: [ComponentsPasswordRecoveryService],

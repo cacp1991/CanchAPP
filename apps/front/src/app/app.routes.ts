@@ -83,5 +83,5 @@ export const appRoutes: Route[] = [
         (m) => m.ComponentsPreview,
       ),
   },
-  { path: '', redirectTo: '/explorar', pathMatch: 'full' },
+  { path: '', redirectTo: '/auth', pathMatch: 'full' },
 ];

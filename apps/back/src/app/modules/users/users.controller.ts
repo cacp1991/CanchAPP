@@ -1,29 +1,32 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Param,
-  Put,
+  Controller,
   Delete,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Put,
+  Query,
 } from '@nestjs/common';
-import { UsersService } from './users.service';
-import { User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { User, UserRole } from './entities/user.entity';
+import { UsersService } from './users.service';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  findAll(): Promise<User[]> {
-    return this.usersService.findAll();
+  findAll(@Query('role') role?: UserRole): Promise<User[]> {
+    return this.usersService.findAll(role);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Promise<User | null> {
-    return this.usersService.findOne(Number(id));
+  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<User> {
+    return this.usersService.findOne(id);
   }
 
   @Post()
@@ -33,14 +36,24 @@ export class UsersController {
 
   @Put(':id')
   update(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() data: UpdateUserDto,
-  ): Promise<User | null> {
-    return this.usersService.update(Number(id), data);
+  ): Promise<User> {
+    return this.usersService.update(id, data);
+  }
+
+  @Patch(':id/failed-login')
+  recordFailedLogin(@Param('id', ParseUUIDPipe) id: string): Promise<User> {
+    return this.usersService.recordFailedLogin(id);
+  }
+
+  @Patch(':id/reset-lockout')
+  resetLockout(@Param('id', ParseUUIDPipe) id: string): Promise<User> {
+    return this.usersService.resetLockout(id);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string): Promise<void> {
-    return this.usersService.remove(Number(id));
+  remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.usersService.remove(id);
   }
 }

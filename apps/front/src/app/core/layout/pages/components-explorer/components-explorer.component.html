@@ -21,6 +21,15 @@
           >
             {{ texts.tournamentsPill }}
           </button>
+          @if (!isLoggedIn()) {
+            <button
+              type="button"
+              class="nav-pill chip-btn"
+              (click)="navigateTo('/auth')"
+            >
+              Ingresar
+            </button>
+          }
           <button
             type="button"
             class="bell-btn chip-btn"
@@ -54,7 +63,7 @@
           icon="pi pi-search"
           [rounded]="true"
           [placeholder]="texts.searchPlaceholder"
-          [formControl]="searchControl"
+          [control]="searchControl"
         />
 
         <div class="gps-card surface">

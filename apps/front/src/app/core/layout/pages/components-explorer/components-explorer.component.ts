@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { SessionService } from '../../../../core/auth/session.service';
 import { AppBottomNav } from '../../../../shared/components/app-bottom-nav/app-bottom-nav.component';
 import { AppButton } from '../../../../shared/components/app-button/app-button.component';
 import { AppConfirmModal } from '../../../../shared/components/app-confirm-modal/app-confirm-modal.component';
@@ -41,10 +42,13 @@ import { ComponentsExplorerService } from './services/components-explorer.servic
 export class ComponentsExplorer {
   private readonly service = inject(ComponentsExplorerService);
   private readonly router = inject(Router);
+  private readonly sessionService = inject(SessionService);
 
   protected readonly texts = EXPLORER_TEXTS;
   protected readonly colors = EXPLORER_COLORS;
   protected readonly disciplines = EXPLORER_DISCIPLINES;
+
+  readonly isLoggedIn = this.sessionService.isAuthenticated;
 
   readonly searchControl = new FormControl<string>('', { nonNullable: true });
   readonly searchQuery = signal<string>('');

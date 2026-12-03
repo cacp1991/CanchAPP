@@ -6,8 +6,7 @@ export const APP_SIDEBAR_NAV_DEFAULTS = {
 } as const;
 
 export const APP_SIDEBAR_NAV_ITEMS: AppSidebarNavItem[] = [
-  { id: 'inicio', label: 'Inicio', icon: 'pi-home', route: '/auth' },
-  { id: 'explorar', label: 'Explorar', icon: 'pi-compass', route: '/explorar' },
+  { id: 'inicio', label: 'Inicio', icon: 'pi-home', route: '/explorar' },
   {
     id: 'mis-reservas',
     label: 'Mis reservas',
