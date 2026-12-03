@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "f2af078d-6828-44da-958f-1c3d42ff7c10",
+  "status": "current",
+  "command": "deliver",
+  "type": "erd",
+  "input": "D:\\canchapp\\CanchAPP\\.archify\\erd-canchapp-mer-20261202-193500\\candidate.json",
+  "output": "D:\\canchapp\\CanchAPP\\.archify\\erd-canchapp-mer-20261202-193500\\canchapp-mer.html",
+  "specification": {
+    "sha256": "58397b30655ae82c3326e4f294fa25eb5b989c101420940a5686b2e727888999",
+    "bytes": 23384
+  },
+  "artifact": {
+    "sha256": "ba62f00d70c913ac8e746de7523b7612b2e2b1775ba2f863367eb115796c7698",
+    "bytes": 1030612
+  }
+}
