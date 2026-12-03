@@ -1,8 +1,11 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { User } from './entities/user.entity';
 import { UsersService } from './users.service';
@@ -30,11 +33,51 @@ describe('UsersService', () => {
     service = new UsersService(repo as never);
   });
 
-  it('lists all users or filters by role', async () => {
+  it('lists all users or filters by role and email', async () => {
     repo.find.mockResolvedValue([]);
     await service.findAll();
-    await service.findAll('admin');
+    await service.findAll({ role: 'admin', email: 'ADMIN@canchapp.co' });
     expect(repo.find).toHaveBeenCalledTimes(2);
+  });
+
+  it('authenticates valid credentials, handles invalid attempts and lockouts (CA-02.5)', async () => {
+    repo.findOneBy.mockResolvedValueOnce(null);
+    await expect(
+      service.login({ email: 'noexiste@canchapp.co', password: '123' }),
+    ).rejects.toThrow(UnauthorizedException);
+
+    const passwordHash = await bcrypt.hash('CanchApp2026', 10);
+    const activeUser: User = {
+      id: 'uuid-login',
+      full_name: 'Carlos Ruiz',
+      email: 'carlos@canchapp.co',
+      password_hash: passwordHash,
+      role: 'deportista',
+      auth_provider: 'email',
+      google_sub: null,
+      failed_login_attempts: 1,
+      locked_until: null,
+      created_at: new Date(),
+      updated_at: new Date(),
+    };
+    repo.findOneBy.mockResolvedValueOnce(activeUser);
+    const loggedIn = await service.login({
+      email: 'CARLOS@canchapp.co',
+      password: 'CanchApp2026',
+    });
+    expect(loggedIn.password_hash).toBeNull();
+    expect(activeUser.failed_login_attempts).toBe(0);
+
+    activeUser.failed_login_attempts = 4;
+    repo.findOneBy.mockResolvedValue(activeUser);
+    await expect(
+      service.login({ email: 'carlos@canchapp.co', password: 'wrong' }),
+    ).rejects.toThrow(ForbiddenException);
+
+    activeUser.locked_until = new Date(Date.now() + 60_000);
+    await expect(
+      service.login({ email: 'carlos@canchapp.co', password: 'CanchApp2026' }),
+    ).rejects.toThrow(ForbiddenException);
   });
 
   it('throws NotFoundException when user does not exist', async () => {

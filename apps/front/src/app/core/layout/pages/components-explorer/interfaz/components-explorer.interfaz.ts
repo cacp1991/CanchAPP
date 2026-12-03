@@ -2,17 +2,7 @@
  * Contratos de datos para la landing page Explorar (HU-07).
  */
 
-export type ExplorerDisciplineId =
-  | 'tenis'
-  | 'padel'
-  | 'futbol'
-  | 'squash'
-  | 'voleibol'
-  | 'voley-playa'
-  | 'golf'
-  | 'bolirana'
-  | 'yoga'
-  | 'ping-pong';
+export type ExplorerDisciplineId = string;
 
 export type ExplorerGpsMode = 'gps' | 'north';
 

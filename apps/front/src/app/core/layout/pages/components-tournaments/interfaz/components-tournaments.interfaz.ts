@@ -2,7 +2,7 @@
  * Contratos de datos para la vista de Torneos (HU-14).
  */
 
-export type TournamentDiscipline = 'padel' | 'tenis' | 'futbol';
+export type TournamentDiscipline = string;
 
 export type TournamentFilter = 'all' | TournamentDiscipline | 'enrolled';
 

@@ -3,12 +3,15 @@
  */
 
 export type ReservationStatus =
-  'Confirmada' | 'Pendiente de pago' | 'Cancelada';
+  | 'Confirmada'
+  | 'Pendiente de pago'
+  | 'Cancelada';
 
 export type ReservationFilter = 'all' | ReservationStatus;
 
 export interface ReservationItem {
   id: string;
+  code?: string;
   discipline: string;
   venue: string;
   court: string;

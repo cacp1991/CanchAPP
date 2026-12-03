@@ -1,8 +1,16 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { firstValueFrom, forkJoin } from 'rxjs';
+import type {
+  ApiCourt,
+  ApiDiscipline,
+  ApiVenue,
+} from '../../../../../core/api/interfaz/api.interfaz';
+import { CanchappApiService } from '../../../../../core/api/services/canchapp-api.service';
+import { SessionService } from '../../../../../core/auth/session.service';
 import {
   MY_RESERVATIONS_BADGE_STYLES,
   MY_RESERVATIONS_COLORS,
-  MY_RESERVATIONS_INITIAL_DATA,
   MY_RESERVATIONS_MIN_CANCEL_MINUTES,
   MY_RESERVATIONS_TEXTS,
 } from '../consts/components-my-reservations.const';
@@ -15,15 +23,14 @@ import type {
 } from '../interfaz/components-my-reservations.interfaz';
 
 /**
- * Servicio de lógica de negocio para la página Mis Reservas (HU-11).
- * Gestiona el listado de reservas, regla temporal de 2 horas (CA-11.3),
- * cancelación con liberación de franja (CA-11.4) y filtros por estado.
+ * Servicio conectado al backend NestJS para la página Mis Reservas (HU-11).
  */
 @Injectable()
 export class ComponentsMyReservationsService {
-  readonly reservations = signal<ReservationItem[]>(
-    MY_RESERVATIONS_INITIAL_DATA.map((item) => ({ ...item })),
-  );
+  private readonly api = inject(CanchappApiService);
+  private readonly sessionService = inject(SessionService);
+
+  readonly reservations = signal<ReservationItem[]>([]);
   readonly activeFilter = signal<ReservationFilter>('all');
 
   readonly filteredReservations = computed(() => {
@@ -43,6 +50,57 @@ export class ComponentsMyReservationsService {
       cancelled: list.filter((item) => item.status === 'Cancelada').length,
     };
   });
+
+  /** Carga las reservas reales del usuario desde PostgreSQL (sin mocks). */
+  async loadReservations(): Promise<void> {
+    const userId = this.sessionService.currentUser()?.id;
+    const { apiReservations, apiCourts, apiVenues, apiDisciplines } =
+      await firstValueFrom(
+        forkJoin({
+          apiReservations: this.api.getReservations(
+            userId ? { userId } : undefined,
+          ),
+          apiCourts: this.api.getCourts(),
+          apiVenues: this.api.getVenues(),
+          apiDisciplines: this.api.getDisciplines(),
+        }),
+      );
+
+    const courtMap = new Map<string, ApiCourt>(apiCourts.map((c) => [c.id, c]));
+    const venueMap = new Map<string, ApiVenue>(apiVenues.map((v) => [v.id, v]));
+    const disciplineMap = new Map<string, ApiDiscipline>(
+      apiDisciplines.map((d) => [d.id, d]),
+    );
+
+    const mapped: ReservationItem[] = apiReservations.map((res) => {
+      const court = courtMap.get(res.court_id);
+      const venue = court ? venueMap.get(court.venue_id) : undefined;
+      const discipline = court
+        ? disciplineMap.get(court.discipline_id)
+        : undefined;
+      const startHhmm = res.start_time.slice(0, 5);
+      const timeNorm =
+        res.start_time.length === 5 ? `${res.start_time}:00` : res.start_time;
+      const startAt = new Date(`${res.booking_date}T${timeNorm}`);
+      const minutesUntilStart = Number.isNaN(startAt.getTime())
+        ? 0
+        : Math.max(0, Math.round((startAt.getTime() - Date.now()) / 60000));
+
+      return {
+        id: res.id,
+        code: res.code,
+        discipline: discipline?.name ?? 'Deporte',
+        venue: venue?.name ?? 'Sede',
+        court: court?.name ?? 'Cancha',
+        scheduleLabel: `${res.booking_date} a las ${startHhmm}`,
+        priceCop: Number(res.total_cop),
+        status: res.status,
+        minutesUntilStart,
+      };
+    });
+
+    this.reservations.set(mapped);
+  }
 
   /** Indica si la reserva cumple la regla temporal >= 120 min (CA-11.3) */
   canCancel(item: ReservationItem): boolean {
@@ -70,11 +128,11 @@ export class ComponentsMyReservationsService {
     return `$ ${formatted}`;
   }
 
-  /** Cancela una reserva si cumple >= 2h de antelación (CA-11.2, CA-11.4) */
-  cancelReservation(id: string): {
+  /** Cancela una reserva contra PATCH /api/reservations/:id/cancel (CA-11.2, CA-11.4) */
+  async cancelReservation(id: string): Promise<{
     ok: boolean;
     banner: ReservationBannerState;
-  } {
+  }> {
     const target = this.reservations().find((item) => item.id === id);
     if (!target || !this.canCancel(target)) {
       return {
@@ -89,54 +147,39 @@ export class ComponentsMyReservationsService {
       };
     }
 
-    this.reservations.update((list) =>
-      list.map((item) =>
-        item.id === id ? { ...item, status: 'Cancelada' } : item,
-      ),
-    );
+    try {
+      const updated = await firstValueFrom(this.api.cancelReservation(id));
+      this.reservations.update((list) =>
+        list.map((item) =>
+          item.id === id ? { ...item, status: updated.status } : item,
+        ),
+      );
 
-    return {
-      ok: true,
-      banner: {
-        title: `${MY_RESERVATIONS_TEXTS.cancelSuccessTitle} (${target.id})`,
-        detail: MY_RESERVATIONS_TEXTS.cancelSuccessDetail,
-        accentColor: MY_RESERVATIONS_COLORS.successAccent,
-        bgColor: MY_RESERVATIONS_COLORS.successBg,
-        icon: 'pi pi-check-circle',
-      },
-    };
-  }
-
-  /** Agrega una nueva reserva rápida al confirmar "+ Nueva" */
-  createQuickReservation(): {
-    ok: boolean;
-    banner: ReservationBannerState;
-    item: ReservationItem;
-  } {
-    const nextNumber = 901 + this.reservations().length;
-    const item: ReservationItem = {
-      id: `RES-${nextNumber}`,
-      discipline: 'Pádel',
-      venue: 'Pádel Club Zona T',
-      court: 'Cancha 3 Cristal',
-      scheduleLabel: 'Mañana a las 18:00',
-      priceCop: 95000,
-      status: 'Confirmada',
-      minutesUntilStart: 1440,
-    };
-
-    this.reservations.update((list) => [item, ...list]);
-
-    return {
-      ok: true,
-      item,
-      banner: {
-        title: MY_RESERVATIONS_TEXTS.newSuccessTitle,
-        detail: `${item.id} · ${MY_RESERVATIONS_TEXTS.newSuccessDetail}`,
-        accentColor: MY_RESERVATIONS_COLORS.successAccent,
-        bgColor: MY_RESERVATIONS_COLORS.successBg,
-        icon: 'pi pi-check-circle',
-      },
-    };
+      return {
+        ok: true,
+        banner: {
+          title: `${MY_RESERVATIONS_TEXTS.cancelSuccessTitle} (${target.code ?? target.id})`,
+          detail: MY_RESERVATIONS_TEXTS.cancelSuccessDetail,
+          accentColor: MY_RESERVATIONS_COLORS.successAccent,
+          bgColor: MY_RESERVATIONS_COLORS.successBg,
+          icon: 'pi pi-check-circle',
+        },
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        banner: {
+          title: MY_RESERVATIONS_TEXTS.cancelBlockedTitle,
+          detail:
+            error instanceof HttpErrorResponse &&
+            typeof error.error?.message === 'string'
+              ? error.error.message
+              : MY_RESERVATIONS_TEXTS.cancelBlockedHint,
+          accentColor: MY_RESERVATIONS_COLORS.warningAccent,
+          bgColor: MY_RESERVATIONS_COLORS.warningBg,
+          icon: 'pi pi-exclamation-triangle',
+        },
+      };
+    }
   }
 }

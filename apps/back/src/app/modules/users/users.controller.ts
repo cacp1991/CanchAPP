@@ -11,6 +11,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
+import { LoginUserDto } from './dto/login-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User, UserRole } from './entities/user.entity';
 import { UsersService } from './users.service';
@@ -20,8 +21,16 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  findAll(@Query('role') role?: UserRole): Promise<User[]> {
-    return this.usersService.findAll(role);
+  findAll(
+    @Query('role') role?: UserRole,
+    @Query('email') email?: string,
+  ): Promise<User[]> {
+    return this.usersService.findAll({ role, email });
+  }
+
+  @Post('login')
+  login(@Body() data: LoginUserDto): Promise<User> {
+    return this.usersService.login(data);
   }
 
   @Get(':id')

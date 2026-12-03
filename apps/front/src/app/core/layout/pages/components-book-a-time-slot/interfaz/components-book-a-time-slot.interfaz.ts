@@ -4,10 +4,13 @@
 
 export interface BookingVenueOption {
   id: string;
+  venueId: string;
   label: string;
   venue: string;
   court: string;
   priceCop: number;
+  openTime?: string;
+  closeTime?: string;
 }
 
 export interface TimeSlotOption {

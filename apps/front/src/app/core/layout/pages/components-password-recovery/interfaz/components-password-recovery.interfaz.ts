@@ -12,6 +12,8 @@ export interface RecoveryBannerState {
 }
 
 export interface RecoveryTokenState {
+  id: string | null;
+  userId: string | null;
   token: string;
   email: string;
   issuedAt: number;

@@ -14,18 +14,18 @@ import { AppSidebarNav } from '../../../../shared/components/app-sidebar-nav/app
 import { AppStatusBanner } from '../../../../shared/components/app-status-banner/app-status-banner.component';
 import {
   PANEL_ADMIN_COLORS,
-  PANEL_ADMIN_DISCIPLINES,
   PANEL_ADMIN_ERROR_MAPS,
   PANEL_ADMIN_LIMITS,
   PANEL_ADMIN_TEXTS,
 } from './consts/panel-admin.const';
-import type { AdminBannerState } from './interfaz/panel-admin.interfaz';
+import type {
+  AdminBannerState,
+  DisciplineOption,
+} from './interfaz/panel-admin.interfaz';
 import { PanelAdminService } from './services/panel-admin.service';
 
 /**
- * Página exclusiva de Administración del Club (HU-15 y HU-16).
- * Permite registrar canchas, horarios y tarifas y publicar torneos
- * reutilizando los componentes parametrizados de shared/components.
+ * Página exclusiva de Administración del Club (HU-15 y HU-16) conectada a NestJS.
  */
 @Component({
   selector: 'app-panel-admin',
@@ -49,10 +49,19 @@ export class PanelAdminComponent {
 
   protected readonly texts = PANEL_ADMIN_TEXTS;
   protected readonly colors = PANEL_ADMIN_COLORS;
-  protected readonly disciplines = PANEL_ADMIN_DISCIPLINES;
-  protected readonly disciplinesCount = PANEL_ADMIN_DISCIPLINES.length;
   protected readonly errorMaps = PANEL_ADMIN_ERROR_MAPS;
   protected readonly tomorrowIso = this.adminService.getTomorrowIso();
+
+  readonly disciplines = computed<DisciplineOption[]>(() =>
+    this.adminService.disciplines().map((d) => ({
+      label: d.name,
+      value: d.name,
+    })),
+  );
+
+  readonly disciplinesCount = computed(
+    () => this.adminService.disciplines().length,
+  );
 
   readonly courtBanner = signal<AdminBannerState | null>(null);
   readonly tournamentBanner = signal<AdminBannerState | null>(null);
@@ -75,7 +84,7 @@ export class PanelAdminComponent {
       nonNullable: true,
       validators: [Validators.required],
     }),
-    discipline: new FormControl<string>('Pádel', {
+    discipline: new FormControl<string>('', {
       nonNullable: true,
       validators: [Validators.required],
     }),
@@ -101,7 +110,7 @@ export class PanelAdminComponent {
       nonNullable: true,
       validators: [Validators.required],
     }),
-    discipline: new FormControl<string>('Fútbol', {
+    discipline: new FormControl<string>('', {
       nonNullable: true,
       validators: [Validators.required],
     }),
@@ -128,14 +137,35 @@ export class PanelAdminComponent {
     }),
   });
 
-  onSaveCourt(): void {
+  constructor() {
+    void this.initCatalog();
+  }
+
+  private async initCatalog(): Promise<void> {
+    try {
+      await this.adminService.loadCatalog();
+      const firstDiscipline = this.adminService.disciplines()[0]?.name ?? '';
+      if (firstDiscipline) {
+        if (!this.courtForm.controls.discipline.value) {
+          this.courtForm.controls.discipline.setValue(firstDiscipline);
+        }
+        if (!this.tournamentForm.controls.discipline.value) {
+          this.tournamentForm.controls.discipline.setValue(firstDiscipline);
+        }
+      }
+    } catch {
+      // Mantiene señales vacías sin datos mock
+    }
+  }
+
+  async onSaveCourt(): Promise<void> {
     if (this.courtForm.invalid) {
       this.courtForm.markAllAsTouched();
       return;
     }
 
     const raw = this.courtForm.getRawValue();
-    const result = this.adminService.registerCourt({
+    const result = await this.adminService.registerCourt({
       name: raw.name,
       discipline: raw.discipline,
       venue: raw.venue,
@@ -156,14 +186,14 @@ export class PanelAdminComponent {
     }
   }
 
-  onPublishTournament(): void {
+  async onPublishTournament(): Promise<void> {
     if (this.tournamentForm.invalid) {
       this.tournamentForm.markAllAsTouched();
       return;
     }
 
     const raw = this.tournamentForm.getRawValue();
-    const result = this.adminService.publishTournament({
+    const result = await this.adminService.publishTournament({
       name: raw.name,
       discipline: raw.discipline,
       eventDate: raw.eventDate,

@@ -8,7 +8,6 @@ import { AppSlotGrid } from '../../../../shared/components/app-slot-grid/app-slo
 import type { AppSlotGridItem } from '../../../../shared/components/app-slot-grid/interfaz/app-slot-grid.interfaz';
 import { AppStatusBanner } from '../../../../shared/components/app-status-banner/app-status-banner.component';
 import {
-  INITIAL_OPEN_MATCHES,
   OPEN_MATCH_COLORS,
   OPEN_MATCH_FILTERS,
   OPEN_MATCH_TEXTS,
@@ -47,7 +46,7 @@ export class ComponentsOpenMatch {
     value: opt.id,
   }));
 
-  readonly matches = signal<OpenMatchItem[]>(INITIAL_OPEN_MATCHES);
+  readonly matches = signal<OpenMatchItem[]>([]);
   readonly activeFilter = signal<OpenMatchFilter>('all');
   readonly banner = signal<OpenMatchBannerState | null>(null);
 
@@ -56,6 +55,18 @@ export class ComponentsOpenMatch {
   );
 
   readonly counts = computed(() => this.service.computeCounts(this.matches()));
+
+  constructor() {
+    void this.loadMatches();
+  }
+
+  async loadMatches(): Promise<void> {
+    try {
+      this.matches.set(await this.service.loadMatches());
+    } catch {
+      this.matches.set([]);
+    }
+  }
 
   formatEyebrow(item: OpenMatchItem): string {
     return this.service.formatEyebrow(item);
@@ -84,8 +95,8 @@ export class ComponentsOpenMatch {
     }
   }
 
-  onJoinMatch(item: OpenMatchItem): void {
-    const result = this.service.joinMatch(this.matches(), item.id);
+  async onJoinMatch(item: OpenMatchItem): Promise<void> {
+    const result = await this.service.joinMatch(this.matches(), item.id);
     this.matches.set(result.updatedList);
     this.banner.set(result.banner);
   }

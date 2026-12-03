@@ -1,0 +1,272 @@
+export type ApiUserRole = 'deportista' | 'admin';
+export type ApiAuthProvider = 'email' | 'google';
+export type ApiReservationStatus =
+  | 'Confirmada'
+  | 'Pendiente de pago'
+  | 'Cancelada';
+export type ApiPaymentStatus =
+  | 'Pendiente'
+  | 'Pagado'
+  | 'Vencido'
+  | 'Reembolsado';
+export type ApiNotificationCategory =
+  | 'reserva_confirmada'
+  | 'pago_pendiente'
+  | 'promocion'
+  | 'recordatorio_torneo';
+export type ApiNotificationSeverity = 'success' | 'warning' | 'info';
+export type ApiOpenMatchSkillLevel = 'Recreativo' | 'Intermedio' | 'Avanzado';
+export type ApiOpenMatchStatus = 'Abierto' | 'Completo' | 'Cancelado';
+export type ApiTournamentStatus = 'Abierto' | 'Cerrado' | 'Finalizado';
+
+export interface ApiUser {
+  id: string;
+  full_name: string;
+  email: string;
+  password_hash: string | null;
+  role: ApiUserRole;
+  auth_provider: ApiAuthProvider;
+  google_sub: string | null;
+  failed_login_attempts: number;
+  locked_until: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ApiLoginPayload {
+  email: string;
+  password: string;
+}
+
+export interface ApiCreateUserPayload {
+  full_name: string;
+  email: string;
+  password?: string;
+  password_hash?: string | null;
+  role?: ApiUserRole;
+  auth_provider?: ApiAuthProvider;
+  google_sub?: string | null;
+}
+
+export interface ApiUpdateUserPayload {
+  full_name?: string;
+  email?: string;
+  password?: string;
+  role?: ApiUserRole;
+  auth_provider?: ApiAuthProvider;
+  google_sub?: string | null;
+  failed_login_attempts?: number;
+  locked_until?: string | null;
+}
+
+export interface ApiUserBiometricDevice {
+  id: string;
+  user_id: string;
+  device_fingerprint: string;
+  public_key: string;
+  enabled: boolean;
+  failed_attempts: number;
+  last_verified_at: string | null;
+  created_at: string;
+}
+
+export interface ApiCreateBiometricDevicePayload {
+  user_id: string;
+  device_fingerprint: string;
+  public_key: string;
+  enabled?: boolean;
+}
+
+export interface ApiPasswordResetToken {
+  id: string;
+  user_id: string;
+  token_hash: string;
+  expires_at: string;
+  used_at: string | null;
+  created_at: string;
+}
+
+export interface ApiCreatePasswordResetTokenPayload {
+  user_id: string;
+  token_hash: string;
+  expires_at?: string;
+}
+
+export interface ApiDiscipline {
+  id: string;
+  slug: string;
+  name: string;
+  icon: string;
+  image_url: string;
+  display_order: number;
+  is_active: boolean;
+}
+
+export interface ApiVenue {
+  id: string;
+  admin_user_id: string;
+  name: string;
+  neighborhood: string;
+  city: string;
+  address: string;
+  latitude: number | string;
+  longitude: number | string;
+  distance_km?: number;
+  created_at: string;
+}
+
+export interface ApiCreateVenuePayload {
+  admin_user_id: string;
+  name: string;
+  neighborhood: string;
+  city: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface ApiCourt {
+  id: string;
+  venue_id: string;
+  discipline_id: string;
+  name: string;
+  open_time: string;
+  close_time: string;
+  hourly_rate_cop: number | string;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface ApiCreateCourtPayload {
+  venue_id: string;
+  discipline_id: string;
+  name: string;
+  open_time: string;
+  close_time: string;
+  hourly_rate_cop: number;
+  is_active?: boolean;
+}
+
+export interface ApiReservation {
+  id: string;
+  code: string;
+  user_id: string;
+  court_id: string;
+  booking_date: string;
+  start_time: string;
+  end_time: string;
+  total_cop: number | string;
+  status: ApiReservationStatus;
+  cancelled_at: string | null;
+  created_at: string;
+}
+
+export interface ApiCreateReservationPayload {
+  code?: string;
+  user_id: string;
+  court_id: string;
+  booking_date: string;
+  start_time: string;
+  end_time: string;
+  total_cop: number;
+  status?: ApiReservationStatus;
+}
+
+export interface ApiPayment {
+  id: string;
+  reservation_id: string;
+  amount_cop: number | string;
+  status: ApiPaymentStatus;
+  method: string | null;
+  due_at: string | null;
+  paid_at: string | null;
+  external_ref: string | null;
+}
+
+export interface ApiCreatePaymentPayload {
+  reservation_id: string;
+  amount_cop: number;
+  status?: ApiPaymentStatus;
+  method?: string | null;
+  due_at?: string | null;
+  external_ref?: string | null;
+}
+
+export interface ApiNotification {
+  id: string;
+  user_id: string;
+  category: ApiNotificationCategory;
+  severity: ApiNotificationSeverity;
+  title: string;
+  detail: string;
+  reservation_id: string | null;
+  tournament_id: string | null;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface ApiOpenMatch {
+  id: string;
+  creator_user_id: string;
+  court_id: string;
+  discipline_id: string;
+  starts_at: string;
+  skill_level: ApiOpenMatchSkillLevel;
+  max_players: number;
+  slots_remaining: number;
+  status: ApiOpenMatchStatus;
+  image_url: string | null;
+  created_at: string;
+}
+
+export interface ApiOpenMatchParticipant {
+  match_id: string;
+  user_id: string;
+  joined_at: string;
+}
+
+export interface ApiJoinOpenMatchPayload {
+  match_id: string;
+  user_id: string;
+}
+
+export interface ApiTournament {
+  id: string;
+  created_by_admin_id: string;
+  venue_id: string;
+  discipline_id: string;
+  name: string;
+  event_date: string;
+  prize_cop: number | string;
+  max_slots: number;
+  slots_remaining: number;
+  status: ApiTournamentStatus;
+  image_url: string | null;
+  created_at: string;
+}
+
+export interface ApiCreateTournamentPayload {
+  created_by_admin_id: string;
+  venue_id: string;
+  discipline_id: string;
+  name: string;
+  event_date: string;
+  prize_cop: number;
+  max_slots: number;
+  slots_remaining?: number;
+  status?: ApiTournamentStatus;
+  image_url?: string | null;
+}
+
+export interface ApiTournamentEnrollment {
+  tournament_id: string;
+  user_id: string;
+  team_name: string | null;
+  enrolled_at: string;
+}
+
+export interface ApiCreateTournamentEnrollmentPayload {
+  tournament_id: string;
+  user_id: string;
+  team_name?: string | null;
+}

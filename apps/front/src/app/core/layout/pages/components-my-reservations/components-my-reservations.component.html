@@ -72,7 +72,7 @@
       @for (item of reservationsService.filteredReservations(); track item.id) {
         <app-media-card
           variant="reservation"
-          [eyebrow]="item.id + ' · ' + item.discipline"
+          [eyebrow]="(item.code || item.id) + ' · ' + item.discipline"
           [title]="item.venue"
           [subtitle]="item.court + ' · ' + item.scheduleLabel"
           [highlightText]="reservationsService.formatPriceCop(item.priceCop)"

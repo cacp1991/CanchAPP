@@ -34,7 +34,7 @@
       </article>
       <article class="kpi-card">
         <span class="kpi-label">{{ texts.kpiDisciplines }}</span>
-        <strong class="kpi-value">{{ disciplinesCount }}</strong>
+        <strong class="kpi-value">{{ disciplinesCount() }}</strong>
       </article>
     </section>
 
@@ -67,7 +67,7 @@
               [label]="texts.disciplineLabel"
               accentColor=""
               [rounded]="true"
-              [options]="disciplines"
+              [options]="disciplines()"
               [control]="courtForm.controls.discipline"
             ></app-form-field>
 
@@ -157,7 +157,7 @@
               [label]="texts.disciplineLabel"
               accentColor=""
               [rounded]="true"
-              [options]="disciplines"
+              [options]="disciplines()"
               [control]="tournamentForm.controls.discipline"
             ></app-form-field>
 
