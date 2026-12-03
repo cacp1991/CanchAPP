@@ -210,7 +210,7 @@
     [accentColor]="colors.lime"
     [confirmLabel]="texts.gpsConfirmLabel"
     [cancelLabel]="texts.gpsCancelLabel"
-    (onConfirm)="confirmGpsChange()"
-    (onClose)="closeGpsModal()"
+    (confirmed)="confirmGpsChange()"
+    (closed)="closeGpsModal()"
   />
 </div>

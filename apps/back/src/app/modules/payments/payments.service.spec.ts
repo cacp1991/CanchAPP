@@ -85,4 +85,46 @@ describe('PaymentsService', () => {
     repo.delete.mockResolvedValueOnce({ affected: 1 });
     await expect(service.remove('pay-1')).resolves.toBeUndefined();
   });
+
+  it('handles optional fields across findAll, create, update, and markAsPaid', async () => {
+    repo.find.mockResolvedValue([]);
+    await service.findAll();
+    expect(repo.find).toHaveBeenCalledWith({ where: {} });
+
+    const explicit = await service.create({
+      reservation_id: 'r2',
+      amount_cop: 50000,
+      status: 'Pendiente',
+      method: 'Efectivo',
+      external_ref: 'REF-2',
+    });
+    expect(explicit.method).toBe('Efectivo');
+    expect(explicit.due_at).toBeNull();
+
+    const existing = {
+      id: 'pay-2',
+      status: 'Pendiente',
+      due_at: new Date('2026-02-01T10:00:00Z'),
+      paid_at: null,
+      external_ref: null,
+    } as Payment;
+    repo.findOneBy.mockResolvedValue(existing);
+
+    const updatedDates = await service.update('pay-2', {
+      due_at: '2026-02-02T10:00:00Z',
+      paid_at: '2026-02-02T09:00:00Z',
+    });
+    expect(updatedDates.due_at).toEqual(new Date('2026-02-02T10:00:00Z'));
+
+    const clearedDates = await service.update('pay-2', {
+      due_at: '' as unknown as string,
+      paid_at: '' as unknown as string,
+    });
+    expect(clearedDates.due_at).toBeNull();
+    expect(clearedDates.paid_at).toBeNull();
+
+    const paidNoRef = await service.markAsPaid('pay-2');
+    expect(paidNoRef.status).toBe('Pagado');
+    expect(paidNoRef.external_ref).toBeNull();
+  });
 });

@@ -104,4 +104,40 @@ describe('TournamentEnrollmentsService', () => {
       NotFoundException,
     );
   });
+
+  it('handles findAll without filters, missing tournament on create, update edge cases, and finalizado remove', async () => {
+    enrollmentRepo.find.mockResolvedValue([]);
+    await service.findAll();
+    expect(enrollmentRepo.find).toHaveBeenCalledWith({
+      where: {},
+      order: { enrolled_at: 'ASC' },
+    });
+
+    tournamentRepo.findOneBy.mockResolvedValueOnce(null);
+    await expect(
+      service.create({ tournament_id: 'missing', user_id: 'u1' }),
+    ).rejects.toThrow(NotFoundException);
+
+    const existing = {
+      tournament_id: 't1',
+      user_id: 'u1',
+      team_name: 'Original',
+    };
+    enrollmentRepo.findOneBy.mockResolvedValue(existing);
+
+    const kept = await service.update('t1', 'u1', {});
+    expect(kept.team_name).toBe('Original');
+
+    const cleared = await service.update('t1', 'u1', { team_name: '   ' });
+    expect(cleared.team_name).toBeNull();
+
+    tournamentRepo.findOneBy.mockResolvedValueOnce({
+      id: 't1',
+      max_slots: 16,
+      slots_remaining: 4,
+      status: 'Finalizado',
+    } as Tournament);
+    await service.remove('t1', 'u1');
+    expect(tournamentRepo.save).not.toHaveBeenCalled();
+  });
 });

@@ -1,21 +1,14 @@
 import { Component, input, model, output, computed } from '@angular/core';
 import { DialogModule } from 'primeng/dialog';
-import type {
-  AppConfirmModalInputs,
-  AppConfirmModalOutputs,
-  AppConfirmModalSeverity,
-} from './interfaz/app-confirm-modal.interfaz';
-import {
-  APP_CONFIRM_MODAL_DEFAULTS,
-  APP_CONFIRM_MODAL_PRESETS,
-} from './consts/app-confirm-modal.const';
+import type { AppConfirmModalSeverity } from './interfaz/app-confirm-modal.interfaz';
+import { APP_CONFIRM_MODAL_DEFAULTS } from './consts/app-confirm-modal.const';
 import { AppConfirmModalService } from './services/app-confirm-modal.service';
 
 /**
  * Wrapper de p-dialog para modales GPS, cancelación y biometría.
  *
  * @example
- * <app-confirm-modal [visible]="showModal" title="¿Cancelar reserva?" [(onConfirm)]="confirmed" />
+ * <app-confirm-modal [visible]="showModal" title="¿Cancelar reserva?" (confirmed)="onConfirmed()" />
  */
 @Component({
   selector: 'app-confirm-modal',
@@ -36,8 +29,8 @@ export class AppConfirmModal {
   readonly confirmLabel = input<string>(APP_CONFIRM_MODAL_DEFAULTS['confirmLabel']);
   readonly cancelLabel = input<string>(APP_CONFIRM_MODAL_DEFAULTS['cancelLabel']);
 
-  readonly onConfirm = output<boolean>();
-  readonly onClose = output<boolean>();
+  readonly confirmed = output<boolean>();
+  readonly closed = output<boolean>();
 
   readonly styles = computed(() =>
     this.modalService.resolveStyles({
@@ -51,12 +44,18 @@ export class AppConfirmModal {
 
   confirm(): void {
     this.visible.set(false);
-    this.onConfirm.emit(true);
+    this.confirmed.emit(true);
   }
 
   cancel(): void {
     this.visible.set(false);
-    this.onClose.emit(true);
+    this.closed.emit(true);
+  }
+
+  onOverlayClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) {
+      this.cancel();
+    }
   }
 
   getPreset(severity: AppConfirmModalSeverity): {

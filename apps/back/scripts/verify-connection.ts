@@ -19,9 +19,9 @@ async function main() {
     console.log('   Puerto:', process.env.DB_PORT);
     console.log('   Hora servidor:', result.rows[0].now);
     await client.end();
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('❌ Error conectando a la base de datos:');
-    console.error('   ', error.message);
+    console.error('   ', error instanceof Error ? error.message : String(error));
     process.exit(1);
   }
 }

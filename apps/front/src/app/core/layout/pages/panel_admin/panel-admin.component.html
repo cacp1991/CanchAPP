@@ -260,8 +260,8 @@
     [confirmLabel]="texts.catalogConfirmLabel"
     [cancelLabel]="texts.catalogCancelLabel"
     (visibleChange)="catalogModalVisible.set($event)"
-    (onConfirm)="onCatalogConfirm()"
-    (onClose)="onCatalogClose()"
+    (confirmed)="onCatalogConfirm()"
+    (closed)="onCatalogClose()"
   ></app-confirm-modal>
 
   <div class="mobile-bottom-nav">

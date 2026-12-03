@@ -132,8 +132,8 @@
     [confirmLabel]="texts.cancelModalConfirm"
     [cancelLabel]="texts.cancelModalCancel"
     (visibleChange)="cancelModalVisible.set($event)"
-    (onConfirm)="confirmCancel()"
-    (onClose)="closeCancelModal()"
+    (confirmed)="confirmCancel()"
+    (closed)="closeCancelModal()"
   ></app-confirm-modal>
 
   <div class="mobile-bottom-nav">

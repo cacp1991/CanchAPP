@@ -96,4 +96,40 @@ describe('OpenMatchParticipantsService', () => {
       NotFoundException,
     );
   });
+
+  it('handles findAll without filters, missing match on create, update, and remove when cancelled', async () => {
+    participantRepo.find.mockResolvedValue([]);
+    await service.findAll();
+    expect(participantRepo.find).toHaveBeenCalledWith({
+      where: {},
+      order: { joined_at: 'ASC' },
+    });
+
+    matchRepo.findOneBy.mockResolvedValueOnce(null);
+    await expect(
+      service.create({ match_id: 'missing', user_id: 'u1' }),
+    ).rejects.toThrow(NotFoundException);
+
+    const existing = {
+      match_id: 'm1',
+      user_id: 'u1',
+      joined_at: new Date('2026-01-01T10:00:00Z'),
+    };
+    participantRepo.findOneBy.mockResolvedValue(existing);
+    const updated = await service.update('m1', 'u1', {
+      joined_at: '2026-01-02T12:00:00Z',
+    });
+    expect(updated.joined_at).toEqual(new Date('2026-01-02T12:00:00Z'));
+
+    await expect(service.update('m1', 'u1', {})).resolves.toBeDefined();
+
+    matchRepo.findOneBy.mockResolvedValueOnce({
+      id: 'm1',
+      max_players: 4,
+      slots_remaining: 2,
+      status: 'Cancelado',
+    } as OpenMatch);
+    await service.remove('m1', 'u1');
+    expect(matchRepo.save).not.toHaveBeenCalled();
+  });
 });

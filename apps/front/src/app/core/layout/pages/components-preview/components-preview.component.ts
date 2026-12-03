@@ -88,7 +88,7 @@ export class ComponentsPreview {
     console.log('Ruta seleccionada:', route);
   }
 
-  showError(control: { invalid: boolean; errors: Record<string, any> | null }): boolean {
+  showError(control: { invalid: boolean; errors: Record<string, unknown> | null }): boolean {
     return !!control?.invalid && !!control?.errors;
   }
 }

@@ -1,5 +1,17 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { config as loadEnv } from 'dotenv';
+
+for (const envPath of [
+  resolve(process.cwd(), 'apps/back/.env'),
+  resolve(process.cwd(), '.env'),
+]) {
+  if (existsSync(envPath)) {
+    loadEnv({ path: envPath });
+  }
+}
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { CourtsModule } from './modules/courts/courts.module';

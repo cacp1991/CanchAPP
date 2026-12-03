@@ -121,4 +121,122 @@ describe('CanchappApiService (13 backend APIs)', () => {
       '/api/tournament-enrollments/t-1/u-1',
     );
   });
+
+  it('covers remaining CRUD methods and optional filter branches across all 13 APIs', () => {
+    service.getUsers();
+    service.createUser({
+      full_name: 'Ana',
+      email: 'ana@canchapp.co',
+      password: 'secret',
+    });
+    service.updateUser('u-1', { full_name: 'Ana M.' });
+
+    service.getBiometricDevices('u-1');
+    service.getBiometricDevices();
+    service.createBiometricDevice({
+      user_id: 'u-1',
+      device_fingerprint: 'fp-pixel-9',
+      public_key: 'pub-key-1',
+      enabled: true,
+    });
+
+    service.createPasswordResetToken({
+      user_id: 'u-1',
+      token_hash: 'hash-123',
+    });
+    service.getDisciplines();
+
+    service.getVenues({ city: 'Bogota' });
+    service.getVenues();
+    service.createVenue({
+      admin_user_id: 'u-admin',
+      name: 'Sede Norte',
+      neighborhood: 'Cedritos',
+      city: 'Bogota',
+      address: 'Cll 127',
+      latitude: 4.71,
+      longitude: -74.03,
+    });
+
+    service.getCourts({ disciplineId: 'd-1' });
+    service.getCourts();
+    service.createCourt({
+      venue_id: 'v-1',
+      discipline_id: 'd-1',
+      name: 'Cancha 1',
+      open_time: '06:00',
+      close_time: '22:00',
+      hourly_rate_cop: 95000,
+    });
+
+    service.getReservations({
+      userId: 'u-1',
+      courtId: 'c-1',
+      status: 'Confirmada',
+      bookingDate: '2026-12-10',
+    });
+    service.getReservations();
+
+    service.getPayments({ reservationId: 'r-1', status: 'Pagado' });
+    service.getPayments();
+    service.markPaymentAsPaid('pay-1', 'EXT-1');
+    service.markPaymentAsPaid('pay-2');
+
+    service.getNotifications('u-1', true);
+    service.getNotifications();
+
+    service.getOpenMatches({
+      disciplineId: 'd-1',
+      skillLevel: 'Intermedio',
+      status: 'Abierto',
+    });
+    service.getOpenMatches();
+
+    service.getOpenMatchParticipants('m-1', 'u-1');
+    service.getOpenMatchParticipants();
+
+    service.getTournaments({
+      disciplineId: 'd-1',
+      venueId: 'v-1',
+      status: 'Abierto',
+    });
+    service.getTournaments();
+    service.createTournament({
+      created_by_admin_id: 'u-admin',
+      name: 'Copa Padel',
+      discipline_id: 'd-1',
+      venue_id: 'v-1',
+      event_date: '2026-12-20',
+      prize_cop: 1000000,
+      max_slots: 16,
+    });
+
+    service.getTournamentEnrollments('t-1', 'u-1');
+    service.getTournamentEnrollments();
+
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/users',
+      expect.objectContaining({ email: 'ana@canchapp.co' }),
+    );
+    expect(httpMock.put).toHaveBeenCalledWith('/api/users/u-1', {
+      full_name: 'Ana M.',
+    });
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/venues',
+      expect.objectContaining({ name: 'Sede Norte' }),
+    );
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/courts',
+      expect.objectContaining({ name: 'Cancha 1' }),
+    );
+    expect(httpMock.patch).toHaveBeenCalledWith('/api/payments/pay-1/pay', {
+      external_ref: 'EXT-1',
+    });
+    expect(httpMock.patch).toHaveBeenCalledWith('/api/payments/pay-2/pay', {});
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/tournaments',
+      expect.objectContaining({ name: 'Copa Padel' }),
+    );
+    expect(httpMock.get).toHaveBeenCalled();
+  });
 });

@@ -254,8 +254,8 @@
     [confirmLabel]="modal().confirmLabel"
     [cancelLabel]="modal().cancelLabel"
     (visibleChange)="onModalVisibilityChange($event)"
-    (onConfirm)="onModalConfirm()"
-    (onClose)="onModalCancel()"
+    (confirmed)="onModalConfirm()"
+    (closed)="onModalCancel()"
   ></app-confirm-modal>
 
   @if (showRecoveryOverlay()) {
