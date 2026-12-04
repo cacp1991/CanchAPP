@@ -45,22 +45,40 @@
           ></app-status-banner>
         }
 
+        <div class="google-oauth-slot">
+          <div
+            #googleBtnHost
+            class="google-gsi-host"
+            [class.is-hidden]="!googleOAuthReady()"
+          ></div>
+
+          @if (!googleOAuthReady()) {
+            <app-button
+              [label]="labels.googleButton"
+              icon="pi pi-google"
+              [bgColor]="colors.white"
+              [textColor]="colors.slateText"
+              [borderColor]="colors.white"
+              [fullWidth]="true"
+              [rounded]="true"
+              (clicked)="openGoogleOverlay()"
+            ></app-button>
+          } @else {
+            <button
+              type="button"
+              class="link-smtp-fallback"
+              (click)="openGoogleOverlay()"
+            >
+              {{ labels.googleSmtpFallbackLink }}
+            </button>
+          }
+        </div>
+
+        <div class="auth-divider" role="separator">
+          <span>{{ labels.divider }}</span>
+        </div>
+
         @if (activeTab() === 'login') {
-          <app-button
-            [label]="labels.googleButton"
-            icon="pi pi-google"
-            [bgColor]="colors.white"
-            [textColor]="colors.slateText"
-            [borderColor]="colors.white"
-            [fullWidth]="true"
-            [rounded]="true"
-            (clicked)="openGoogleOverlay()"
-          ></app-button>
-
-          <div class="auth-divider" role="separator">
-            <span>{{ labels.divider }}</span>
-          </div>
-
           <form
             class="auth-form"
             [formGroup]="loginForm"

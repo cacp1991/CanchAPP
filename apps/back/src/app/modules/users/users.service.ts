@@ -13,10 +13,15 @@ import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import { FindOptionsWhere, Repository } from 'typeorm';
 import {
+  GoogleOAuthPublicConfig,
+  GoogleOAuthService,
+} from '../../integrations/google-oauth/google-oauth.service';
+import {
   SmtpService,
   SmtpStatusSnapshot,
 } from '../../integrations/smtp/smtp.service';
 import { CreateUserDto } from './dto/create-user.dto';
+import { GoogleOAuthLoginDto } from './dto/google-oauth-login.dto';
 import { LoginUserDto } from './dto/login-user.dto';
 import { RequestGoogleCodeDto } from './dto/request-google-code.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -64,6 +69,8 @@ export class UsersService {
     private readonly userRepository: Repository<User>,
     @Optional()
     private readonly smtpService?: SmtpService,
+    @Optional()
+    private readonly googleOAuthService?: GoogleOAuthService,
   ) {}
 
   findAll(filters?: UserFilterOptions): Promise<User[]> {
@@ -354,19 +361,10 @@ export class UsersService {
       };
     }
 
-    const rawName = (
-      data.full_name?.trim() ||
-      challenge.fullName?.trim() ||
-      normalizedEmail
-        .split('@')[0]
-        .replace(/[^a-zA-Z0-9\s]/g, ' ')
-        .trim()
-    ).slice(0, 60);
-
-    const fullName =
-      rawName.length >= 3
-        ? rawName
-        : `Deportista ${rawName || 'Google'}`.slice(0, 60);
+    const fullName = this.buildSafeFullName(
+      data.full_name?.trim() || challenge.fullName?.trim(),
+      normalizedEmail,
+    );
 
     const created = await this.create({
       full_name: fullName,
@@ -380,6 +378,91 @@ export class UsersService {
       user: { ...created, password_hash: null },
       isNewUser: true,
     };
+  }
+
+  getGoogleOAuthConfig(): GoogleOAuthPublicConfig {
+    return (
+      this.googleOAuthService?.getPublicConfig() ?? {
+        enabled: false,
+        clientId: null,
+      }
+    );
+  }
+
+  async loginWithGoogleOAuth(
+    data: GoogleOAuthLoginDto,
+  ): Promise<GoogleCodeVerifyResult> {
+    const credential = (data.credential ?? '').trim();
+    if (!credential) {
+      throw new BadRequestException(
+        'El token de credencial de Google es obligatorio',
+      );
+    }
+
+    if (!this.googleOAuthService) {
+      throw new ServiceUnavailableException(
+        'Servicio Google OAuth 2.0 no disponible',
+      );
+    }
+
+    const verified = await this.googleOAuthService.verifyIdToken(credential);
+
+    const existing =
+      (await this.userRepository.findOneBy({ google_sub: verified.sub })) ??
+      (await this.userRepository.findOneBy({ email: verified.email }));
+
+    if (existing) {
+      let updatedUser = existing;
+      if (
+        existing.google_sub !== verified.sub ||
+        existing.failed_login_attempts > 0 ||
+        existing.locked_until !== null
+      ) {
+        existing.google_sub = verified.sub;
+        existing.failed_login_attempts = 0;
+        existing.locked_until = null;
+        updatedUser = await this.userRepository.save(existing);
+      }
+
+      void this.smtpService?.sendLoginAlertEmail(
+        updatedUser.email,
+        updatedUser.full_name,
+        'google',
+      );
+
+      return {
+        user: { ...updatedUser, password_hash: null },
+        isNewUser: false,
+      };
+    }
+
+    const fullName = this.buildSafeFullName(verified.fullName, verified.email);
+    const created = await this.create({
+      full_name: fullName,
+      email: verified.email,
+      auth_provider: 'google',
+      google_sub: verified.sub,
+      role: 'deportista',
+    });
+
+    return {
+      user: { ...created, password_hash: null },
+      isNewUser: true,
+    };
+  }
+
+  private buildSafeFullName(preferred: string | undefined, email: string): string {
+    const rawName = (
+      preferred?.trim() ||
+      email
+        .split('@')[0]
+        .replace(/[^a-zA-Z0-9\s]/g, ' ')
+        .trim()
+    ).slice(0, 60);
+
+    return rawName.length >= 3
+      ? rawName
+      : `Deportista ${rawName || 'Google'}`.slice(0, 60);
   }
 
   private hashGoogleCode(email: string, code: string): string {

@@ -86,7 +86,8 @@ export const AUTH_ERROR_MAPS = {
 
 export const AUTH_MESSAGES = {
   registerSuccessTitle: '¡Cuenta creada con éxito! (CA-01.7)',
-  registerSuccessDetail: '',
+  registerSuccessDetail:
+    'Revisa tu correo de bienvenida. Ya puedes iniciar sesión o explorar canchas.',
   loginSuccessTitle: 'Ingreso exitoso',
   loginSuccessDetail: 'Sesión iniciada correctamente.',
   loginInvalidTitle: 'Correo o contraseña incorrectos',
@@ -101,6 +102,7 @@ export const AUTH_MESSAGES = {
   googleCodeSentTitle: 'Código de verificación enviado',
   googleCodeInvalidTitle: 'No se pudo verificar el código',
   googleSmtpErrorTitle: 'No fue posible enviar el código',
+  googleOAuthErrorTitle: 'No se pudo autenticar con Google',
   biometricSuccessTitle: 'Ingreso biométrico verificado',
   biometricSuccessDetail: 'Identidad confirmada correctamente.',
   biometricMissingDeviceTitle: 'Biometría no configurada',
@@ -155,6 +157,7 @@ export const AUTH_LABELS = {
   googleResendCodeButton: 'Reenviar código',
   googleChangeEmailButton: 'Cambiar correo',
   googleCloseAriaLabel: 'Cerrar acceso con Google',
+  googleSmtpFallbackLink: 'Ingresar con código por correo (SMTP)',
 } as const;
 
 export const AUTH_MODAL_DEFAULTS: AuthModalState = {

@@ -1,4 +1,13 @@
-import { Component, inject, signal } from '@angular/core';
+import {
+  Component,
+  effect,
+  ElementRef,
+  inject,
+  NgZone,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -32,6 +41,7 @@ import type {
   UserRole,
 } from './interfaz/auth.interfaz';
 import { AuthService } from './services/auth.service';
+import { GoogleIdentityService } from './services/google-identity.service';
 
 /**
  * Página de autenticación de CanchApp (HU-01 a HU-06) conectada al backend NestJS.
@@ -50,14 +60,16 @@ import { AuthService } from './services/auth.service';
   ],
   templateUrl: './auth.component.html',
   styleUrl: './auth.component.css',
-  providers: [AuthService],
+  providers: [AuthService, GoogleIdentityService],
   host: {
     '(document:keydown.escape)': 'closeOverlays()',
   },
 })
-export class AuthComponent {
+export class AuthComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly sessionService = inject(SessionService);
+  private readonly ngZone = inject(NgZone);
+  private readonly googleIdentity = inject(GoogleIdentityService);
   protected readonly authService = inject(AuthService);
 
   protected readonly brand = AUTH_BRAND;
@@ -77,6 +89,37 @@ export class AuthComponent {
   readonly googleStep = signal<GoogleAuthStep>('email');
   readonly googleLoading = signal<boolean>(false);
   readonly googleBanner = signal<AuthBannerState | null>(null);
+  readonly googleOAuthReady = signal<boolean>(false);
+  readonly googleClientId = signal<string | null>(null);
+  readonly googleBtnHost =
+    viewChild<ElementRef<HTMLDivElement>>('googleBtnHost');
+
+  constructor() {
+    effect(() => {
+      const host = this.googleBtnHost();
+      const clientId = this.googleClientId();
+      if (!host || !clientId) {
+        return;
+      }
+
+      void this.googleIdentity
+        .renderButton(host.nativeElement, clientId, (credential) => {
+          this.ngZone.run(() => {
+            void this.handleGoogleOAuthCredential(credential);
+          });
+        })
+        .then((rendered) => {
+          this.googleOAuthReady.set(rendered);
+        });
+    });
+  }
+
+  async ngOnInit(): Promise<void> {
+    const config = await this.authService.getGoogleOAuthConfig();
+    if (config.enabled && config.clientId) {
+      this.googleClientId.set(config.clientId);
+    }
+  }
 
   readonly googleEmailControl = new FormControl<string>('', {
     nonNullable: true,
@@ -303,6 +346,17 @@ export class AuthComponent {
     this.banner.set(result.banner);
     const user = this.authService.currentUser();
     if (user) {
+      this.sessionService.login(user);
+      void this.router.navigateByUrl('/explorar');
+    }
+  }
+
+  async handleGoogleOAuthCredential(credential: string): Promise<void> {
+    const result =
+      await this.authService.authenticateWithGoogleOAuth(credential);
+    this.banner.set(result.banner);
+    const user = this.authService.currentUser();
+    if (result.ok && user) {
       this.sessionService.login(user);
       void this.router.navigateByUrl('/explorar');
     }

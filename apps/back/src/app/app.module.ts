@@ -14,6 +14,7 @@ for (const envPath of [
 }
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { GoogleOAuthModule } from './integrations/google-oauth/google-oauth.module';
 import { SmtpModule } from './integrations/smtp/smtp.module';
 import { CourtsModule } from './modules/courts/courts.module';
 import { Court } from './modules/courts/entities/court.entity';
@@ -83,6 +84,7 @@ import { VenuesModule } from './modules/venues/venues.module';
     TournamentsModule,
     TournamentEnrollmentsModule,
     SmtpModule,
+    GoogleOAuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -32,27 +32,46 @@ function makeSmtpMock() {
       host: 'smtp.gmail.com',
       port: 587,
     })),
-    sendGoogleVerificationCode: vi.fn(
-      async (
-        _to: string,
-        _code: string,
-        _expiresMinutes?: number,
-      ): Promise<void> => undefined,
-    ),
+    sendGoogleVerificationCode: vi.fn<
+      (to: string, code: string, expiresMinutes?: number) => Promise<void>
+    >(async () => undefined),
     sendWelcomeEmail: vi.fn(async () => true),
     sendLoginAlertEmail: vi.fn(async () => true),
+  };
+}
+
+function makeGoogleOAuthMock() {
+  return {
+    getPublicConfig: vi.fn(() => ({
+      enabled: true,
+      clientId: 'client-id-123.apps.googleusercontent.com',
+    })),
+    verifyIdToken: vi.fn<
+      (credential: string) => Promise<{
+        sub: string;
+        email: string;
+        emailVerified: boolean;
+        fullName: string;
+      }>
+    >(),
   };
 }
 
 describe('UsersService', () => {
   let repo: ReturnType<typeof makeRepoMock>;
   let smtpMock: ReturnType<typeof makeSmtpMock>;
+  let googleOAuthMock: ReturnType<typeof makeGoogleOAuthMock>;
   let service: UsersService;
 
   beforeEach(() => {
     repo = makeRepoMock();
     smtpMock = makeSmtpMock();
-    service = new UsersService(repo as never, smtpMock as never);
+    googleOAuthMock = makeGoogleOAuthMock();
+    service = new UsersService(
+      repo as never,
+      smtpMock as never,
+      googleOAuthMock as never,
+    );
   });
 
   it('lists all users or filters by role and email', async () => {
@@ -326,8 +345,80 @@ describe('UsersService', () => {
 
     const noSmtpService = new UsersService(repo as never);
     expect(noSmtpService.getSmtpStatus().configured).toBe(false);
+    expect(noSmtpService.getGoogleOAuthConfig()).toEqual({
+      enabled: false,
+      clientId: null,
+    });
     await expect(
       noSmtpService.requestGoogleCode({ email: 'x@gmail.com' }),
     ).rejects.toThrow(ServiceUnavailableException);
+    await expect(
+      noSmtpService.loginWithGoogleOAuth({ credential: 'token' }),
+    ).rejects.toThrow(ServiceUnavailableException);
+  });
+
+  it('authenticates and registers users via Google OAuth 2.0 ID token with SMTP emails', async () => {
+    expect(service.getGoogleOAuthConfig()).toEqual({
+      enabled: true,
+      clientId: 'client-id-123.apps.googleusercontent.com',
+    });
+
+    await expect(
+      service.loginWithGoogleOAuth({ credential: '   ' }),
+    ).rejects.toThrow(BadRequestException);
+
+    googleOAuthMock.verifyIdToken.mockResolvedValueOnce({
+      sub: 'sub-google-new',
+      email: 'laura.oauth@gmail.com',
+      emailVerified: true,
+      fullName: 'Laura OAuth',
+    });
+    repo.findOneBy.mockResolvedValue(null);
+
+    const newOAuth = await service.loginWithGoogleOAuth({
+      credential: 'google.jwt.new',
+    });
+    expect(newOAuth.isNewUser).toBe(true);
+    expect(newOAuth.user.google_sub).toBe('sub-google-new');
+    expect(smtpMock.sendWelcomeEmail).toHaveBeenCalledWith(
+      'laura.oauth@gmail.com',
+      'Laura OAuth',
+      'google',
+    );
+
+    googleOAuthMock.verifyIdToken.mockResolvedValueOnce({
+      sub: 'sub-google-real',
+      email: 'carlos@canchapp.co',
+      emailVerified: true,
+      fullName: 'Carlos Ruiz',
+    });
+    const existingByEmail: User = {
+      id: 'u-existing',
+      full_name: 'Carlos Ruiz',
+      email: 'carlos@canchapp.co',
+      password_hash: 'hash',
+      role: 'deportista',
+      auth_provider: 'email',
+      google_sub: null,
+      failed_login_attempts: 2,
+      locked_until: null,
+      created_at: new Date(),
+      updated_at: new Date(),
+    };
+    repo.findOneBy
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(existingByEmail);
+
+    const linkedOAuth = await service.loginWithGoogleOAuth({
+      credential: 'google.jwt.existing',
+    });
+    expect(linkedOAuth.isNewUser).toBe(false);
+    expect(linkedOAuth.user.google_sub).toBe('sub-google-real');
+    expect(linkedOAuth.user.password_hash).toBeNull();
+    expect(smtpMock.sendLoginAlertEmail).toHaveBeenCalledWith(
+      'carlos@canchapp.co',
+      'Carlos Ruiz',
+      'google',
+    );
   });
 });

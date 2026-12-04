@@ -10,8 +10,10 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { GoogleOAuthPublicConfig } from '../../integrations/google-oauth/google-oauth.service';
 import { SmtpStatusSnapshot } from '../../integrations/smtp/smtp.service';
 import { CreateUserDto } from './dto/create-user.dto';
+import { GoogleOAuthLoginDto } from './dto/google-oauth-login.dto';
 import { LoginUserDto } from './dto/login-user.dto';
 import { RequestGoogleCodeDto } from './dto/request-google-code.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -40,9 +42,21 @@ export class UsersController {
     return this.usersService.getSmtpStatus();
   }
 
+  @Get('google/config')
+  getGoogleOAuthConfig(): GoogleOAuthPublicConfig {
+    return this.usersService.getGoogleOAuthConfig();
+  }
+
   @Post('login')
   login(@Body() data: LoginUserDto): Promise<User> {
     return this.usersService.login(data);
+  }
+
+  @Post('google/oauth')
+  loginWithGoogleOAuth(
+    @Body() data: GoogleOAuthLoginDto,
+  ): Promise<GoogleCodeVerifyResult> {
+    return this.usersService.loginWithGoogleOAuth(data);
   }
 
   @Post('google/request-code')

@@ -57,10 +57,18 @@ describe('CanchappApiService (13 backend APIs)', () => {
       { email: 'a@gmail.com', code: '123456', full_name: 'Ana' },
     );
 
+    service.loginWithGoogleOAuth({ credential: 'jwt-google' });
+    expect(httpMock.post).toHaveBeenCalledWith('/api/users/google/oauth', {
+      credential: 'jwt-google',
+    });
+
     service.getUsers({ role: 'admin', email: 'a@b.co' });
     const usersOpts = httpMock.get.mock.calls[0][1] as { params: HttpParams };
     expect(httpMock.get.mock.calls[0][0]).toBe('/api/users');
     expect(usersOpts.params.get('role')).toBe('admin');
+
+    service.getGoogleOAuthConfig();
+    expect(httpMock.get).toHaveBeenCalledWith('/api/users/google/config');
 
     service.verifyBiometricDevice('bio-uuid', true);
     expect(httpMock.patch).toHaveBeenCalledWith(
