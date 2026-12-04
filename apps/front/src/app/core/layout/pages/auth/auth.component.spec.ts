@@ -17,6 +17,8 @@ describe('AuthService & Auth rules (connected to API)', () => {
     loginUser: ReturnType<typeof vi.fn>;
     createUser: ReturnType<typeof vi.fn>;
     getUsers: ReturnType<typeof vi.fn>;
+    requestGoogleCode: ReturnType<typeof vi.fn>;
+    verifyGoogleCode: ReturnType<typeof vi.fn>;
     getBiometricDevices: ReturnType<typeof vi.fn>;
     verifyBiometricDevice: ReturnType<typeof vi.fn>;
   };
@@ -28,6 +30,8 @@ describe('AuthService & Auth rules (connected to API)', () => {
       loginUser: vi.fn(),
       createUser: vi.fn(),
       getUsers: vi.fn(),
+      requestGoogleCode: vi.fn(),
+      verifyGoogleCode: vi.fn(),
       getBiometricDevices: vi.fn(),
       verifyBiometricDevice: vi.fn(),
     };
@@ -181,6 +185,77 @@ describe('AuthService & Auth rules (connected to API)', () => {
     const accepted = await service.completeGoogleLogin(true, 'ana@gmail.com');
     expect(accepted.ok).toBe(true);
     expect(accepted.user?.provider).toBe('google');
+  });
+
+  it('should request and verify 6-digit Google OTP code via SMTP endpoints', async () => {
+    const missingEmail = await service.requestGoogleCode('   ');
+    expect(missingEmail.ok).toBe(false);
+    expect(missingEmail.banner.title).toBe(AUTH_MESSAGES.googleMissingEmailTitle);
+
+    apiMock.requestGoogleCode.mockReturnValueOnce(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 503,
+            error: { message: 'El servicio SMTP no está configurado.' },
+          }),
+      ),
+    );
+    const smtpDown = await service.requestGoogleCode('ana@gmail.com');
+    expect(smtpDown.ok).toBe(false);
+    expect(smtpDown.banner.detail).toContain('SMTP no está configurado');
+
+    apiMock.requestGoogleCode.mockReturnValueOnce(
+      of({
+        sent: true,
+        email: 'ana@gmail.com',
+        expiresInMinutes: 10,
+        message: 'Código de verificación enviado a ana@gmail.com',
+      }),
+    );
+    const sent = await service.requestGoogleCode('ana@gmail.com', 'Ana Google');
+    expect(sent.ok).toBe(true);
+    expect(sent.banner.title).toBe(AUTH_MESSAGES.googleCodeSentTitle);
+
+    apiMock.verifyGoogleCode.mockReturnValueOnce(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 401,
+            error: { message: 'Código de verificación incorrecto.' },
+          }),
+      ),
+    );
+    const invalidCode = await service.verifyGoogleCode('ana@gmail.com', '000000');
+    expect(invalidCode.ok).toBe(false);
+    expect(invalidCode.banner.detail).toBe('Código de verificación incorrecto.');
+
+    apiMock.verifyGoogleCode.mockReturnValueOnce(
+      of({
+        isNewUser: true,
+        user: {
+          id: 'google-otp-uuid',
+          full_name: 'Ana Google',
+          email: 'ana@gmail.com',
+          password_hash: null,
+          role: 'deportista',
+          auth_provider: 'google',
+          google_sub: 'google-ana@gmail.com',
+          failed_login_attempts: 0,
+          locked_until: null,
+          created_at: '',
+          updated_at: '',
+        },
+      }),
+    );
+    const verified = await service.verifyGoogleCode(
+      'ana@gmail.com',
+      '123456',
+      'Ana Google',
+    );
+    expect(verified.ok).toBe(true);
+    expect(verified.user?.provider).toBe('google');
+    expect(service.currentUser()?.email).toBe('ana@gmail.com');
   });
 
   it('should block biometrics after 3 failed attempts via backend (CA-04.3)', async () => {

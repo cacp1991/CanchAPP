@@ -10,11 +10,18 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { SmtpStatusSnapshot } from '../../integrations/smtp/smtp.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { LoginUserDto } from './dto/login-user.dto';
+import { RequestGoogleCodeDto } from './dto/request-google-code.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { VerifyGoogleCodeDto } from './dto/verify-google-code.dto';
 import { User, UserRole } from './entities/user.entity';
-import { UsersService } from './users.service';
+import {
+  GoogleCodeRequestResult,
+  GoogleCodeVerifyResult,
+  UsersService,
+} from './users.service';
 
 @Controller('users')
 export class UsersController {
@@ -28,9 +35,28 @@ export class UsersController {
     return this.usersService.findAll({ role, email });
   }
 
+  @Get('smtp/status')
+  getSmtpStatus(): SmtpStatusSnapshot {
+    return this.usersService.getSmtpStatus();
+  }
+
   @Post('login')
   login(@Body() data: LoginUserDto): Promise<User> {
     return this.usersService.login(data);
+  }
+
+  @Post('google/request-code')
+  requestGoogleCode(
+    @Body() data: RequestGoogleCodeDto,
+  ): Promise<GoogleCodeRequestResult> {
+    return this.usersService.requestGoogleCode(data);
+  }
+
+  @Post('google/verify-code')
+  verifyGoogleCode(
+    @Body() data: VerifyGoogleCodeDto,
+  ): Promise<GoogleCodeVerifyResult> {
+    return this.usersService.verifyGoogleCode(data);
   }
 
   @Get(':id')

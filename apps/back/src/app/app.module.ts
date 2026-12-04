@@ -14,6 +14,7 @@ for (const envPath of [
 }
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { SmtpModule } from './integrations/smtp/smtp.module';
 import { CourtsModule } from './modules/courts/courts.module';
 import { Court } from './modules/courts/entities/court.entity';
 import { DisciplinesModule } from './modules/disciplines/disciplines.module';
@@ -81,6 +82,7 @@ import { VenuesModule } from './modules/venues/venues.module';
     OpenMatchParticipantsModule,
     TournamentsModule,
     TournamentEnrollmentsModule,
+    SmtpModule,
   ],
   controllers: [AppController],
   providers: [AppService],

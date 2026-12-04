@@ -1,11 +1,14 @@
 <main class="auth-page">
   <div
     class="auth-backdrop"
-    [class.is-blurred]="showRecoveryOverlay()"
+    [class.is-blurred]="showRecoveryOverlay() || showGoogleOverlay()"
     aria-hidden="true"
   ></div>
 
-  <div class="auth-shell" [class.is-blurred]="showRecoveryOverlay()">
+  <div
+    class="auth-shell"
+    [class.is-blurred]="showRecoveryOverlay() || showGoogleOverlay()"
+  >
     <header class="auth-brand">
       <h1 class="brand-title">
         <span>{{ brand.prefix }}</span><span class="brand-highlight">{{
@@ -51,7 +54,7 @@
             [borderColor]="colors.white"
             [fullWidth]="true"
             [rounded]="true"
-            (clicked)="openModal('google')"
+            (clicked)="openGoogleOverlay()"
           ></app-button>
 
           <div class="auth-divider" role="separator">
@@ -257,6 +260,155 @@
     (confirmed)="onModalConfirm()"
     (closed)="onModalCancel()"
   ></app-confirm-modal>
+
+  @if (showGoogleOverlay()) {
+    <div
+      class="recovery-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Continuar con Google"
+    >
+      <button
+        type="button"
+        class="recovery-overlay-backdrop"
+        [attr.aria-label]="labels.googleCloseAriaLabel"
+        (click)="closeGoogleOverlay()"
+      ></button>
+
+      <div class="google-otp-card">
+        <div class="google-otp-header">
+          <div class="google-otp-title-wrap">
+            <i class="pi pi-google" aria-hidden="true"></i>
+            <div>
+              <h2 class="google-otp-title">{{ labels.googleOverlayTitle }}</h2>
+              <p class="google-otp-subtitle">
+                {{ labels.googleOverlaySubtitle }}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="google-otp-close"
+            [attr.aria-label]="labels.googleCloseAriaLabel"
+            (click)="closeGoogleOverlay()"
+          >
+            &times;
+          </button>
+        </div>
+
+        @if (googleBanner(); as gBanner) {
+          <app-status-banner
+            [title]="gBanner.title"
+            [detail]="gBanner.detail"
+            [icon]="gBanner.icon"
+            [accentColor]="gBanner.accentColor"
+            [dismissible]="false"
+          ></app-status-banner>
+        }
+
+        @if (googleStep() === 'email') {
+          <form
+            class="auth-form"
+            (ngSubmit)="onRequestGoogleCode()"
+            novalidate
+          >
+            <app-form-field
+              type="email"
+              [label]="labels.googleEmailLabel"
+              icon="pi pi-envelope"
+              [placeholder]="labels.emailPlaceholder"
+              [rounded]="true"
+              autocomplete="email"
+              [control]="googleEmailControl"
+              [errorMap]="errorMaps.email"
+            ></app-form-field>
+
+            <app-form-field
+              type="text"
+              [label]="labels.googleNameLabel"
+              icon="pi pi-user"
+              [placeholder]="labels.googleNamePlaceholder"
+              [rounded]="true"
+              autocomplete="name"
+              [control]="googleNameControl"
+            ></app-form-field>
+
+            <app-button
+              buttonType="submit"
+              [label]="
+                googleLoading()
+                  ? labels.googleSendingButton
+                  : labels.googleSendCodeButton
+              "
+              icon="pi pi-send"
+              [bgColor]="colors.lime"
+              [textColor]="colors.darkText"
+              [fullWidth]="true"
+              [rounded]="true"
+              [glow]="true"
+              [disabled]="googleLoading()"
+            ></app-button>
+          </form>
+        } @else {
+          <p class="google-otp-target">
+            Código enviado a <strong>{{ googleEmailControl.value }}</strong>
+          </p>
+
+          <form
+            class="auth-form"
+            (ngSubmit)="onVerifyGoogleCode()"
+            novalidate
+          >
+            <app-form-field
+              type="text"
+              [label]="labels.googleCodeLabel"
+              icon="pi pi-shield"
+              [placeholder]="labels.googleCodePlaceholder"
+              [rounded]="true"
+              autocomplete="one-time-code"
+              [control]="googleCodeControl"
+              [errorMap]="errorMaps.googleCode"
+            ></app-form-field>
+
+            <app-button
+              buttonType="submit"
+              [label]="
+                googleLoading()
+                  ? labels.googleVerifyingButton
+                  : labels.googleVerifyCodeButton
+              "
+              icon="pi pi-check-circle"
+              [bgColor]="colors.lime"
+              [textColor]="colors.darkText"
+              [fullWidth]="true"
+              [rounded]="true"
+              [glow]="true"
+              [disabled]="googleLoading()"
+            ></app-button>
+          </form>
+
+          <div class="google-otp-secondary-actions">
+            <button
+              type="button"
+              class="link-primary"
+              [disabled]="googleLoading()"
+              (click)="onRequestGoogleCode()"
+            >
+              {{ labels.googleResendCodeButton }}
+            </button>
+            <button
+              type="button"
+              class="link-muted"
+              [disabled]="googleLoading()"
+              (click)="resetGoogleStepToEmail()"
+            >
+              {{ labels.googleChangeEmailButton }}
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  }
 
   @if (showRecoveryOverlay()) {
     <div

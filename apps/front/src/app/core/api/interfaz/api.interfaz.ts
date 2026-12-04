@@ -38,6 +38,29 @@ export interface ApiLoginPayload {
   password: string;
 }
 
+export interface ApiGoogleCodeRequestPayload {
+  email: string;
+  full_name?: string;
+}
+
+export interface ApiGoogleCodeRequestResponse {
+  sent: boolean;
+  email: string;
+  expiresInMinutes: number;
+  message: string;
+}
+
+export interface ApiGoogleCodeVerifyPayload {
+  email: string;
+  code: string;
+  full_name?: string;
+}
+
+export interface ApiGoogleCodeVerifyResponse {
+  user: ApiUser;
+  isNewUser: boolean;
+}
+
 export interface ApiCreateUserPayload {
   full_name: string;
   email: string;

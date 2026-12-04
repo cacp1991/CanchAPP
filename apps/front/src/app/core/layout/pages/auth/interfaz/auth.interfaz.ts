@@ -4,6 +4,8 @@
 
 export type AuthTab = 'login' | 'register';
 
+export type GoogleAuthStep = 'email' | 'code';
+
 export type UserRole = 'deportista' | 'admin';
 
 export type AuthBannerType = 'error' | 'success' | 'warning' | 'info';
