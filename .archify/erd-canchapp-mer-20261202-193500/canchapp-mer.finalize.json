@@ -1,0 +1,3021 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "erd",
+  "quality": "standard",
+  "startedAt": "2026-12-03T00:37:24.794Z",
+  "specification": {
+    "path": "D:\\canchapp\\CanchAPP\\.archify\\erd-canchapp-mer-20261202-193500\\candidate.json",
+    "sha256": "0f681844b7a20ef6696e95fff5aac6c6237ad97171bdc679419a6dd01d7f67be",
+    "bytes": 23226
+  },
+  "artifact": {
+    "path": "D:\\canchapp\\CanchAPP\\.archify\\erd-canchapp-mer-20261202-193500\\canchapp-mer.html",
+    "sha256": "7ee577ac519ef0cdf8d855fbfce2931a60bf77a1ee811ccb248ae78a6d974bf0",
+    "bytes": 1030431
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\cristian\\.gemini\\config\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "erd",
+        "D:\\canchapp\\CanchAPP\\.archify\\erd-canchapp-mer-20261202-193500\\candidate.json",
+        "D:\\canchapp\\CanchAPP\\.archify\\erd-canchapp-mer-20261202-193500\\canchapp-mer.html",
+        "--quality",
+        "standard",
+        "--repo-root",
+        "d:\\canchapp\\CanchAPP",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "0f681844b7a20ef6696e95fff5aac6c6237ad97171bdc679419a6dd01d7f67be",
+          "bytes": 23226
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "standard",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 27,
+          "compositionIssues": [
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "biometric_user",
+                "from": "user_biometric_devices",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 0,
+                "artifactIndex": 1
+              },
+              "otherRelationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "point": [
+                494.5,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "biometric_user",
+                "from": "user_biometric_devices",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 0,
+                "artifactIndex": 1
+              },
+              "otherRelationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                494.5,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "reset_token_user",
+                "from": "password_reset_tokens",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 1,
+                "artifactIndex": 2
+              },
+              "otherRelationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "point": [
+                656,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "reset_token_user",
+                "from": "password_reset_tokens",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 1,
+                "artifactIndex": 2
+              },
+              "otherRelationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                656,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "venue_admin",
+                "from": "venues",
+                "to": "users",
+                "label": "administra",
+                "collectionIndex": 2,
+                "artifactIndex": 3
+              },
+              "otherRelationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "point": [
+                656,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "venue_admin",
+                "from": "venues",
+                "to": "users",
+                "label": "administra",
+                "collectionIndex": 2,
+                "artifactIndex": 3
+              },
+              "otherRelationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                656,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_venue",
+                "from": "courts",
+                "to": "venues",
+                "label": "",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                890.5,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_venue",
+                "from": "courts",
+                "to": "venues",
+                "label": "",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "match_participant_user",
+                "from": "open_match_participants",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                890.5,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_venue",
+                "from": "courts",
+                "to": "venues",
+                "label": "",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                890.5,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_discipline",
+                "from": "courts",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                1024,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_discipline",
+                "from": "courts",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "match_participant_user",
+                "from": "open_match_participants",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                1024,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_discipline",
+                "from": "courts",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "tournament_venue",
+                "from": "tournaments",
+                "to": "venues",
+                "label": "",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "point": [
+                1024,
+                472
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_discipline",
+                "from": "courts",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1024,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "otherRelationship": {
+                "id": "notification_user",
+                "from": "notifications",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 8,
+                "artifactIndex": 9
+              },
+              "point": [
+                326.5,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "otherRelationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                375,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "otherRelationship": {
+                "id": "match_participant_user",
+                "from": "open_match_participants",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                510.5,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                526.5,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "otherRelationship": {
+                "id": "match_discipline",
+                "from": "open_matches",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "point": [
+                1022.5,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "otherRelationship": {
+                "id": "match_participant_match",
+                "from": "open_match_participants",
+                "to": "open_matches",
+                "label": "",
+                "collectionIndex": 14,
+                "artifactIndex": 15
+              },
+              "point": [
+                1208,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "otherRelationship": {
+                "id": "match_participant_user",
+                "from": "open_match_participants",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                510.5,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                526.5,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "match_discipline",
+                "from": "open_matches",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "otherRelationship": {
+                "id": "match_participant_user",
+                "from": "open_match_participants",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                1022.5,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "match_discipline",
+                "from": "open_matches",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "otherRelationship": {
+                "id": "tournament_venue",
+                "from": "tournaments",
+                "to": "venues",
+                "label": "",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "point": [
+                1022.5,
+                472
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "match_discipline",
+                "from": "open_matches",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1022.5,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "match_participant_match",
+                "from": "open_match_participants",
+                "to": "open_matches",
+                "label": "",
+                "collectionIndex": 14,
+                "artifactIndex": 15
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1208,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "tournament_venue",
+                "from": "tournaments",
+                "to": "venues",
+                "label": "",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1331,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "tournament_discipline",
+                "from": "tournaments",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 18,
+                "artifactIndex": 19
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1341,
+                330
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 2038,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\cristian\\.gemini\\config\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "erd",
+        "D:\\canchapp\\CanchAPP\\.archify\\erd-canchapp-mer-20261202-193500\\candidate.json",
+        "D:\\canchapp\\CanchAPP\\.archify\\erd-canchapp-mer-20261202-193500\\canchapp-mer.html",
+        "--quality",
+        "standard",
+        "--repo-root",
+        "d:\\canchapp\\CanchAPP",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "e466544d-e2bb-405f-a6e5-c5f2d78e61d8",
+        "ok": true,
+        "command": "deliver",
+        "type": "erd",
+        "input": "D:\\canchapp\\CanchAPP\\.archify\\erd-canchapp-mer-20261202-193500\\candidate.json",
+        "output": "D:\\canchapp\\CanchAPP\\.archify\\erd-canchapp-mer-20261202-193500\\canchapp-mer.html",
+        "specification": {
+          "sha256": "0f681844b7a20ef6696e95fff5aac6c6237ad97171bdc679419a6dd01d7f67be",
+          "bytes": 23226
+        },
+        "artifact": {
+          "sha256": "7ee577ac519ef0cdf8d855fbfce2931a60bf77a1ee811ccb248ae78a6d974bf0",
+          "bytes": 1030431
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "standard",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 27,
+          "compositionIssues": [
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "biometric_user",
+                "from": "user_biometric_devices",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 0,
+                "artifactIndex": 1
+              },
+              "otherRelationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "point": [
+                494.5,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "biometric_user",
+                "from": "user_biometric_devices",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 0,
+                "artifactIndex": 1
+              },
+              "otherRelationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                494.5,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "reset_token_user",
+                "from": "password_reset_tokens",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 1,
+                "artifactIndex": 2
+              },
+              "otherRelationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "point": [
+                656,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "reset_token_user",
+                "from": "password_reset_tokens",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 1,
+                "artifactIndex": 2
+              },
+              "otherRelationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                656,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "venue_admin",
+                "from": "venues",
+                "to": "users",
+                "label": "administra",
+                "collectionIndex": 2,
+                "artifactIndex": 3
+              },
+              "otherRelationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "point": [
+                656,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "venue_admin",
+                "from": "venues",
+                "to": "users",
+                "label": "administra",
+                "collectionIndex": 2,
+                "artifactIndex": 3
+              },
+              "otherRelationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                656,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_venue",
+                "from": "courts",
+                "to": "venues",
+                "label": "",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                890.5,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_venue",
+                "from": "courts",
+                "to": "venues",
+                "label": "",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "match_participant_user",
+                "from": "open_match_participants",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                890.5,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_venue",
+                "from": "courts",
+                "to": "venues",
+                "label": "",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                890.5,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_discipline",
+                "from": "courts",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                1024,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_discipline",
+                "from": "courts",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "match_participant_user",
+                "from": "open_match_participants",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                1024,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_discipline",
+                "from": "courts",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "tournament_venue",
+                "from": "tournaments",
+                "to": "venues",
+                "label": "",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "point": [
+                1024,
+                472
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_discipline",
+                "from": "courts",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1024,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "otherRelationship": {
+                "id": "notification_user",
+                "from": "notifications",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 8,
+                "artifactIndex": 9
+              },
+              "point": [
+                326.5,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "otherRelationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                375,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "otherRelationship": {
+                "id": "match_participant_user",
+                "from": "open_match_participants",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                510.5,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                526.5,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "otherRelationship": {
+                "id": "match_discipline",
+                "from": "open_matches",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "point": [
+                1022.5,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "otherRelationship": {
+                "id": "match_participant_match",
+                "from": "open_match_participants",
+                "to": "open_matches",
+                "label": "",
+                "collectionIndex": 14,
+                "artifactIndex": 15
+              },
+              "point": [
+                1208,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "otherRelationship": {
+                "id": "match_participant_user",
+                "from": "open_match_participants",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                510.5,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                526.5,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "match_discipline",
+                "from": "open_matches",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "otherRelationship": {
+                "id": "match_participant_user",
+                "from": "open_match_participants",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                1022.5,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "match_discipline",
+                "from": "open_matches",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "otherRelationship": {
+                "id": "tournament_venue",
+                "from": "tournaments",
+                "to": "venues",
+                "label": "",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "point": [
+                1022.5,
+                472
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "match_discipline",
+                "from": "open_matches",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1022.5,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "match_participant_match",
+                "from": "open_match_participants",
+                "to": "open_matches",
+                "label": "",
+                "collectionIndex": 14,
+                "artifactIndex": 15
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1208,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "tournament_venue",
+                "from": "tournaments",
+                "to": "venues",
+                "label": "",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1331,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "tournament_discipline",
+                "from": "tournaments",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 18,
+                "artifactIndex": 19
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1341,
+                330
+              ]
+            }
+          ]
+        },
+        "evidence": {
+          "verified": true,
+          "repository": "https://github.com/cacp1991/CanchAPP",
+          "revision": "adae60315efa919ce70b820cbfaf9ef652fa0882",
+          "references": 18
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 633,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\cristian\\.gemini\\config\\skills\\archify\\bin\\archify.mjs",
+        "check",
+        "D:\\canchapp\\CanchAPP\\.archify\\erd-canchapp-mer-20261202-193500\\canchapp-mer.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "D:\\canchapp\\CanchAPP\\.archify\\erd-canchapp-mer-20261202-193500\\canchapp-mer.html",
+        "artifact": {
+          "sha256": "7ee577ac519ef0cdf8d855fbfce2931a60bf77a1ee811ccb248ae78a6d974bf0",
+          "bytes": 1030431
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": [
+              "[composition/proper-crossing] standard relationship id \"biometric_user\" (\"user_biometric_devices\" -> \"users\") crosses relationship id \"reservation_court\" (\"reservations\" -> \"courts\") at [494.5, 320]",
+              "[composition/proper-crossing] standard relationship id \"biometric_user\" (\"user_biometric_devices\" -> \"users\") crosses relationship id \"notification_tournament\" (\"notifications\" -> \"tournaments\") at [494.5, 299]",
+              "[composition/proper-crossing] standard relationship id \"reset_token_user\" (\"password_reset_tokens\" -> \"users\") crosses relationship id \"reservation_court\" (\"reservations\" -> \"courts\") at [656, 320]",
+              "[composition/proper-crossing] standard relationship id \"reset_token_user\" (\"password_reset_tokens\" -> \"users\") crosses relationship id \"notification_tournament\" (\"notifications\" -> \"tournaments\") at [656, 299]",
+              "[composition/proper-crossing] standard relationship id \"venue_admin\" (\"venues\" -> \"users\") crosses relationship id \"reservation_court\" (\"reservations\" -> \"courts\") at [656, 320]",
+              "[composition/proper-crossing] standard relationship id \"venue_admin\" (\"venues\" -> \"users\") crosses relationship id \"notification_tournament\" (\"notifications\" -> \"tournaments\") at [656, 299]",
+              "[composition/proper-crossing] standard relationship id \"court_venue\" (\"courts\" -> \"venues\") crosses relationship id \"notification_tournament\" (\"notifications\" -> \"tournaments\") at [890.5, 299]",
+              "[composition/proper-crossing] standard relationship id \"court_venue\" (\"courts\" -> \"venues\") crosses relationship id \"match_participant_user\" (\"open_match_participants\" -> \"users\") at [890.5, 330]",
+              "[composition/proper-crossing] standard relationship id \"court_venue\" (\"courts\" -> \"venues\") crosses relationship id \"enrollment_user\" (\"tournament_enrollments\" -> \"users\") at [890.5, 330]",
+              "[composition/proper-crossing] standard relationship id \"court_discipline\" (\"courts\" -> \"disciplines\") crosses relationship id \"notification_tournament\" (\"notifications\" -> \"tournaments\") at [1024, 299]",
+              "[composition/proper-crossing] standard relationship id \"court_discipline\" (\"courts\" -> \"disciplines\") crosses relationship id \"match_participant_user\" (\"open_match_participants\" -> \"users\") at [1024, 330]",
+              "[composition/proper-crossing] standard relationship id \"court_discipline\" (\"courts\" -> \"disciplines\") crosses relationship id \"tournament_venue\" (\"tournaments\" -> \"venues\") at [1024, 472]",
+              "[composition/proper-crossing] standard relationship id \"court_discipline\" (\"courts\" -> \"disciplines\") crosses relationship id \"enrollment_user\" (\"tournament_enrollments\" -> \"users\") at [1024, 330]",
+              "[composition/proper-crossing] standard relationship id \"reservation_court\" (\"reservations\" -> \"courts\") crosses relationship id \"notification_user\" (\"notifications\" -> \"users\") at [326.5, 320]",
+              "[composition/proper-crossing] standard relationship id \"reservation_court\" (\"reservations\" -> \"courts\") crosses relationship id \"notification_tournament\" (\"notifications\" -> \"tournaments\") at [375, 320]",
+              "[composition/proper-crossing] standard relationship id \"reservation_court\" (\"reservations\" -> \"courts\") crosses relationship id \"match_participant_user\" (\"open_match_participants\" -> \"users\") at [510.5, 320]",
+              "[composition/proper-crossing] standard relationship id \"reservation_court\" (\"reservations\" -> \"courts\") crosses relationship id \"enrollment_user\" (\"tournament_enrollments\" -> \"users\") at [526.5, 320]",
+              "[composition/proper-crossing] standard relationship id \"notification_tournament\" (\"notifications\" -> \"tournaments\") crosses relationship id \"match_discipline\" (\"open_matches\" -> \"disciplines\") at [1022.5, 299]",
+              "[composition/proper-crossing] standard relationship id \"notification_tournament\" (\"notifications\" -> \"tournaments\") crosses relationship id \"match_participant_match\" (\"open_match_participants\" -> \"open_matches\") at [1208, 299]",
+              "[composition/proper-crossing] standard relationship id \"notification_tournament\" (\"notifications\" -> \"tournaments\") crosses relationship id \"match_participant_user\" (\"open_match_participants\" -> \"users\") at [510.5, 299]",
+              "[composition/proper-crossing] standard relationship id \"notification_tournament\" (\"notifications\" -> \"tournaments\") crosses relationship id \"enrollment_user\" (\"tournament_enrollments\" -> \"users\") at [526.5, 299]",
+              "[composition/proper-crossing] standard relationship id \"match_discipline\" (\"open_matches\" -> \"disciplines\") crosses relationship id \"match_participant_user\" (\"open_match_participants\" -> \"users\") at [1022.5, 330]",
+              "[composition/proper-crossing] standard relationship id \"match_discipline\" (\"open_matches\" -> \"disciplines\") crosses relationship id \"tournament_venue\" (\"tournaments\" -> \"venues\") at [1022.5, 472]",
+              "[composition/proper-crossing] standard relationship id \"match_discipline\" (\"open_matches\" -> \"disciplines\") crosses relationship id \"enrollment_user\" (\"tournament_enrollments\" -> \"users\") at [1022.5, 330]",
+              "[composition/proper-crossing] standard relationship id \"match_participant_match\" (\"open_match_participants\" -> \"open_matches\") crosses relationship id \"enrollment_user\" (\"tournament_enrollments\" -> \"users\") at [1208, 330]",
+              "[composition/proper-crossing] standard relationship id \"tournament_venue\" (\"tournaments\" -> \"venues\") crosses relationship id \"enrollment_user\" (\"tournament_enrollments\" -> \"users\") at [1331, 330]",
+              "[composition/proper-crossing] standard relationship id \"tournament_discipline\" (\"tournaments\" -> \"disciplines\") crosses relationship id \"enrollment_user\" (\"tournament_enrollments\" -> \"users\") at [1341, 330]"
+            ]
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "standard",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 27
+          },
+          "metrics": {
+            "properCrossings": 27,
+            "resolvedCrossovers": 0,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 14,
+            "desktopReadabilityIssues": 0,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 7.210714285714286,
+            "maxBends": 4,
+            "routesOverSuggestedBends": 3,
+            "maxStretch": 1.369,
+            "routesOverSuggestedStretch": 1,
+            "minSegmentPx": 16,
+            "minInteriorSegmentPx": 85,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [],
+            "detours": [
+              {
+                "relationship": {
+                  "id": "notification_tournament",
+                  "from": "notifications",
+                  "to": "tournaments",
+                  "label": "",
+                  "collectionIndex": 10,
+                  "artifactIndex": 11
+                },
+                "bends": 4,
+                "stretch": 1
+              },
+              {
+                "relationship": {
+                  "id": "match_creator",
+                  "from": "open_matches",
+                  "to": "users",
+                  "label": "crea",
+                  "collectionIndex": 11,
+                  "artifactIndex": 12
+                },
+                "bends": 4,
+                "stretch": 1.369,
+                "directCorridorBlockers": [
+                  {
+                    "id": "courts",
+                    "label": "courts",
+                    "box": [
+                      757,
+                      40,
+                      243,
+                      216
+                    ]
+                  }
+                ]
+              },
+              {
+                "relationship": {
+                  "id": "tournament_admin",
+                  "from": "tournaments",
+                  "to": "users",
+                  "label": "publica",
+                  "collectionIndex": 16,
+                  "artifactIndex": 17
+                },
+                "bends": 4,
+                "stretch": 1.293
+              }
+            ]
+          },
+          "leadingSpace": {
+            "measured": false,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "recognized-declared-wide",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 1346,
+            "actualBudgetPx": 1346,
+            "actualReaderWidth": 1376,
+            "desiredReaderWidth": 1430,
+            "viewportCap": 1376,
+            "limit": "viewport-cap",
+            "requestedTargetPx": 7.5,
+            "requestedTargetMet": false,
+            "hardFloorPx": 6,
+            "hardFloorMet": true,
+            "minimumOwner": {
+              "kind": "node",
+              "id": "reservations"
+            },
+            "minimumSourceTextPx": 9,
+            "minimumProjectedTextPx": 7.210714285714286,
+            "semanticTextCount": 279
+          },
+          "issues": [
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "biometric_user",
+                "from": "user_biometric_devices",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 0,
+                "artifactIndex": 1
+              },
+              "otherRelationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "point": [
+                494.5,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "biometric_user",
+                "from": "user_biometric_devices",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 0,
+                "artifactIndex": 1
+              },
+              "otherRelationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                494.5,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "reset_token_user",
+                "from": "password_reset_tokens",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 1,
+                "artifactIndex": 2
+              },
+              "otherRelationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "point": [
+                656,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "reset_token_user",
+                "from": "password_reset_tokens",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 1,
+                "artifactIndex": 2
+              },
+              "otherRelationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                656,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "venue_admin",
+                "from": "venues",
+                "to": "users",
+                "label": "administra",
+                "collectionIndex": 2,
+                "artifactIndex": 3
+              },
+              "otherRelationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "point": [
+                656,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "venue_admin",
+                "from": "venues",
+                "to": "users",
+                "label": "administra",
+                "collectionIndex": 2,
+                "artifactIndex": 3
+              },
+              "otherRelationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                656,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_venue",
+                "from": "courts",
+                "to": "venues",
+                "label": "",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                890.5,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_venue",
+                "from": "courts",
+                "to": "venues",
+                "label": "",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "match_participant_user",
+                "from": "open_match_participants",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                890.5,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_venue",
+                "from": "courts",
+                "to": "venues",
+                "label": "",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                890.5,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_discipline",
+                "from": "courts",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                1024,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_discipline",
+                "from": "courts",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "match_participant_user",
+                "from": "open_match_participants",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                1024,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_discipline",
+                "from": "courts",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "tournament_venue",
+                "from": "tournaments",
+                "to": "venues",
+                "label": "",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "point": [
+                1024,
+                472
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "court_discipline",
+                "from": "courts",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1024,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "otherRelationship": {
+                "id": "notification_user",
+                "from": "notifications",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 8,
+                "artifactIndex": 9
+              },
+              "point": [
+                326.5,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "otherRelationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                375,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "otherRelationship": {
+                "id": "match_participant_user",
+                "from": "open_match_participants",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                510.5,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "reservation_court",
+                "from": "reservations",
+                "to": "courts",
+                "label": "",
+                "collectionIndex": 6,
+                "artifactIndex": 7
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                526.5,
+                320
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "otherRelationship": {
+                "id": "match_discipline",
+                "from": "open_matches",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "point": [
+                1022.5,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "otherRelationship": {
+                "id": "match_participant_match",
+                "from": "open_match_participants",
+                "to": "open_matches",
+                "label": "",
+                "collectionIndex": 14,
+                "artifactIndex": 15
+              },
+              "point": [
+                1208,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "otherRelationship": {
+                "id": "match_participant_user",
+                "from": "open_match_participants",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                510.5,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "notification_tournament",
+                "from": "notifications",
+                "to": "tournaments",
+                "label": "",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                526.5,
+                299
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "match_discipline",
+                "from": "open_matches",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "otherRelationship": {
+                "id": "match_participant_user",
+                "from": "open_match_participants",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "point": [
+                1022.5,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "match_discipline",
+                "from": "open_matches",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "otherRelationship": {
+                "id": "tournament_venue",
+                "from": "tournaments",
+                "to": "venues",
+                "label": "",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "point": [
+                1022.5,
+                472
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "match_discipline",
+                "from": "open_matches",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 13,
+                "artifactIndex": 14
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1022.5,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "match_participant_match",
+                "from": "open_match_participants",
+                "to": "open_matches",
+                "label": "",
+                "collectionIndex": 14,
+                "artifactIndex": 15
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1208,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "tournament_venue",
+                "from": "tournaments",
+                "to": "venues",
+                "label": "",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1331,
+                330
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "tournament_discipline",
+                "from": "tournaments",
+                "to": "disciplines",
+                "label": "",
+                "collectionIndex": 18,
+                "artifactIndex": 19
+              },
+              "otherRelationship": {
+                "id": "enrollment_user",
+                "from": "tournament_enrollments",
+                "to": "users",
+                "label": "",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1341,
+                330
+              ]
+            }
+          ]
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "e466544d-e2bb-405f-a6e5-c5f2d78e61d8"
+      }
+    },
+    "browser-check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 5660,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\cristian\\.gemini\\config\\skills\\archify\\bin\\archify.mjs",
+        "browser-check",
+        "D:\\canchapp\\CanchAPP\\.archify\\erd-canchapp-mer-20261202-193500\\canchapp-mer.html",
+        "--json",
+        "--require-provenance"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "pass",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "e466544d-e2bb-405f-a6e5-c5f2d78e61d8",
+        "artifact": {
+          "path": "D:\\canchapp\\CanchAPP\\.archify\\erd-canchapp-mer-20261202-193500\\canchapp-mer.html",
+          "sha256": "7ee577ac519ef0cdf8d855fbfce2931a60bf77a1ee811ccb248ae78a6d974bf0",
+          "bytes": 1030431
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "available",
+          "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+        },
+        "diagnostics": [],
+        "containment": {
+          "status": "pass",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 907,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1376,
+              "diagramWidth": 1346,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 78,
+                "diagramChromePx": 78,
+                "svgPx": 739,
+                "cardsPx": 0,
+                "viewBoxHeight": 922
+              },
+              "viewBoxWidth": 1680,
+              "minimumProjectedNodeTextPx": 7.210714285714286,
+              "minimumProjectedNonEdgeTextPx": 7.210714285714286,
+              "minimumProjectedEdgeTextPx": 7.210714285714286,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "reservations"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 1002,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1430,
+              "diagramWidth": 1400,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 86,
+                "diagramChromePx": 84,
+                "svgPx": 768,
+                "cardsPx": 0,
+                "viewBoxHeight": 922
+              },
+              "viewBoxWidth": 1680,
+              "minimumProjectedNodeTextPx": 7.5,
+              "minimumProjectedNonEdgeTextPx": 7.5,
+              "minimumProjectedEdgeTextPx": 7.5,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "reservations"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 1080,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1550,
+              "diagramWidth": 1520,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 86,
+                "diagramChromePx": 84,
+                "svgPx": 834,
+                "cardsPx": 0,
+                "viewBoxHeight": 922
+              },
+              "viewBoxWidth": 1680,
+              "minimumProjectedNodeTextPx": 8.142857142857142,
+              "minimumProjectedNonEdgeTextPx": 8.142857142857142,
+              "minimumProjectedEdgeTextPx": 8.142857142857142,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "reservations"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 1320,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1920,
+              "diagramWidth": 1870,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 94,
+                "diagramChromePx": 94,
+                "svgPx": 1026,
+                "cardsPx": 0,
+                "viewBoxHeight": 922
+              },
+              "viewBoxWidth": 1680,
+              "minimumProjectedNodeTextPx": 9,
+              "minimumProjectedNonEdgeTextPx": 9,
+              "minimumProjectedEdgeTextPx": 9,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "reservations"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "themeStates": {
+          "status": "pass",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1440,
+              "height": 900,
+              "requestedTheme": "dark",
+              "resolvedTheme": "dark",
+              "ok": true
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "requestedTheme": "dark",
+              "resolvedTheme": "dark",
+              "ok": true
+            }
+          ]
+        },
+        "readability": {
+          "status": "pass",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 907,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1376,
+              "diagramWidth": 1346,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 78,
+                "diagramChromePx": 78,
+                "svgPx": 739,
+                "cardsPx": 0,
+                "viewBoxHeight": 922
+              },
+              "viewBoxWidth": 1680,
+              "minimumProjectedNodeTextPx": 7.210714285714286,
+              "minimumProjectedNonEdgeTextPx": 7.210714285714286,
+              "minimumProjectedEdgeTextPx": 7.210714285714286,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "reservations"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 1002,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1430,
+              "diagramWidth": 1400,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 86,
+                "diagramChromePx": 84,
+                "svgPx": 768,
+                "cardsPx": 0,
+                "viewBoxHeight": 922
+              },
+              "viewBoxWidth": 1680,
+              "minimumProjectedNodeTextPx": 7.5,
+              "minimumProjectedNonEdgeTextPx": 7.5,
+              "minimumProjectedEdgeTextPx": 7.5,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "reservations"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 1080,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1550,
+              "diagramWidth": 1520,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 86,
+                "diagramChromePx": 84,
+                "svgPx": 834,
+                "cardsPx": 0,
+                "viewBoxHeight": 922
+              },
+              "viewBoxWidth": 1680,
+              "minimumProjectedNodeTextPx": 8.142857142857142,
+              "minimumProjectedNonEdgeTextPx": 8.142857142857142,
+              "minimumProjectedEdgeTextPx": 8.142857142857142,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "reservations"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 1320,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1920,
+              "diagramWidth": 1870,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 94,
+                "diagramChromePx": 94,
+                "svgPx": 1026,
+                "cardsPx": 0,
+                "viewBoxHeight": 922
+              },
+              "viewBoxWidth": 1680,
+              "minimumProjectedNodeTextPx": 9,
+              "minimumProjectedNonEdgeTextPx": 9,
+              "minimumProjectedEdgeTextPx": 9,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "reservations"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "viewerChrome": {
+          "status": "pass",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 907,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1376,
+              "diagramWidth": 1346,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 78,
+                "diagramChromePx": 78,
+                "svgPx": 739,
+                "cardsPx": 0,
+                "viewBoxHeight": 922
+              },
+              "viewBoxWidth": 1680,
+              "minimumProjectedNodeTextPx": 7.210714285714286,
+              "minimumProjectedNonEdgeTextPx": 7.210714285714286,
+              "minimumProjectedEdgeTextPx": 7.210714285714286,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "reservations"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 1002,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1430,
+              "diagramWidth": 1400,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 86,
+                "diagramChromePx": 84,
+                "svgPx": 768,
+                "cardsPx": 0,
+                "viewBoxHeight": 922
+              },
+              "viewBoxWidth": 1680,
+              "minimumProjectedNodeTextPx": 7.5,
+              "minimumProjectedNonEdgeTextPx": 7.5,
+              "minimumProjectedEdgeTextPx": 7.5,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "reservations"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 1080,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1550,
+              "diagramWidth": 1520,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 86,
+                "diagramChromePx": 84,
+                "svgPx": 834,
+                "cardsPx": 0,
+                "viewBoxHeight": 922
+              },
+              "viewBoxWidth": 1680,
+              "minimumProjectedNodeTextPx": 8.142857142857142,
+              "minimumProjectedNonEdgeTextPx": 8.142857142857142,
+              "minimumProjectedEdgeTextPx": 8.142857142857142,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "reservations"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 1320,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1920,
+              "diagramWidth": 1870,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 94,
+                "diagramChromePx": 94,
+                "svgPx": 1026,
+                "cardsPx": 0,
+                "viewBoxHeight": 922
+              },
+              "viewBoxWidth": 1680,
+              "minimumProjectedNodeTextPx": 9,
+              "minimumProjectedNonEdgeTextPx": 9,
+              "minimumProjectedEdgeTextPx": 9,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "reservations"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "receipt": "canchapp-mer.browser-check.json",
+          "files": []
+        }
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "diagnostics": [],
+  "evidence": {
+    "receipt": "D:\\canchapp\\CanchAPP\\.archify\\erd-canchapp-mer-20261202-193500\\canchapp-mer.finalize.json",
+    "summaryReceipt": "D:\\canchapp\\CanchAPP\\.archify\\erd-canchapp-mer-20261202-193500\\canchapp-mer.finalize-summary.json",
+    "browserCheckReceipt": "D:\\canchapp\\CanchAPP\\.archify\\erd-canchapp-mer-20261202-193500\\canchapp-mer.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "adae60315efa919ce70b820cbfaf9ef652fa0882",
+    "count": 18
+  },
+  "finishedAt": "2026-12-03T00:37:33.884Z",
+  "durationMs": 9090,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.4",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-03T00:37:25.112Z",
+    "source": "network",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

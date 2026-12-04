@@ -1,0 +1,24 @@
+{
+  "name": "@org/back",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "typeorm:run": "node -r dotenv/config -r @swc-node/register ../../node_modules/typeorm/cli.js migration:run -d src/data-source.ts",
+    "typeorm:revert": "node -r dotenv/config -r @swc-node/register ../../node_modules/typeorm/cli.js migration:revert -d src/data-source.ts"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/platform-express": "^11.0.0",
+    "dotenv": "^16.4.7",
+    "google-auth-library": "^11.3.4",
+    "nodemailer": "^10.6.3",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.0",
+    "rxjs": "^7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^11.0.0"
+  }
+}

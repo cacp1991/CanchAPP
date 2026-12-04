@@ -1,0 +1,266 @@
+import '@angular/compiler';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injector, runInInjectionContext } from '@angular/core';
+import { of } from 'rxjs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { API_BASE_URL } from '../consts/api.const';
+import { CanchappApiService } from './canchapp-api.service';
+
+describe('CanchappApiService (13 backend APIs)', () => {
+  let httpMock: {
+    get: ReturnType<typeof vi.fn>;
+    post: ReturnType<typeof vi.fn>;
+    put: ReturnType<typeof vi.fn>;
+    patch: ReturnType<typeof vi.fn>;
+    delete: ReturnType<typeof vi.fn>;
+  };
+  let service: CanchappApiService;
+
+  beforeEach(() => {
+    httpMock = {
+      get: vi.fn(() => of([])),
+      post: vi.fn(() => of({})),
+      put: vi.fn(() => of({})),
+      patch: vi.fn(() => of({})),
+      delete: vi.fn(() => of(undefined)),
+    };
+
+    const injector = Injector.create({
+      providers: [
+        { provide: HttpClient, useValue: httpMock },
+        { provide: API_BASE_URL, useValue: '/api' },
+      ],
+    });
+    service = runInInjectionContext(injector, () => new CanchappApiService());
+  });
+
+  it('calls auth, user, biometric and password-reset endpoints', () => {
+    service.loginUser({ email: 'a@b.co', password: '123' });
+    expect(httpMock.post).toHaveBeenCalledWith('/api/users/login', {
+      email: 'a@b.co',
+      password: '123',
+    });
+
+    service.requestGoogleCode({ email: 'a@gmail.com', full_name: 'Ana' });
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/users/google/request-code',
+      { email: 'a@gmail.com', full_name: 'Ana' },
+    );
+
+    service.verifyGoogleCode({
+      email: 'a@gmail.com',
+      code: '123456',
+      full_name: 'Ana',
+    });
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/users/google/verify-code',
+      { email: 'a@gmail.com', code: '123456', full_name: 'Ana' },
+    );
+
+    service.loginWithGoogleOAuth({ credential: 'jwt-google' });
+    expect(httpMock.post).toHaveBeenCalledWith('/api/users/google/oauth', {
+      credential: 'jwt-google',
+    });
+
+    service.getUsers({ role: 'admin', email: 'a@b.co' });
+    const usersOpts = httpMock.get.mock.calls[0][1] as { params: HttpParams };
+    expect(httpMock.get.mock.calls[0][0]).toBe('/api/users');
+    expect(usersOpts.params.get('role')).toBe('admin');
+
+    service.getGoogleOAuthConfig();
+    expect(httpMock.get).toHaveBeenCalledWith('/api/users/google/config');
+
+    service.verifyBiometricDevice('bio-uuid', true);
+    expect(httpMock.patch).toHaveBeenCalledWith(
+      '/api/user-biometric-devices/bio-uuid/verify',
+      { success: true },
+    );
+
+    service.consumePasswordResetToken('tok-uuid');
+    expect(httpMock.patch).toHaveBeenCalledWith(
+      '/api/password-reset-tokens/tok-uuid/consume',
+      {},
+    );
+  });
+
+  it('calls disciplines, venues, courts, reservations, payments and notifications endpoints', () => {
+    service.getDisciplines(true);
+    service.getVenues({ lat: 4.66, lng: -74.05, q: 'Zona T' });
+    service.getCourts({ venueId: 'v-1', active: true });
+    service.createReservation({
+      user_id: 'u-1',
+      court_id: 'c-1',
+      booking_date: '2026-12-10',
+      start_time: '19:00',
+      end_time: '20:00',
+      total_cop: 90000,
+    });
+    service.cancelReservation('res-1');
+    service.createPayment({ reservation_id: 'res-1', amount_cop: 90000 });
+    service.markNotificationAsRead('not-1');
+
+    expect(httpMock.get.mock.calls[0][0]).toBe('/api/disciplines');
+    expect(httpMock.get.mock.calls[1][0]).toBe('/api/venues');
+    expect(httpMock.get.mock.calls[2][0]).toBe('/api/courts');
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/reservations',
+      expect.objectContaining({ court_id: 'c-1' }),
+    );
+    expect(httpMock.patch).toHaveBeenCalledWith(
+      '/api/reservations/res-1/cancel',
+      {},
+    );
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/payments',
+      expect.objectContaining({ amount_cop: 90000 }),
+    );
+    expect(httpMock.patch).toHaveBeenCalledWith(
+      '/api/notifications/not-1/read',
+      {},
+    );
+  });
+
+  it('calls open matches, participants, tournaments and enrollments endpoints', () => {
+    service.getOpenMatches({ status: 'Abierto' });
+    service.joinOpenMatch({ match_id: 'm-1', user_id: 'u-1' });
+    service.leaveOpenMatch('m-1', 'u-1');
+    service.getTournaments({ status: 'Abierto' });
+    service.enrollInTournament({ tournament_id: 't-1', user_id: 'u-1' });
+    service.leaveTournament('t-1', 'u-1');
+
+    expect(httpMock.get.mock.calls[0][0]).toBe('/api/open-matches');
+    expect(httpMock.post).toHaveBeenCalledWith('/api/open-match-participants', {
+      match_id: 'm-1',
+      user_id: 'u-1',
+    });
+    expect(httpMock.delete).toHaveBeenCalledWith(
+      '/api/open-match-participants/m-1/u-1',
+    );
+    expect(httpMock.get.mock.calls[1][0]).toBe('/api/tournaments');
+    expect(httpMock.post).toHaveBeenCalledWith('/api/tournament-enrollments', {
+      tournament_id: 't-1',
+      user_id: 'u-1',
+    });
+    expect(httpMock.delete).toHaveBeenCalledWith(
+      '/api/tournament-enrollments/t-1/u-1',
+    );
+  });
+
+  it('covers remaining CRUD methods and optional filter branches across all 13 APIs', () => {
+    service.getUsers();
+    service.createUser({
+      full_name: 'Ana',
+      email: 'ana@canchapp.co',
+      password: 'secret',
+    });
+    service.updateUser('u-1', { full_name: 'Ana M.' });
+
+    service.getBiometricDevices('u-1');
+    service.getBiometricDevices();
+    service.createBiometricDevice({
+      user_id: 'u-1',
+      device_fingerprint: 'fp-pixel-9',
+      public_key: 'pub-key-1',
+      enabled: true,
+    });
+
+    service.createPasswordResetToken({
+      user_id: 'u-1',
+      token_hash: 'hash-123',
+    });
+    service.getDisciplines();
+
+    service.getVenues({ city: 'Bogota' });
+    service.getVenues();
+    service.createVenue({
+      admin_user_id: 'u-admin',
+      name: 'Sede Norte',
+      neighborhood: 'Cedritos',
+      city: 'Bogota',
+      address: 'Cll 127',
+      latitude: 4.71,
+      longitude: -74.03,
+    });
+
+    service.getCourts({ disciplineId: 'd-1' });
+    service.getCourts();
+    service.createCourt({
+      venue_id: 'v-1',
+      discipline_id: 'd-1',
+      name: 'Cancha 1',
+      open_time: '06:00',
+      close_time: '22:00',
+      hourly_rate_cop: 95000,
+    });
+
+    service.getReservations({
+      userId: 'u-1',
+      courtId: 'c-1',
+      status: 'Confirmada',
+      bookingDate: '2026-12-10',
+    });
+    service.getReservations();
+
+    service.getPayments({ reservationId: 'r-1', status: 'Pagado' });
+    service.getPayments();
+    service.markPaymentAsPaid('pay-1', 'EXT-1');
+    service.markPaymentAsPaid('pay-2');
+
+    service.getNotifications('u-1', true);
+    service.getNotifications();
+
+    service.getOpenMatches({
+      disciplineId: 'd-1',
+      skillLevel: 'Intermedio',
+      status: 'Abierto',
+    });
+    service.getOpenMatches();
+
+    service.getOpenMatchParticipants('m-1', 'u-1');
+    service.getOpenMatchParticipants();
+
+    service.getTournaments({
+      disciplineId: 'd-1',
+      venueId: 'v-1',
+      status: 'Abierto',
+    });
+    service.getTournaments();
+    service.createTournament({
+      created_by_admin_id: 'u-admin',
+      name: 'Copa Padel',
+      discipline_id: 'd-1',
+      venue_id: 'v-1',
+      event_date: '2026-12-20',
+      prize_cop: 1000000,
+      max_slots: 16,
+    });
+
+    service.getTournamentEnrollments('t-1', 'u-1');
+    service.getTournamentEnrollments();
+
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/users',
+      expect.objectContaining({ email: 'ana@canchapp.co' }),
+    );
+    expect(httpMock.put).toHaveBeenCalledWith('/api/users/u-1', {
+      full_name: 'Ana M.',
+    });
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/venues',
+      expect.objectContaining({ name: 'Sede Norte' }),
+    );
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/courts',
+      expect.objectContaining({ name: 'Cancha 1' }),
+    );
+    expect(httpMock.patch).toHaveBeenCalledWith('/api/payments/pay-1/pay', {
+      external_ref: 'EXT-1',
+    });
+    expect(httpMock.patch).toHaveBeenCalledWith('/api/payments/pay-2/pay', {});
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/tournaments',
+      expect.objectContaining({ name: 'Copa Padel' }),
+    );
+    expect(httpMock.get).toHaveBeenCalled();
+  });
+});
