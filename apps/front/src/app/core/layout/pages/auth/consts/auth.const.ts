@@ -53,6 +53,7 @@ export const AUTH_PATTERNS = {
   fullName: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{3,60}$/,
   email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
   password: /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,16}$/,
+  googleCode: /^\d{6}$/,
 } as const;
 
 export const AUTH_ERROR_MAPS = {
@@ -77,6 +78,10 @@ export const AUTH_ERROR_MAPS = {
     required: 'Este campo es obligatorio',
     passwordMismatch: '• Las contraseñas no coinciden (CA-01.5)',
   },
+  googleCode: {
+    required: 'Este campo es obligatorio',
+    pattern: '• Ingresa el código numérico de 6 dígitos enviado a tu correo',
+  },
 } as const;
 
 export const AUTH_MESSAGES = {
@@ -92,7 +97,10 @@ export const AUTH_MESSAGES = {
   googleCancelledDetail: 'Puedes intentarlo de nuevo o ingresar con tu correo.',
   googleMissingEmailTitle: 'Ingresa tu correo primero',
   googleMissingEmailDetail:
-    'Escribe tu correo electrónico en el campo superior para vincular tu acceso con Google.',
+    'Escribe un correo electrónico válido para enviar el código de verificación.',
+  googleCodeSentTitle: 'Código de verificación enviado',
+  googleCodeInvalidTitle: 'No se pudo verificar el código',
+  googleSmtpErrorTitle: 'No fue posible enviar el código',
   biometricSuccessTitle: 'Ingreso biométrico verificado',
   biometricSuccessDetail: 'Identidad confirmada correctamente.',
   biometricMissingDeviceTitle: 'Biometría no configurada',
@@ -132,6 +140,21 @@ export const AUTH_LABELS = {
   requiredBannerTitle: 'CA-01.1: Este campo es obligatorio',
   duplicateEmailHint:
     '• Este correo ya está registrado. Inicia sesión o recupera tu contraseña (CA-01.6)',
+  googleOverlayTitle: 'Continuar con Google',
+  googleOverlaySubtitle:
+    'Enviaremos un código de 6 dígitos a tu correo por SMTP para validar tu acceso sin duplicados.',
+  googleEmailLabel: 'Correo de Google',
+  googleNameLabel: 'Nombre completo (opcional)',
+  googleNamePlaceholder: 'Ej. Laura Gómez',
+  googleCodeLabel: 'Código de verificación (6 dígitos)',
+  googleCodePlaceholder: '000000',
+  googleSendCodeButton: 'Enviar código de 6 dígitos',
+  googleSendingButton: 'Enviando código...',
+  googleVerifyCodeButton: 'Verificar e ingresar',
+  googleVerifyingButton: 'Verificando...',
+  googleResendCodeButton: 'Reenviar código',
+  googleChangeEmailButton: 'Cambiar correo',
+  googleCloseAriaLabel: 'Cerrar acceso con Google',
 } as const;
 
 export const AUTH_MODAL_DEFAULTS: AuthModalState = {

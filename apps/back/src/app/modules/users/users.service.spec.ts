@@ -3,6 +3,7 @@ import {
   ConflictException,
   ForbiddenException,
   NotFoundException,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
@@ -24,13 +25,34 @@ function makeRepoMock() {
   };
 }
 
+function makeSmtpMock() {
+  return {
+    getStatus: vi.fn(() => ({
+      configured: true,
+      host: 'smtp.gmail.com',
+      port: 587,
+    })),
+    sendGoogleVerificationCode: vi.fn(
+      async (
+        _to: string,
+        _code: string,
+        _expiresMinutes?: number,
+      ): Promise<void> => undefined,
+    ),
+    sendWelcomeEmail: vi.fn(async () => true),
+    sendLoginAlertEmail: vi.fn(async () => true),
+  };
+}
+
 describe('UsersService', () => {
   let repo: ReturnType<typeof makeRepoMock>;
+  let smtpMock: ReturnType<typeof makeSmtpMock>;
   let service: UsersService;
 
   beforeEach(() => {
     repo = makeRepoMock();
-    service = new UsersService(repo as never);
+    smtpMock = makeSmtpMock();
+    service = new UsersService(repo as never, smtpMock as never);
   });
 
   it('lists all users or filters by role and email', async () => {
@@ -175,5 +197,137 @@ describe('UsersService', () => {
 
     repo.delete.mockResolvedValueOnce({ affected: 1 });
     await expect(service.remove('uuid-1')).resolves.toBeUndefined();
+  });
+
+  it('sends welcome email on create, login alert on login, and handles Google OTP registration + login', async () => {
+    expect(service.getSmtpStatus()).toEqual({
+      configured: true,
+      host: 'smtp.gmail.com',
+      port: 587,
+    });
+
+    const passwordHash = await bcrypt.hash('CanchApp2026', 10);
+    repo.findOneBy.mockResolvedValueOnce({
+      id: 'u-email',
+      full_name: 'Carlos',
+      email: 'carlos@canchapp.co',
+      password_hash: passwordHash,
+      role: 'deportista',
+      auth_provider: 'email',
+      google_sub: null,
+      failed_login_attempts: 0,
+      locked_until: null,
+      created_at: new Date(),
+      updated_at: new Date(),
+    } as User);
+    await service.login({ email: 'carlos@canchapp.co', password: 'CanchApp2026' });
+    expect(smtpMock.sendLoginAlertEmail).toHaveBeenCalledWith(
+      'carlos@canchapp.co',
+      'Carlos',
+      'email',
+    );
+
+    const reqRes = await service.requestGoogleCode({
+      email: 'nuevo@gmail.com',
+      full_name: 'Ana',
+    });
+    expect(reqRes.sent).toBe(true);
+    expect(reqRes.email).toBe('nuevo@gmail.com');
+    const sentCode = smtpMock.sendGoogleVerificationCode.mock.calls[0][1];
+    expect(sentCode).toMatch(/^\d{6}$/);
+
+    // First invalid attempt
+    await expect(
+      service.verifyGoogleCode({ email: 'nuevo@gmail.com', code: '000000' }),
+    ).rejects.toThrow(UnauthorizedException);
+
+    // Valid code registers new user with welcome email
+    repo.findOneBy.mockResolvedValue(null);
+    const verifiedNew = await service.verifyGoogleCode({
+      email: 'nuevo@gmail.com',
+      code: sentCode,
+    });
+    expect(verifiedNew.isNewUser).toBe(true);
+    expect(verifiedNew.user.auth_provider).toBe('google');
+    expect(smtpMock.sendWelcomeEmail).toHaveBeenCalledWith(
+      'nuevo@gmail.com',
+      'Ana',
+      'google',
+    );
+
+    // Existing user receives login alert
+    await service.requestGoogleCode({ email: 'nuevo@gmail.com' });
+    const secondCode = smtpMock.sendGoogleVerificationCode.mock.calls[1][1];
+    repo.findOneBy.mockResolvedValueOnce({
+      id: 'u-g1',
+      full_name: 'Ana',
+      email: 'nuevo@gmail.com',
+      password_hash: null,
+      role: 'deportista',
+      auth_provider: 'google',
+      google_sub: 'google-nuevo@gmail.com',
+      failed_login_attempts: 0,
+      locked_until: null,
+      created_at: new Date(),
+      updated_at: new Date(),
+    } as User);
+    const verifiedExisting = await service.verifyGoogleCode({
+      email: 'nuevo@gmail.com',
+      code: secondCode,
+    });
+    expect(verifiedExisting.isNewUser).toBe(false);
+    expect(smtpMock.sendLoginAlertEmail).toHaveBeenCalledWith(
+      'nuevo@gmail.com',
+      'Ana',
+      'google',
+    );
+  });
+
+  it('validates Google OTP errors, expiration, 5-attempt lockout, and missing SMTP', async () => {
+    await expect(
+      service.requestGoogleCode({ email: 'correo-invalido' }),
+    ).rejects.toThrow(BadRequestException);
+    await expect(
+      service.verifyGoogleCode({ email: 'bad', code: '123456' }),
+    ).rejects.toThrow(BadRequestException);
+    await expect(
+      service.verifyGoogleCode({ email: 'a@gmail.com', code: 'abc' }),
+    ).rejects.toThrow(BadRequestException);
+    await expect(
+      service.verifyGoogleCode({ email: 'missing@gmail.com', code: '123456' }),
+    ).rejects.toThrow(UnauthorizedException);
+
+    // 5 failed attempts locks challenge
+    await service.requestGoogleCode({ email: 'lock@gmail.com' });
+    const sent = smtpMock.sendGoogleVerificationCode.mock.calls[0][1];
+    const wrong = sent === '111111' ? '222222' : '111111';
+    for (let i = 0; i < 4; i++) {
+      await expect(
+        service.verifyGoogleCode({ email: 'lock@gmail.com', code: wrong }),
+      ).rejects.toThrow(UnauthorizedException);
+    }
+    await expect(
+      service.verifyGoogleCode({ email: 'lock@gmail.com', code: wrong }),
+    ).rejects.toThrow(ForbiddenException);
+
+    // Expired challenge
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-03T10:00:00Z'));
+      await service.requestGoogleCode({ email: 'exp@gmail.com' });
+      const expCode = smtpMock.sendGoogleVerificationCode.mock.calls[1][1];
+      vi.setSystemTime(new Date('2026-12-03T10:11:00Z'));
+      await expect(
+        service.verifyGoogleCode({ email: 'exp@gmail.com', code: expCode }),
+      ).rejects.toThrow(UnauthorizedException);
+    } finally {
+      vi.useRealTimers();
+    }
+
+    const noSmtpService = new UsersService(repo as never);
+    expect(noSmtpService.getSmtpStatus().configured).toBe(false);
+    await expect(
+      noSmtpService.requestGoogleCode({ email: 'x@gmail.com' }),
+    ).rejects.toThrow(ServiceUnavailableException);
   });
 });

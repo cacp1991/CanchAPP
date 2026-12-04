@@ -14,6 +14,10 @@ import type {
   ApiCreateUserPayload,
   ApiCreateVenuePayload,
   ApiDiscipline,
+  ApiGoogleCodeRequestPayload,
+  ApiGoogleCodeRequestResponse,
+  ApiGoogleCodeVerifyPayload,
+  ApiGoogleCodeVerifyResponse,
   ApiJoinOpenMatchPayload,
   ApiLoginPayload,
   ApiNotification,
@@ -56,6 +60,24 @@ export class CanchappApiService {
   loginUser(payload: ApiLoginPayload): Observable<ApiUser> {
     return this.http.post<ApiUser>(
       this.url(API_ENDPOINTS.users, 'login'),
+      payload,
+    );
+  }
+
+  requestGoogleCode(
+    payload: ApiGoogleCodeRequestPayload,
+  ): Observable<ApiGoogleCodeRequestResponse> {
+    return this.http.post<ApiGoogleCodeRequestResponse>(
+      this.url(API_ENDPOINTS.users, 'google/request-code'),
+      payload,
+    );
+  }
+
+  verifyGoogleCode(
+    payload: ApiGoogleCodeVerifyPayload,
+  ): Observable<ApiGoogleCodeVerifyResponse> {
+    return this.http.post<ApiGoogleCodeVerifyResponse>(
+      this.url(API_ENDPOINTS.users, 'google/verify-code'),
       payload,
     );
   }

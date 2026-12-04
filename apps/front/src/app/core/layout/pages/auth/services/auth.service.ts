@@ -189,6 +189,125 @@ export class AuthService implements OnDestroy {
     }
   }
 
+  /** Solicita un código de 6 dígitos por SMTP para validar el correo Google */
+  async requestGoogleCode(
+    emailInput?: string,
+    fullNameInput?: string,
+  ): Promise<AuthOperationResult> {
+    const email = (emailInput ?? '').trim().toLowerCase();
+    if (!email) {
+      return {
+        ok: false,
+        banner: {
+          type: 'warning',
+          title: AUTH_MESSAGES.googleMissingEmailTitle,
+          detail: AUTH_MESSAGES.googleMissingEmailDetail,
+          accentColor: AUTH_COLORS.warning,
+          icon: 'pi pi-exclamation-triangle',
+        },
+      };
+    }
+
+    try {
+      const response = await firstValueFrom(
+        this.api.requestGoogleCode({
+          email,
+          full_name: fullNameInput?.trim() || undefined,
+        }),
+      );
+      return {
+        ok: true,
+        banner: {
+          type: 'info',
+          title: AUTH_MESSAGES.googleCodeSentTitle,
+          detail: `${response.message}. Expira en ${response.expiresInMinutes} minutos.`,
+          accentColor: AUTH_COLORS.info,
+          icon: 'pi pi-envelope',
+        },
+      };
+    } catch (error) {
+      return this.buildGoogleErrorBanner(
+        error,
+        AUTH_MESSAGES.googleSmtpErrorTitle,
+      );
+    }
+  }
+
+  /** Verifica el código de 6 dígitos recibido y autentica o registra al usuario Google */
+  async verifyGoogleCode(
+    emailInput: string,
+    codeInput: string,
+    fullNameInput?: string,
+  ): Promise<AuthOperationResult> {
+    const email = emailInput.trim().toLowerCase();
+    const code = codeInput.trim();
+    if (!email) {
+      return {
+        ok: false,
+        banner: {
+          type: 'warning',
+          title: AUTH_MESSAGES.googleMissingEmailTitle,
+          detail: AUTH_MESSAGES.googleMissingEmailDetail,
+          accentColor: AUTH_COLORS.warning,
+          icon: 'pi pi-exclamation-triangle',
+        },
+      };
+    }
+
+    try {
+      const response = await firstValueFrom(
+        this.api.verifyGoogleCode({
+          email,
+          code,
+          full_name: fullNameInput?.trim() || undefined,
+        }),
+      );
+      this.isGuest.set(false);
+      const safeUser = this.mapApiUser(response.user);
+      this.currentUser.set(safeUser);
+
+      return {
+        ok: true,
+        user: safeUser,
+        banner: {
+          type: 'success',
+          title: AUTH_MESSAGES.googleSuccessTitle,
+          detail: response.isNewUser
+            ? `Cuenta Google registrada (${safeUser.email}). Revisa tu correo de bienvenida.`
+            : `${AUTH_MESSAGES.googleSuccessDetail} (${safeUser.email})`,
+          accentColor: AUTH_COLORS.success,
+          icon: 'pi pi-check-circle',
+        },
+      };
+    } catch (error) {
+      return this.buildGoogleErrorBanner(
+        error,
+        AUTH_MESSAGES.googleCodeInvalidTitle,
+      );
+    }
+  }
+
+  private buildGoogleErrorBanner(
+    error: unknown,
+    title: string,
+  ): AuthOperationResult {
+    const apiMessage =
+      error instanceof HttpErrorResponse &&
+      typeof error.error?.message === 'string'
+        ? error.error.message
+        : AUTH_MESSAGES.connectionErrorDetail;
+    return {
+      ok: false,
+      banner: {
+        type: 'error',
+        title,
+        detail: apiMessage,
+        accentColor: AUTH_COLORS.error,
+        icon: 'pi pi-times-circle',
+      },
+    };
+  }
+
   /** Resuelve el ingreso federado con Google vía GET/POST /api/users sin duplicados (HU-03) */
   async completeGoogleLogin(
     accepted: boolean,

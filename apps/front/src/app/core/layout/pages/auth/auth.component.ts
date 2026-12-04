@@ -28,6 +28,7 @@ import type {
   AuthModalKind,
   AuthModalState,
   AuthTab,
+  GoogleAuthStep,
   UserRole,
 } from './interfaz/auth.interfaz';
 import { AuthService } from './services/auth.service';
@@ -51,7 +52,7 @@ import { AuthService } from './services/auth.service';
   styleUrl: './auth.component.css',
   providers: [AuthService],
   host: {
-    '(document:keydown.escape)': 'closeRecoveryOverlay()',
+    '(document:keydown.escape)': 'closeOverlays()',
   },
 })
 export class AuthComponent {
@@ -72,6 +73,31 @@ export class AuthComponent {
   readonly showRequiredBanner = signal<boolean>(false);
   readonly modal = signal<AuthModalState>(AUTH_MODAL_DEFAULTS);
   readonly showRecoveryOverlay = signal<boolean>(false);
+  readonly showGoogleOverlay = signal<boolean>(false);
+  readonly googleStep = signal<GoogleAuthStep>('email');
+  readonly googleLoading = signal<boolean>(false);
+  readonly googleBanner = signal<AuthBannerState | null>(null);
+
+  readonly googleEmailControl = new FormControl<string>('', {
+    nonNullable: true,
+    validators: [
+      Validators.required,
+      Validators.email,
+      Validators.pattern(AUTH_PATTERNS.email),
+    ],
+  });
+
+  readonly googleNameControl = new FormControl<string>('', {
+    nonNullable: true,
+  });
+
+  readonly googleCodeControl = new FormControl<string>('', {
+    nonNullable: true,
+    validators: [
+      Validators.required,
+      Validators.pattern(AUTH_PATTERNS.googleCode),
+    ],
+  });
 
   readonly loginForm = new FormGroup({
     email: new FormControl<string>('', {
@@ -205,6 +231,81 @@ export class AuthComponent {
 
   closeRecoveryOverlay(): void {
     this.showRecoveryOverlay.set(false);
+  }
+
+  openGoogleOverlay(): void {
+    const typedLoginEmail = this.loginForm.controls.email.value.trim();
+    if (typedLoginEmail) {
+      this.googleEmailControl.setValue(typedLoginEmail);
+    }
+    this.googleCodeControl.reset('');
+    this.googleBanner.set(null);
+    this.googleStep.set('email');
+    this.showGoogleOverlay.set(true);
+  }
+
+  closeGoogleOverlay(): void {
+    this.showGoogleOverlay.set(false);
+    this.googleLoading.set(false);
+  }
+
+  closeOverlays(): void {
+    this.closeRecoveryOverlay();
+    this.closeGoogleOverlay();
+  }
+
+  resetGoogleStepToEmail(): void {
+    this.googleCodeControl.reset('');
+    this.googleBanner.set(null);
+    this.googleStep.set('email');
+  }
+
+  async onRequestGoogleCode(): Promise<void> {
+    if (this.googleEmailControl.invalid) {
+      this.googleEmailControl.markAllAsTouched();
+      return;
+    }
+
+    this.googleLoading.set(true);
+    const result = await this.authService.requestGoogleCode(
+      this.googleEmailControl.value,
+      this.googleNameControl.value,
+    );
+    this.googleLoading.set(false);
+    this.googleBanner.set(result.banner);
+
+    if (result.ok) {
+      this.googleCodeControl.reset('');
+      this.googleStep.set('code');
+    }
+  }
+
+  async onVerifyGoogleCode(): Promise<void> {
+    if (this.googleCodeControl.invalid) {
+      this.googleCodeControl.markAllAsTouched();
+      return;
+    }
+
+    this.googleLoading.set(true);
+    const result = await this.authService.verifyGoogleCode(
+      this.googleEmailControl.value,
+      this.googleCodeControl.value,
+      this.googleNameControl.value,
+    );
+    this.googleLoading.set(false);
+
+    if (!result.ok) {
+      this.googleBanner.set(result.banner);
+      return;
+    }
+
+    this.closeGoogleOverlay();
+    this.banner.set(result.banner);
+    const user = this.authService.currentUser();
+    if (user) {
+      this.sessionService.login(user);
+      void this.router.navigateByUrl('/explorar');
+    }
   }
 
   openModal(kind: Exclude<AuthModalKind, null>): void {

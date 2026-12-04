@@ -1,17 +1,26 @@
+import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import { FindOptionsWhere, Repository } from 'typeorm';
+import {
+  SmtpService,
+  SmtpStatusSnapshot,
+} from '../../integrations/smtp/smtp.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { LoginUserDto } from './dto/login-user.dto';
+import { RequestGoogleCodeDto } from './dto/request-google-code.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { VerifyGoogleCodeDto } from './dto/verify-google-code.dto';
 import { User, UserRole } from './entities/user.entity';
 
 export interface UserFilterOptions {
@@ -19,15 +28,42 @@ export interface UserFilterOptions {
   email?: string;
 }
 
+export interface GoogleCodeRequestResult {
+  sent: boolean;
+  email: string;
+  expiresInMinutes: number;
+  message: string;
+}
+
+export interface GoogleCodeVerifyResult {
+  user: User;
+  isNewUser: boolean;
+}
+
+interface GoogleOtpChallenge {
+  codeHash: string;
+  expiresAt: number;
+  attempts: number;
+  fullName?: string;
+}
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const GOOGLE_CODE_REGEX = /^\d{6}$/;
 const MAX_FAILED_LOGIN_ATTEMPTS = 5;
 const LOCKOUT_DURATION_MS = 15 * 60 * 1000;
+const GOOGLE_CODE_TTL_MS = 10 * 60 * 1000;
+const GOOGLE_CODE_TTL_MINUTES = 10;
+const MAX_GOOGLE_CODE_ATTEMPTS = 5;
 
 @Injectable()
 export class UsersService {
+  private readonly googleChallenges = new Map<string, GoogleOtpChallenge>();
+
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+    @Optional()
+    private readonly smtpService?: SmtpService,
   ) {}
 
   findAll(filters?: UserFilterOptions): Promise<User[]> {
@@ -100,7 +136,13 @@ export class UsersService {
       failed_login_attempts: 0,
       locked_until: null,
     });
-    return this.userRepository.save(user);
+    const saved = await this.userRepository.save(user);
+    void this.smtpService?.sendWelcomeEmail(
+      saved.email,
+      saved.full_name,
+      saved.auth_provider,
+    );
+    return saved;
   }
 
   async update(id: string, data: UpdateUserDto): Promise<User> {
@@ -191,7 +233,157 @@ export class UsersService {
       await this.userRepository.save(user);
     }
 
+    void this.smtpService?.sendLoginAlertEmail(
+      user.email,
+      user.full_name,
+      'email',
+    );
+
     return { ...user, password_hash: null };
+  }
+
+  getSmtpStatus(): SmtpStatusSnapshot {
+    return (
+      this.smtpService?.getStatus() ?? {
+        configured: false,
+        host: '',
+        port: 587,
+      }
+    );
+  }
+
+  async requestGoogleCode(
+    data: RequestGoogleCodeDto,
+  ): Promise<GoogleCodeRequestResult> {
+    const normalizedEmail = (data.email ?? '').trim().toLowerCase();
+    if (!EMAIL_REGEX.test(normalizedEmail)) {
+      throw new BadRequestException('El correo electrónico no es válido');
+    }
+
+    if (!this.smtpService) {
+      throw new ServiceUnavailableException('Servicio SMTP no disponible');
+    }
+
+    const code = randomInt(100000, 1000000).toString();
+    const codeHash = this.hashGoogleCode(normalizedEmail, code);
+
+    await this.smtpService.sendGoogleVerificationCode(
+      normalizedEmail,
+      code,
+      GOOGLE_CODE_TTL_MINUTES,
+    );
+
+    this.googleChallenges.set(normalizedEmail, {
+      codeHash,
+      expiresAt: Date.now() + GOOGLE_CODE_TTL_MS,
+      attempts: 0,
+      fullName: data.full_name?.trim() || undefined,
+    });
+
+    return {
+      sent: true,
+      email: normalizedEmail,
+      expiresInMinutes: GOOGLE_CODE_TTL_MINUTES,
+      message: `Código de verificación enviado a ${normalizedEmail}`,
+    };
+  }
+
+  async verifyGoogleCode(
+    data: VerifyGoogleCodeDto,
+  ): Promise<GoogleCodeVerifyResult> {
+    const normalizedEmail = (data.email ?? '').trim().toLowerCase();
+    if (!EMAIL_REGEX.test(normalizedEmail)) {
+      throw new BadRequestException('El correo electrónico no es válido');
+    }
+
+    const normalizedCode = (data.code ?? '').trim();
+    if (!GOOGLE_CODE_REGEX.test(normalizedCode)) {
+      throw new BadRequestException(
+        'El código de verificación debe tener 6 dígitos numéricos',
+      );
+    }
+
+    const challenge = this.googleChallenges.get(normalizedEmail);
+    if (!challenge) {
+      throw new UnauthorizedException(
+        'No hay un código activo para este correo. Solicita uno nuevo.',
+      );
+    }
+
+    if (Date.now() > challenge.expiresAt) {
+      this.googleChallenges.delete(normalizedEmail);
+      throw new UnauthorizedException(
+        'El código expiró. Solicita un nuevo código.',
+      );
+    }
+
+    const expectedHash = Buffer.from(challenge.codeHash, 'hex');
+    const actualHash = Buffer.from(
+      this.hashGoogleCode(normalizedEmail, normalizedCode),
+      'hex',
+    );
+    const matches =
+      expectedHash.length === actualHash.length &&
+      timingSafeEqual(expectedHash, actualHash);
+
+    if (!matches) {
+      challenge.attempts += 1;
+      if (challenge.attempts >= MAX_GOOGLE_CODE_ATTEMPTS) {
+        this.googleChallenges.delete(normalizedEmail);
+        throw new ForbiddenException(
+          'Superaste el máximo de intentos para este código. Solicita uno nuevo.',
+        );
+      }
+      throw new UnauthorizedException('Código de verificación incorrecto.');
+    }
+
+    this.googleChallenges.delete(normalizedEmail);
+
+    const existing = await this.userRepository.findOneBy({
+      email: normalizedEmail,
+    });
+    if (existing) {
+      void this.smtpService?.sendLoginAlertEmail(
+        existing.email,
+        existing.full_name,
+        'google',
+      );
+      return {
+        user: { ...existing, password_hash: null },
+        isNewUser: false,
+      };
+    }
+
+    const rawName = (
+      data.full_name?.trim() ||
+      challenge.fullName?.trim() ||
+      normalizedEmail
+        .split('@')[0]
+        .replace(/[^a-zA-Z0-9\s]/g, ' ')
+        .trim()
+    ).slice(0, 60);
+
+    const fullName =
+      rawName.length >= 3
+        ? rawName
+        : `Deportista ${rawName || 'Google'}`.slice(0, 60);
+
+    const created = await this.create({
+      full_name: fullName,
+      email: normalizedEmail,
+      auth_provider: 'google',
+      google_sub: `google-${normalizedEmail}`,
+      role: 'deportista',
+    });
+
+    return {
+      user: { ...created, password_hash: null },
+      isNewUser: true,
+    };
+  }
+
+  private hashGoogleCode(email: string, code: string): string {
+    return createHash('sha256').update(`${email}:${code}`).digest('hex');
   }
 
   async recordFailedLogin(id: string): Promise<User> {
@@ -201,14 +393,26 @@ export class UsersService {
     if (nextAttempts >= MAX_FAILED_LOGIN_ATTEMPTS) {
       user.locked_until = new Date(Date.now() + LOCKOUT_DURATION_MS);
     }
-    return this.userRepository.save(user);
+    const saved = await this.userRepository.save(user);
+    void this.smtpService?.sendWelcomeEmail(
+      saved.email,
+      saved.full_name,
+      saved.auth_provider,
+    );
+    return saved;
   }
 
   async resetLockout(id: string): Promise<User> {
     const user = await this.findOne(id);
     user.failed_login_attempts = 0;
     user.locked_until = null;
-    return this.userRepository.save(user);
+    const saved = await this.userRepository.save(user);
+    void this.smtpService?.sendWelcomeEmail(
+      saved.email,
+      saved.full_name,
+      saved.auth_provider,
+    );
+    return saved;
   }
 
   async remove(id: string): Promise<void> {

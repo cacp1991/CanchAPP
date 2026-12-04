@@ -41,6 +41,22 @@ describe('CanchappApiService (13 backend APIs)', () => {
       password: '123',
     });
 
+    service.requestGoogleCode({ email: 'a@gmail.com', full_name: 'Ana' });
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/users/google/request-code',
+      { email: 'a@gmail.com', full_name: 'Ana' },
+    );
+
+    service.verifyGoogleCode({
+      email: 'a@gmail.com',
+      code: '123456',
+      full_name: 'Ana',
+    });
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/users/google/verify-code',
+      { email: 'a@gmail.com', code: '123456', full_name: 'Ana' },
+    );
+
     service.getUsers({ role: 'admin', email: 'a@b.co' });
     const usersOpts = httpMock.get.mock.calls[0][1] as { params: HttpParams };
     expect(httpMock.get.mock.calls[0][0]).toBe('/api/users');
