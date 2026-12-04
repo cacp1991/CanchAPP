@@ -12,7 +12,10 @@ import type {
   ValidatorFn,
 } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import type { ApiUser } from '../../../../../core/api/interfaz/api.interfaz';
+import type {
+  ApiGoogleOAuthConfig,
+  ApiUser,
+} from '../../../../../core/api/interfaz/api.interfaz';
 import { CanchappApiService } from '../../../../../core/api/services/canchapp-api.service';
 import {
   AUTH_COLORS,
@@ -186,6 +189,48 @@ export class AuthService implements OnDestroy {
         };
       }
       return this.buildConnectionErrorBanner(error);
+    }
+  }
+
+  /** Consulta si Google Identity Services OAuth 2.0 está configurado en el backend */
+  async getGoogleOAuthConfig(): Promise<ApiGoogleOAuthConfig> {
+    try {
+      return await firstValueFrom(this.api.getGoogleOAuthConfig());
+    } catch {
+      return { enabled: false, clientId: null };
+    }
+  }
+
+  /** Valida un ID Token de Google Identity Services contra POST /api/users/google/oauth */
+  async authenticateWithGoogleOAuth(
+    credential: string,
+  ): Promise<AuthOperationResult> {
+    try {
+      const response = await firstValueFrom(
+        this.api.loginWithGoogleOAuth({ credential }),
+      );
+      this.isGuest.set(false);
+      const safeUser = this.mapApiUser(response.user);
+      this.currentUser.set(safeUser);
+
+      return {
+        ok: true,
+        user: safeUser,
+        banner: {
+          type: 'success',
+          title: AUTH_MESSAGES.googleSuccessTitle,
+          detail: response.isNewUser
+            ? `Cuenta Google registrada (${safeUser.email}). Revisa tu correo de bienvenida.`
+            : `${AUTH_MESSAGES.googleSuccessDetail} (${safeUser.email})`,
+          accentColor: AUTH_COLORS.success,
+          icon: 'pi pi-check-circle',
+        },
+      };
+    } catch (error) {
+      return this.buildGoogleErrorBanner(
+        error,
+        AUTH_MESSAGES.googleOAuthErrorTitle,
+      );
     }
   }
 

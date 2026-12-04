@@ -1,4 +1,5 @@
 import '@angular/compiler';
+import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
@@ -11,6 +12,7 @@ import {
   AUTH_PATTERNS,
 } from './consts/auth.const';
 import { AuthService } from './services/auth.service';
+import { GoogleIdentityService } from './services/google-identity.service';
 
 describe('AuthService & Auth rules (connected to API)', () => {
   let apiMock: {
@@ -19,6 +21,8 @@ describe('AuthService & Auth rules (connected to API)', () => {
     getUsers: ReturnType<typeof vi.fn>;
     requestGoogleCode: ReturnType<typeof vi.fn>;
     verifyGoogleCode: ReturnType<typeof vi.fn>;
+    getGoogleOAuthConfig: ReturnType<typeof vi.fn>;
+    loginWithGoogleOAuth: ReturnType<typeof vi.fn>;
     getBiometricDevices: ReturnType<typeof vi.fn>;
     verifyBiometricDevice: ReturnType<typeof vi.fn>;
   };
@@ -32,6 +36,8 @@ describe('AuthService & Auth rules (connected to API)', () => {
       getUsers: vi.fn(),
       requestGoogleCode: vi.fn(),
       verifyGoogleCode: vi.fn(),
+      getGoogleOAuthConfig: vi.fn(),
+      loginWithGoogleOAuth: vi.fn(),
       getBiometricDevices: vi.fn(),
       verifyBiometricDevice: vi.fn(),
     };
@@ -256,6 +262,164 @@ describe('AuthService & Auth rules (connected to API)', () => {
     expect(verified.ok).toBe(true);
     expect(verified.user?.provider).toBe('google');
     expect(service.currentUser()?.email).toBe('ana@gmail.com');
+  });
+
+  it('should load Google OAuth config and authenticate ID tokens (new, existing, error)', async () => {
+    apiMock.getGoogleOAuthConfig.mockReturnValueOnce(
+      of({ enabled: true, clientId: 'test-client.apps.googleusercontent.com' }),
+    );
+    const cfg = await service.getGoogleOAuthConfig();
+    expect(cfg).toEqual({
+      enabled: true,
+      clientId: 'test-client.apps.googleusercontent.com',
+    });
+
+    apiMock.getGoogleOAuthConfig.mockReturnValueOnce(
+      throwError(() => new HttpErrorResponse({ status: 500 })),
+    );
+    await expect(service.getGoogleOAuthConfig()).resolves.toEqual({
+      enabled: false,
+      clientId: null,
+    });
+
+    apiMock.loginWithGoogleOAuth.mockReturnValueOnce(
+      of({
+        isNewUser: true,
+        user: {
+          id: 'oauth-u1',
+          full_name: 'Carlos Google',
+          email: 'carlos.oauth@gmail.com',
+          password_hash: null,
+          role: 'deportista',
+          auth_provider: 'google',
+          google_sub: 'sub-oauth-1',
+          failed_login_attempts: 0,
+          locked_until: null,
+          created_at: '',
+          updated_at: '',
+        },
+      }),
+    );
+    const newAuth = await service.authenticateWithGoogleOAuth('id.token.new');
+    expect(newAuth.ok).toBe(true);
+    expect(newAuth.banner.detail).toContain('bienvenida');
+
+    apiMock.loginWithGoogleOAuth.mockReturnValueOnce(
+      of({
+        isNewUser: false,
+        user: {
+          id: 'oauth-u1',
+          full_name: 'Carlos Google',
+          email: 'carlos.oauth@gmail.com',
+          password_hash: null,
+          role: 'deportista',
+          auth_provider: 'google',
+          google_sub: 'sub-oauth-1',
+          failed_login_attempts: 0,
+          locked_until: null,
+          created_at: '',
+          updated_at: '',
+        },
+      }),
+    );
+    const existingAuth =
+      await service.authenticateWithGoogleOAuth('id.token.existing');
+    expect(existingAuth.ok).toBe(true);
+    expect(existingAuth.banner.title).toBe(AUTH_MESSAGES.googleSuccessTitle);
+
+    apiMock.loginWithGoogleOAuth.mockReturnValueOnce(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 401,
+            error: { message: 'El token de Google es inválido.' },
+          }),
+      ),
+    );
+    const failedAuth = await service.authenticateWithGoogleOAuth('bad.token');
+    expect(failedAuth.ok).toBe(false);
+    expect(failedAuth.banner.detail).toBe('El token de Google es inválido.');
+  });
+
+  it('should render Google Identity Services button when GIS global API is present', async () => {
+    const initializeMock = vi.fn();
+    const renderButtonMock = vi.fn();
+    const doc = document.implementation.createHTMLDocument('auth-test');
+    Object.defineProperty(doc, 'defaultView', {
+      value: {
+        google: {
+          accounts: {
+            id: {
+              initialize: initializeMock,
+              renderButton: renderButtonMock,
+            },
+          },
+        },
+      },
+    });
+
+    const gsiInjector = Injector.create({
+      providers: [{ provide: DOCUMENT, useValue: doc }],
+    });
+    const gsi = runInInjectionContext(
+      gsiInjector,
+      () => new GoogleIdentityService(),
+    );
+    const host = doc.createElement('div');
+    const onCredential = vi.fn();
+
+    const rendered = await gsi.renderButton(
+      host,
+      'client.apps.googleusercontent.com',
+      onCredential,
+    );
+    expect(rendered).toBe(true);
+    expect(initializeMock).toHaveBeenCalledTimes(1);
+    expect(renderButtonMock).toHaveBeenCalledWith(
+      host,
+      expect.objectContaining({ shape: 'pill', size: 'large' }),
+    );
+
+    const initConfig = initializeMock.mock.calls[0][0] as {
+      callback: (res: { credential?: string }) => void;
+    };
+    initConfig.callback({ credential: 'gis.jwt.token' });
+    expect(onCredential).toHaveBeenCalledWith('gis.jwt.token');
+
+    const emptyRendered = await gsi.renderButton(host, '   ', onCredential);
+    expect(emptyRendered).toBe(false);
+  });
+
+  it('should handle GoogleIdentityService script loading and missing head fallback', async () => {
+    const emptyDoc = document.implementation.createHTMLDocument('no-gis');
+    const gsiInjector = Injector.create({
+      providers: [{ provide: DOCUMENT, useValue: emptyDoc }],
+    });
+    const gsi = runInInjectionContext(
+      gsiInjector,
+      () => new GoogleIdentityService(),
+    );
+
+    const loadPromise = gsi.loadScript();
+    const injectedScript = emptyDoc.head.querySelector('script');
+    expect(injectedScript).toBeTruthy();
+    injectedScript?.dispatchEvent(new Event('error'));
+    await expect(loadPromise).resolves.toBe(false);
+
+    const existingDoc = document.implementation.createHTMLDocument('existing');
+    const existingScript = existingDoc.createElement('script');
+    existingScript.src = 'https://accounts.google.com/gsi/client';
+    existingDoc.head.appendChild(existingScript);
+    const existingInjector = Injector.create({
+      providers: [{ provide: DOCUMENT, useValue: existingDoc }],
+    });
+    const gsiExisting = runInInjectionContext(
+      existingInjector,
+      () => new GoogleIdentityService(),
+    );
+    const existingLoad = gsiExisting.loadScript();
+    existingScript.dispatchEvent(new Event('load'));
+    await expect(existingLoad).resolves.toBe(false);
   });
 
   it('should block biometrics after 3 failed attempts via backend (CA-04.3)', async () => {

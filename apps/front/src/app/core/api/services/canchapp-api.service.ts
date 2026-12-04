@@ -18,6 +18,8 @@ import type {
   ApiGoogleCodeRequestResponse,
   ApiGoogleCodeVerifyPayload,
   ApiGoogleCodeVerifyResponse,
+  ApiGoogleOAuthConfig,
+  ApiGoogleOAuthLoginPayload,
   ApiJoinOpenMatchPayload,
   ApiLoginPayload,
   ApiNotification,
@@ -78,6 +80,21 @@ export class CanchappApiService {
   ): Observable<ApiGoogleCodeVerifyResponse> {
     return this.http.post<ApiGoogleCodeVerifyResponse>(
       this.url(API_ENDPOINTS.users, 'google/verify-code'),
+      payload,
+    );
+  }
+
+  getGoogleOAuthConfig(): Observable<ApiGoogleOAuthConfig> {
+    return this.http.get<ApiGoogleOAuthConfig>(
+      this.url(API_ENDPOINTS.users, 'google/config'),
+    );
+  }
+
+  loginWithGoogleOAuth(
+    payload: ApiGoogleOAuthLoginPayload,
+  ): Observable<ApiGoogleCodeVerifyResponse> {
+    return this.http.post<ApiGoogleCodeVerifyResponse>(
+      this.url(API_ENDPOINTS.users, 'google/oauth'),
       payload,
     );
   }

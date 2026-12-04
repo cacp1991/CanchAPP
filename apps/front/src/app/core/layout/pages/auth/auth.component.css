@@ -388,3 +388,35 @@
   gap: 0.75rem;
   padding-top: 0.25rem;
 }
+
+.google-oauth-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.google-gsi-host {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  justify-content: center;
+}
+
+.is-hidden {
+  display: none;
+}
+
+.link-smtp-fallback {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.78rem;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0.15rem 0.25rem;
+}
+
+.link-smtp-fallback:hover {
+  color: #a3e635;
+}

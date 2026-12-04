@@ -34,6 +34,9 @@ export class SmtpService {
       host: config.host,
       port: config.port,
       secure: config.secure,
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 10000,
       auth: {
         user: config.user,
         pass: config.pass,
@@ -111,7 +114,9 @@ export class SmtpService {
 
     const transporter = this.createTransporter(config);
     const channelLabel =
-      provider === 'google' ? 'Google (verificado por correo)' : 'correo electrónico';
+      provider === 'google'
+        ? 'Google (OAuth 2.0 / verificación por correo)'
+        : 'correo electrónico y contraseña';
     const subject = '¡Bienvenido a CanchApp!';
     const text = [
       `Hola ${fullName},`,
@@ -162,7 +167,9 @@ export class SmtpService {
 
     const transporter = this.createTransporter(config);
     const channelLabel =
-      method === 'google' ? 'acceso verificado con Google' : 'correo y contraseña';
+      method === 'google'
+        ? 'Google (OAuth 2.0 / código SMTP)'
+        : 'correo y contraseña';
     const timestamp = new Date().toISOString();
     const subject = 'Nuevo inicio de sesión en CanchApp';
     const text = [

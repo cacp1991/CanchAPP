@@ -61,6 +61,15 @@ export interface ApiGoogleCodeVerifyResponse {
   isNewUser: boolean;
 }
 
+export interface ApiGoogleOAuthConfig {
+  enabled: boolean;
+  clientId: string | null;
+}
+
+export interface ApiGoogleOAuthLoginPayload {
+  credential: string;
+}
+
 export interface ApiCreateUserPayload {
   full_name: string;
   email: string;
