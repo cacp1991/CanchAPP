@@ -31,7 +31,7 @@ describe('GoogleOAuthService & google-oauth.config', () => {
   it('resolves config and returns public clientId safely', () => {
     expect(
       resolveGoogleOAuthConfig({
-        GOOGLE_CLIENT_ID: '  abc.apps.googleusercontent.com  ',
+        GOOGLE_CLIENT_ID: '  "http://abc.apps.googleusercontent.com/"  ',
       }),
     ).toEqual({
       clientId: 'abc.apps.googleusercontent.com',
