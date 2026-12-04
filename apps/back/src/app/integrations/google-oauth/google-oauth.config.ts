@@ -9,7 +9,11 @@ export interface GoogleOAuthConfig {
 export function resolveGoogleOAuthConfig(
   env: NodeJS.ProcessEnv = process.env,
 ): GoogleOAuthConfig {
-  const clientId = (env.GOOGLE_CLIENT_ID ?? '').trim();
+  const clientId = (env.GOOGLE_CLIENT_ID ?? '')
+    .trim()
+    .replace(/^['"]+|['"]+$/g, '')
+    .replace(/^https?:\/\//i, '')
+    .replace(/\/+$/, '');
   return {
     clientId,
     enabled: clientId.length > 0,
