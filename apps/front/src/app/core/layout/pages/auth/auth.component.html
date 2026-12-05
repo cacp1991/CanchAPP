@@ -1,13 +1,17 @@
 <main class="auth-page">
   <div
     class="auth-backdrop"
-    [class.is-blurred]="showRecoveryOverlay() || showGoogleOverlay()"
+    [class.is-blurred]="
+      showRecoveryOverlay() || showGoogleOverlay() || showBiometricOverlay()
+    "
     aria-hidden="true"
   ></div>
 
   <div
     class="auth-shell"
-    [class.is-blurred]="showRecoveryOverlay() || showGoogleOverlay()"
+    [class.is-blurred]="
+      showRecoveryOverlay() || showGoogleOverlay() || showBiometricOverlay()
+    "
   >
     <header class="auth-brand">
       <h1 class="brand-title">
@@ -151,7 +155,7 @@
             [fullWidth]="true"
             [rounded]="true"
             [disabled]="authService.isBiometricBlocked()"
-            (clicked)="openModal('biometric')"
+            (clicked)="openBiometricOverlay()"
           ></app-button>
 
           <div class="auth-footer">
@@ -265,6 +269,13 @@
       </section>
     </div>
   </div>
+
+  <app-biometric-modal
+    [(visible)]="showBiometricOverlay"
+    [initialEmail]="loginForm.controls.email.value"
+    (authenticated)="onBiometricAuthenticated($event)"
+    (fallbackToEmailCode)="onBiometricFallbackToEmail($event)"
+  ></app-biometric-modal>
 
   <app-confirm-modal
     [visible]="modal().visible"

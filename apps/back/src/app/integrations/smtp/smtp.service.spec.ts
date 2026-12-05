@@ -24,6 +24,8 @@ describe('SmtpService & smtp.config', () => {
     process.env.SMTP_USER = 'canchapp.test@gmail.com';
     process.env.SMTP_PASS = 'abcd efgh ijkl mnop';
     delete process.env.SMTP_FROM;
+    delete process.env.SMTP_DEV_FALLBACK;
+    delete process.env.RESEND_API_KEY;
     service = new SmtpService();
   });
 
@@ -125,5 +127,134 @@ describe('SmtpService & smtp.config', () => {
     delete process.env.SMTP_PASS;
     const uncfgRes = await service.verifyConnection();
     expect(uncfgRes.ok).toBe(false);
+  });
+
+  it('sends biometric activation OTP, login alert, and lockout alert emails', async () => {
+    sendMailMock.mockResolvedValue({ messageId: 'bio-msg-1' });
+    await service.sendBiometricActivationCode(
+      'player@gmail.com',
+      'Ana',
+      'Chrome en Windows',
+      '654321',
+    );
+    expect(sendMailMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: 'player@gmail.com',
+        subject: expect.stringContaining('654321'),
+      }),
+    );
+
+    await expect(
+      service.sendBiometricLoginAlert(
+        'player@gmail.com',
+        'Ana',
+        'Chrome en Windows',
+      ),
+    ).resolves.toBe(true);
+    await expect(
+      service.sendBiometricLockoutAlert(
+        'player@gmail.com',
+        'Ana',
+        'Chrome en Windows',
+      ),
+    ).resolves.toBe(true);
+
+    sendMailMock.mockRejectedValueOnce(new Error('SMTP down'));
+    await expect(
+      service.sendBiometricActivationCode(
+        'player@gmail.com',
+        'Ana',
+        'Chrome en Windows',
+        '111111',
+      ),
+    ).rejects.toThrow(ServiceUnavailableException);
+
+    delete process.env.SMTP_PASS;
+    await expect(
+      service.sendBiometricActivationCode(
+        'player@gmail.com',
+        'Ana',
+        'Chrome en Windows',
+        '222222',
+      ),
+    ).rejects.toThrow(ServiceUnavailableException);
+    await expect(
+      service.sendBiometricLockoutAlert(
+        'player@gmail.com',
+        'Ana',
+        'Chrome en Windows',
+      ),
+    ).resolves.toBe(false);
+  });
+
+  it('supports HTTPS Resend delivery and non-production SMTP_DEV_FALLBACK', async () => {
+    process.env.NODE_ENV = 'test';
+    process.env.SMTP_DEV_FALLBACK = 'true';
+    sendMailMock.mockRejectedValueOnce(new Error('Connection timeout'));
+
+    const fallbackRes = await service.sendGoogleVerificationCode(
+      'player@gmail.com',
+      '987654',
+      10,
+    );
+    expect(fallbackRes).toEqual({
+      deliveredVia: 'dev_fallback',
+      devCode: '987654',
+    });
+
+    process.env.NODE_ENV = 'production';
+    sendMailMock.mockRejectedValueOnce(new Error('Connection timeout'));
+    await expect(
+      service.sendGoogleVerificationCode('player@gmail.com', '987654', 10),
+    ).rejects.toThrow(ServiceUnavailableException);
+
+    process.env.NODE_ENV = 'test';
+    process.env.RESEND_API_KEY = 're_test_key';
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response('{}', { status: 200 }));
+
+    const resendRes = await service.sendBiometricActivationCode(
+      'player@gmail.com',
+      'Ana',
+      'Windows Hello',
+      '246810',
+    );
+    expect(resendRes).toEqual({ deliveredVia: 'resend' });
+    expect(fetchSpy).toHaveBeenCalledWith(
+      'https://api.resend.com/emails',
+      expect.objectContaining({ method: 'POST' }),
+    );
+
+    process.env.SMTP_DEV_FALLBACK = 'true';
+    fetchSpy.mockResolvedValueOnce(new Response('rate limit', { status: 429 }));
+    const resendFallback = await service.sendGoogleVerificationCode(
+      'player@gmail.com',
+      '135790',
+    );
+    expect(resendFallback).toEqual({
+      deliveredVia: 'dev_fallback',
+      devCode: '135790',
+    });
+
+    delete process.env.SMTP_DEV_FALLBACK;
+    fetchSpy.mockResolvedValueOnce(new Response('bad key', { status: 401 }));
+    await expect(
+      service.sendGoogleVerificationCode('player@gmail.com', '135790'),
+    ).rejects.toThrow(ServiceUnavailableException);
+
+    delete process.env.RESEND_API_KEY;
+    delete process.env.SMTP_PASS;
+    process.env.SMTP_DEV_FALLBACK = 'true';
+    const unconfiguredFallback = await service.sendGoogleVerificationCode(
+      'player@gmail.com',
+      '555666',
+    );
+    expect(unconfiguredFallback).toEqual({
+      deliveredVia: 'dev_fallback',
+      devCode: '555666',
+    });
+
+    fetchSpy.mockRestore();
   });
 });

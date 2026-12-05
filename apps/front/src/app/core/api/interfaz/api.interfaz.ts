@@ -1,3 +1,10 @@
+import type {
+  AuthenticationResponseJSON,
+  PublicKeyCredentialCreationOptionsJSON,
+  PublicKeyCredentialRequestOptionsJSON,
+  RegistrationResponseJSON,
+} from '@simplewebauthn/browser';
+
 export type ApiUserRole = 'deportista' | 'admin';
 export type ApiAuthProvider = 'email' | 'google';
 export type ApiReservationStatus =
@@ -48,6 +55,7 @@ export interface ApiGoogleCodeRequestResponse {
   email: string;
   expiresInMinutes: number;
   message: string;
+  devCode?: string;
 }
 
 export interface ApiGoogleCodeVerifyPayload {
@@ -107,6 +115,64 @@ export interface ApiCreateBiometricDevicePayload {
   device_fingerprint: string;
   public_key: string;
   enabled?: boolean;
+}
+
+export interface ApiWebAuthnRegisterOptionsResponse {
+  options: PublicKeyCredentialCreationOptionsJSON;
+  user: {
+    id: string;
+    email: string;
+    full_name: string;
+  };
+}
+
+export interface ApiWebAuthnRegisterVerifyPayload {
+  email: string;
+  device_name?: string;
+  response: RegistrationResponseJSON;
+}
+
+export interface ApiWebAuthnRegisterVerifyResponse {
+  status: 'pending_email';
+  deviceId: string;
+  deviceName: string;
+  email: string;
+  expiresInMinutes: number;
+  message: string;
+  devCode?: string;
+}
+
+export interface ApiWebAuthnConfirmEmailResponse {
+  activated: boolean;
+  deviceId: string;
+  deviceName: string;
+  email: string;
+  message: string;
+}
+
+export interface ApiWebAuthnLoginOptionsResponse {
+  options: PublicKeyCredentialRequestOptionsJSON;
+  deviceCount: number;
+}
+
+export interface ApiWebAuthnLoginVerifyPayload {
+  email: string;
+  response: AuthenticationResponseJSON;
+}
+
+export interface ApiWebAuthnLoginVerifyResponse {
+  user: ApiUser;
+  device: {
+    id: string;
+    deviceName: string;
+    lastVerifiedAt: string;
+  };
+}
+
+export interface ApiWebAuthnFailResponse {
+  failedAttempts: number;
+  remainingAttempts: number;
+  blocked: boolean;
 }
 
 export interface ApiPasswordResetToken {

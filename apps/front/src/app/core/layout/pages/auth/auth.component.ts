@@ -16,6 +16,8 @@ import {
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import { SessionService } from '../../../../core/auth/session.service';
+import { AppBiometricModal } from '../../../../shared/components/app-biometric-modal/app-biometric-modal.component';
+import type { BiometricAuthSuccessPayload } from '../../../../shared/components/app-biometric-modal/interfaz/app-biometric-modal.interfaz';
 import { AppButton } from '../../../../shared/components/app-button/app-button.component';
 import { AppConfirmModal } from '../../../../shared/components/app-confirm-modal/app-confirm-modal.component';
 import { AppFormField } from '../../../../shared/components/app-form-field/app-form-field.component';
@@ -56,6 +58,7 @@ import { GoogleIdentityService } from './services/google-identity.service';
     AppFormField,
     AppStatusBanner,
     AppConfirmModal,
+    AppBiometricModal,
     ComponentsPasswordRecoveryComponent,
   ],
   templateUrl: './auth.component.html',
@@ -86,6 +89,7 @@ export class AuthComponent implements OnInit {
   readonly modal = signal<AuthModalState>(AUTH_MODAL_DEFAULTS);
   readonly showRecoveryOverlay = signal<boolean>(false);
   readonly showGoogleOverlay = signal<boolean>(false);
+  readonly showBiometricOverlay = signal<boolean>(false);
   readonly googleStep = signal<GoogleAuthStep>('email');
   readonly googleLoading = signal<boolean>(false);
   readonly googleBanner = signal<AuthBannerState | null>(null);
@@ -295,6 +299,32 @@ export class AuthComponent implements OnInit {
   closeOverlays(): void {
     this.closeRecoveryOverlay();
     this.closeGoogleOverlay();
+    this.showBiometricOverlay.set(false);
+  }
+
+  openBiometricOverlay(): void {
+    this.showBiometricOverlay.set(true);
+  }
+
+  onBiometricAuthenticated(payload: BiometricAuthSuccessPayload): void {
+    const result = this.authService.completeBiometricUserLogin(
+      payload.user,
+      payload.deviceName,
+    );
+    this.banner.set(result.banner);
+    if (result.user) {
+      this.sessionService.login(result.user);
+      void this.router.navigateByUrl('/explorar');
+    }
+  }
+
+  onBiometricFallbackToEmail(email: string): void {
+    this.showBiometricOverlay.set(false);
+    const normalized = email.trim();
+    if (normalized) {
+      this.loginForm.controls.email.setValue(normalized);
+    }
+    this.openGoogleOverlay();
   }
 
   resetGoogleStepToEmail(): void {

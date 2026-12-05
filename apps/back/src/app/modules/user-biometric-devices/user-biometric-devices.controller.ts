@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Headers,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -12,8 +13,22 @@ import {
 } from '@nestjs/common';
 import { CreateUserBiometricDeviceDto } from './dto/create-user-biometric-device.dto';
 import { UpdateUserBiometricDeviceDto } from './dto/update-user-biometric-device.dto';
+import { WebAuthnConfirmEmailDto } from './dto/webauthn-confirm-email.dto';
+import { WebAuthnLoginFailDto } from './dto/webauthn-login-fail.dto';
+import { WebAuthnLoginOptionsDto } from './dto/webauthn-login-options.dto';
+import { WebAuthnLoginVerifyDto } from './dto/webauthn-login-verify.dto';
+import { WebAuthnRegisterOptionsDto } from './dto/webauthn-register-options.dto';
+import { WebAuthnRegisterVerifyDto } from './dto/webauthn-register-verify.dto';
 import { UserBiometricDevice } from './entities/user-biometric-device.entity';
-import { UserBiometricDevicesService } from './user-biometric-devices.service';
+import {
+  UserBiometricDevicesService,
+  WebAuthnConfirmEmailResult,
+  WebAuthnFailureResult,
+  WebAuthnLoginOptionsResult,
+  WebAuthnLoginVerifyResult,
+  WebAuthnRegisterOptionsResult,
+  WebAuthnRegisterVerifyResult,
+} from './user-biometric-devices.service';
 
 @Controller('user-biometric-devices')
 export class UserBiometricDevicesController {
@@ -24,6 +39,61 @@ export class UserBiometricDevicesController {
   @Get()
   findAll(@Query('userId') userId?: string): Promise<UserBiometricDevice[]> {
     return this.userBiometricDevicesService.findAll(userId);
+  }
+
+  @Post('webauthn/register/options')
+  getWebAuthnRegisterOptions(
+    @Body() data: WebAuthnRegisterOptionsDto,
+    @Headers('user-agent') userAgent?: string,
+  ): Promise<WebAuthnRegisterOptionsResult> {
+    return this.userBiometricDevicesService.generateWebAuthnRegistrationOptions(
+      data,
+      userAgent,
+    );
+  }
+
+  @Post('webauthn/register/verify')
+  verifyWebAuthnRegister(
+    @Body() data: WebAuthnRegisterVerifyDto,
+    @Headers('user-agent') userAgent?: string,
+  ): Promise<WebAuthnRegisterVerifyResult> {
+    return this.userBiometricDevicesService.verifyWebAuthnRegistration(
+      data,
+      userAgent,
+    );
+  }
+
+  @Post('webauthn/register/confirm')
+  confirmWebAuthnRegister(
+    @Body() data: WebAuthnConfirmEmailDto,
+  ): Promise<WebAuthnConfirmEmailResult> {
+    return this.userBiometricDevicesService.confirmBiometricActivation(data);
+  }
+
+  @Post('webauthn/login/options')
+  getWebAuthnLoginOptions(
+    @Body() data: WebAuthnLoginOptionsDto,
+  ): Promise<WebAuthnLoginOptionsResult> {
+    return this.userBiometricDevicesService.generateWebAuthnLoginOptions(data);
+  }
+
+  @Post('webauthn/login/verify')
+  verifyWebAuthnLogin(
+    @Body() data: WebAuthnLoginVerifyDto,
+  ): Promise<WebAuthnLoginVerifyResult> {
+    return this.userBiometricDevicesService.verifyWebAuthnLogin(data);
+  }
+
+  @Post('webauthn/login/fail')
+  recordWebAuthnFailure(
+    @Body() data: WebAuthnLoginFailDto,
+  ): Promise<WebAuthnFailureResult> {
+    return this.userBiometricDevicesService.recordWebAuthnLoginFailure(data);
+  }
+
+  @Patch(':id/revoke')
+  revoke(@Param('id', ParseUUIDPipe) id: string): Promise<UserBiometricDevice> {
+    return this.userBiometricDevicesService.revokeDevice(id);
   }
 
   @Get(':id')

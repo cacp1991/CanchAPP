@@ -425,6 +425,29 @@ export class AuthService implements OnDestroy {
     }
   }
 
+  /** Registra en sesión al usuario autenticado vía WebAuthn (Huella / Face ID) */
+  completeBiometricUserLogin(
+    apiUser: ApiUser,
+    deviceName: string,
+  ): AuthOperationResult {
+    this.isGuest.set(false);
+    this.biometricAttempts.set(0);
+    const safeUser = this.mapApiUser(apiUser);
+    this.currentUser.set(safeUser);
+
+    return {
+      ok: true,
+      user: safeUser,
+      banner: {
+        type: 'success',
+        title: AUTH_MESSAGES.biometricSuccessTitle,
+        detail: `${AUTH_MESSAGES.biometricSuccessDetail} (${deviceName})`,
+        accentColor: AUTH_COLORS.success,
+        icon: 'pi pi-shield',
+      },
+    };
+  }
+
   /** Evalúa verificación biométrica real contra user-biometric-devices (HU-04, CA-04.3) */
   async handleBiometricAttempt(
     success: boolean,

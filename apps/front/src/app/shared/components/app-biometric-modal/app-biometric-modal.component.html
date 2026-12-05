@@ -1,0 +1,165 @@
+@if (visible()) {
+  <div
+    class="bio-overlay"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="texts.title"
+  >
+    <button
+      type="button"
+      class="bio-overlay-backdrop"
+      [attr.aria-label]="texts.closeAriaLabel"
+      (click)="closeModal()"
+    ></button>
+
+    <section class="bio-card">
+      <header class="bio-header">
+        <div class="bio-title-wrap">
+          <i class="pi pi-shield bio-icon" aria-hidden="true"></i>
+          <div>
+            <h2 class="bio-title">{{ texts.title }}</h2>
+            <p class="bio-subtitle">{{ texts.subtitle }}</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="bio-close"
+          [attr.aria-label]="texts.closeAriaLabel"
+          (click)="closeModal()"
+        >
+          &times;
+        </button>
+      </header>
+
+      <app-slot-grid
+        variant="pill"
+        [items]="tabs"
+        [columns]="2"
+        [activeBgColor]="colors.lime"
+        [activeTextColor]="colors.darkText"
+        [selectionChange]="activeTab()"
+        (selectionChangeChange)="onTabChange($event)"
+      />
+
+      @if (banner(); as activeBanner) {
+        <app-status-banner
+          [title]="activeBanner.title"
+          [detail]="activeBanner.detail"
+          [icon]="activeBanner.icon"
+          [accentColor]="activeBanner.accentColor"
+          (closed)="dismissBanner()"
+        />
+      }
+
+      @if (activeTab() === 'login') {
+        <form class="bio-form" (ngSubmit)="onAuthenticateSubmit()" novalidate>
+          <app-form-field
+            type="email"
+            [label]="texts.emailLabel"
+            icon="pi pi-envelope"
+            [placeholder]="texts.emailPlaceholder"
+            [rounded]="true"
+            autocomplete="email"
+            [control]="emailControl"
+            [errorMap]="errorMaps['email']"
+          />
+
+          <app-button
+            buttonType="submit"
+            [label]="loading() ? texts.verifyingButton : texts.verifyButton"
+            svgIcon="fingerprint"
+            [bgColor]="colors.lime"
+            [textColor]="colors.darkText"
+            [fullWidth]="true"
+            [rounded]="true"
+            [glow]="true"
+            [disabled]="loading()"
+          />
+        </form>
+      } @else {
+        @if (enrollStep() === 'device') {
+          <form class="bio-form" (ngSubmit)="onEnrollSubmit()" novalidate>
+            <app-form-field
+              type="email"
+              [label]="texts.emailLabel"
+              icon="pi pi-envelope"
+              [placeholder]="texts.emailPlaceholder"
+              [rounded]="true"
+              autocomplete="email"
+              [control]="emailControl"
+              [errorMap]="errorMaps['email']"
+            />
+
+            <app-form-field
+              type="text"
+              [label]="texts.deviceNameLabel"
+              icon="pi pi-mobile"
+              [placeholder]="texts.deviceNamePlaceholder"
+              [rounded]="true"
+              [control]="deviceNameControl"
+            />
+
+            <app-button
+              buttonType="submit"
+              [label]="loading() ? texts.enrollingButton : texts.enrollButton"
+              svgIcon="fingerprint"
+              [bgColor]="colors.lime"
+              [textColor]="colors.darkText"
+              [fullWidth]="true"
+              [rounded]="true"
+              [glow]="true"
+              [disabled]="loading()"
+            />
+          </form>
+        } @else {
+          <form class="bio-form" (ngSubmit)="onConfirmOtpSubmit()" novalidate>
+            <app-form-field
+              type="text"
+              [label]="texts.otpLabel"
+              icon="pi pi-key"
+              [placeholder]="texts.otpPlaceholder"
+              [rounded]="true"
+              autocomplete="one-time-code"
+              [control]="otpCodeControl"
+              [errorMap]="errorMaps['code']"
+            />
+
+            <app-button
+              buttonType="submit"
+              [label]="
+                loading() ? texts.confirmingOtpButton : texts.confirmOtpButton
+              "
+              icon="pi pi-check-circle"
+              [bgColor]="colors.lime"
+              [textColor]="colors.darkText"
+              [fullWidth]="true"
+              [rounded]="true"
+              [glow]="true"
+              [disabled]="loading()"
+            />
+
+            <button
+              type="button"
+              class="bio-link"
+              [disabled]="loading()"
+              (click)="resetEnrollFlow()"
+            >
+              {{ texts.restartEnrollButton }}
+            </button>
+          </form>
+        }
+      }
+
+      <footer class="bio-footer">
+        <button
+          type="button"
+          class="bio-fallback-btn"
+          [disabled]="loading()"
+          (click)="useEmailCodeFallback()"
+        >
+          {{ texts.fallbackButton }}
+        </button>
+      </footer>
+    </section>
+  </div>
+}

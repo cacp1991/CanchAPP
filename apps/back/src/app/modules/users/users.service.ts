@@ -38,6 +38,7 @@ export interface GoogleCodeRequestResult {
   email: string;
   expiresInMinutes: number;
   message: string;
+  devCode?: string;
 }
 
 export interface GoogleCodeVerifyResult {
@@ -274,7 +275,7 @@ export class UsersService {
     const code = randomInt(100000, 1000000).toString();
     const codeHash = this.hashGoogleCode(normalizedEmail, code);
 
-    await this.smtpService.sendGoogleVerificationCode(
+    const delivery = await this.smtpService.sendGoogleVerificationCode(
       normalizedEmail,
       code,
       GOOGLE_CODE_TTL_MINUTES,
@@ -291,7 +292,10 @@ export class UsersService {
       sent: true,
       email: normalizedEmail,
       expiresInMinutes: GOOGLE_CODE_TTL_MINUTES,
-      message: `Código de verificación enviado a ${normalizedEmail}`,
+      message: delivery?.devCode
+        ? `Modo desarrollo (SMTP bloqueado en red local). Usa este código de verificación: ${delivery.devCode}`
+        : `Código de verificación enviado a ${normalizedEmail}`,
+      ...(delivery?.devCode ? { devCode: delivery.devCode } : {}),
     };
   }
 

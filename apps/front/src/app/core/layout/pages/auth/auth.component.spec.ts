@@ -443,6 +443,26 @@ describe('AuthService & Auth rules (connected to API)', () => {
     expect(third.ok).toBe(false);
     expect(service.isBiometricBlocked()).toBe(true);
     expect(third.banner.title).toBe(AUTH_MESSAGES.biometricBlockedTitle);
+
+    const webAuthnLogin = service.completeBiometricUserLogin(
+      {
+        id: 'u-bio-ok',
+        full_name: 'Player WebAuthn',
+        email: 'bio@canchapp.co',
+        password_hash: null,
+        role: 'deportista',
+        auth_provider: 'google',
+        google_sub: 'sub-1',
+        failed_login_attempts: 0,
+        locked_until: null,
+        created_at: '',
+        updated_at: '',
+      },
+      'Windows Hello',
+    );
+    expect(webAuthnLogin.ok).toBe(true);
+    expect(service.isBiometricBlocked()).toBe(false);
+    expect(service.currentUser()?.email).toBe('bio@canchapp.co');
   });
 
   it('should return neutral recovery message and enable guest mode (HU-05, HU-06)', () => {

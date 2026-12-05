@@ -163,6 +163,38 @@ describe('CanchappApiService (13 backend APIs)', () => {
       public_key: 'pub-key-1',
       enabled: true,
     });
+    service.getBiometricRegisterOptions({ email: 'a@gmail.com' });
+    service.verifyBiometricRegistration({
+      email: 'a@gmail.com',
+      response: {
+        id: 'c1',
+        rawId: 'c1',
+        type: 'public-key',
+        clientExtensionResults: {},
+        response: { clientDataJSON: 'cdj', attestationObject: 'att' },
+      },
+    });
+    service.confirmBiometricRegistration({
+      email: 'a@gmail.com',
+      code: '123456',
+    });
+    service.getBiometricLoginOptions('a@gmail.com');
+    service.verifyBiometricLogin({
+      email: 'a@gmail.com',
+      response: {
+        id: 'c1',
+        rawId: 'c1',
+        type: 'public-key',
+        clientExtensionResults: {},
+        response: {
+          clientDataJSON: 'cdj',
+          authenticatorData: 'ad',
+          signature: 'sig',
+        },
+      },
+    });
+    service.recordBiometricLoginFailure('a@gmail.com');
+    service.revokeBiometricDevice('bio-uuid');
 
     service.createPasswordResetToken({
       user_id: 'u-1',
