@@ -46,6 +46,12 @@ export interface GoogleCodeVerifyResult {
   isNewUser: boolean;
 }
 
+export interface GoogleOAuthProfileResult {
+  sub: string;
+  email: string;
+  fullName: string;
+}
+
 interface GoogleOtpChallenge {
   codeHash: string;
   expiresAt: number;
@@ -453,6 +459,50 @@ export class UsersService {
       user: { ...created, password_hash: null },
       isNewUser: true,
     };
+  }
+
+  async extractGoogleOAuthProfile(
+    data: GoogleOAuthLoginDto,
+  ): Promise<GoogleOAuthProfileResult> {
+    const credential = (data.credential ?? '').trim();
+    if (!credential) {
+      throw new BadRequestException(
+        'El token de credencial de Google es obligatorio',
+      );
+    }
+
+    if (!this.googleOAuthService) {
+      throw new ServiceUnavailableException(
+        'Servicio Google OAuth 2.0 no disponible',
+      );
+    }
+
+    const verified = await this.googleOAuthService.verifyIdToken(credential);
+    const cleanedFromProfile = this.sanitizeLettersOnly(verified.fullName);
+    const cleanedFallback = this.sanitizeLettersOnly(
+      this.buildSafeFullName(undefined, verified.email),
+    );
+
+    const fullName =
+      cleanedFromProfile.length >= 3
+        ? cleanedFromProfile
+        : cleanedFallback.length >= 3
+          ? cleanedFallback
+          : 'Deportista Google';
+
+    return {
+      sub: verified.sub,
+      email: verified.email,
+      fullName,
+    };
+  }
+
+  private sanitizeLettersOnly(value?: string): string {
+    return (value ?? '')
+      .replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 60);
   }
 
   private buildSafeFullName(preferred: string | undefined, email: string): string {

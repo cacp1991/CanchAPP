@@ -20,6 +20,7 @@ import type {
   ApiGoogleCodeVerifyResponse,
   ApiGoogleOAuthConfig,
   ApiGoogleOAuthLoginPayload,
+  ApiGoogleOAuthProfile,
   ApiJoinOpenMatchPayload,
   ApiLoginPayload,
   ApiNotification,
@@ -30,6 +31,8 @@ import type {
   ApiPasswordResetToken,
   ApiPayment,
   ApiPaymentStatus,
+  ApiRegisterBiometricPatternPayload,
+  ApiRegisterBiometricPatternResponse,
   ApiReservation,
   ApiReservationStatus,
   ApiTournament,
@@ -40,6 +43,7 @@ import type {
   ApiUserBiometricDevice,
   ApiUserRole,
   ApiVenue,
+  ApiVerifyBiometricPatternPayload,
   ApiWebAuthnConfirmEmailResponse,
   ApiWebAuthnFailResponse,
   ApiWebAuthnLoginOptionsResponse,
@@ -103,6 +107,15 @@ export class CanchappApiService {
   ): Observable<ApiGoogleCodeVerifyResponse> {
     return this.http.post<ApiGoogleCodeVerifyResponse>(
       this.url(API_ENDPOINTS.users, 'google/oauth'),
+      payload,
+    );
+  }
+
+  extractGoogleOAuthProfile(
+    payload: ApiGoogleOAuthLoginPayload,
+  ): Observable<ApiGoogleOAuthProfile> {
+    return this.http.post<ApiGoogleOAuthProfile>(
+      this.url(API_ENDPOINTS.users, 'google/profile'),
       payload,
     );
   }
@@ -210,6 +223,24 @@ export class CanchappApiService {
     return this.http.post<ApiWebAuthnFailResponse>(
       this.url(API_ENDPOINTS.userBiometricDevices, 'webauthn/login/fail'),
       { email },
+    );
+  }
+
+  registerBiometricPattern(
+    payload: ApiRegisterBiometricPatternPayload,
+  ): Observable<ApiRegisterBiometricPatternResponse> {
+    return this.http.post<ApiRegisterBiometricPatternResponse>(
+      this.url(API_ENDPOINTS.userBiometricDevices, 'pattern/register'),
+      payload,
+    );
+  }
+
+  verifyBiometricPatternLogin(
+    payload: ApiVerifyBiometricPatternPayload,
+  ): Observable<ApiWebAuthnLoginVerifyResponse> {
+    return this.http.post<ApiWebAuthnLoginVerifyResponse>(
+      this.url(API_ENDPOINTS.userBiometricDevices, 'pattern/login'),
+      payload,
     );
   }
 

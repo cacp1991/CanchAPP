@@ -62,6 +62,11 @@ describe('CanchappApiService (13 backend APIs)', () => {
       credential: 'jwt-google',
     });
 
+    service.extractGoogleOAuthProfile({ credential: 'jwt-google-profile' });
+    expect(httpMock.post).toHaveBeenCalledWith('/api/users/google/profile', {
+      credential: 'jwt-google-profile',
+    });
+
     service.getUsers({ role: 'admin', email: 'a@b.co' });
     const usersOpts = httpMock.get.mock.calls[0][1] as { params: HttpParams };
     expect(httpMock.get.mock.calls[0][0]).toBe('/api/users');
@@ -194,6 +199,14 @@ describe('CanchappApiService (13 backend APIs)', () => {
       },
     });
     service.recordBiometricLoginFailure('a@gmail.com');
+    service.registerBiometricPattern({
+      user_id: 'u-1',
+      pattern: '1-2-5-8',
+    });
+    service.verifyBiometricPatternLogin({
+      email: 'a@gmail.com',
+      pattern: '1-2-5-8',
+    });
     service.revokeBiometricDevice('bio-uuid');
 
     service.createPasswordResetToken({

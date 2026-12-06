@@ -126,6 +126,7 @@ describe('UserBiometricDevicesService', () => {
       user_id: 'u1',
       device_fingerprint: 'fp-1',
       public_key: 'pk',
+      pattern_hash: null,
       enabled: true,
       failed_attempts: 2,
       last_verified_at: null,
@@ -269,6 +270,7 @@ describe('UserBiometricDevicesService', () => {
         deviceName: 'Touch ID en macOS',
         status: 'active',
       }),
+      pattern_hash: null,
       enabled: true,
       failed_attempts: 2,
       last_verified_at: null,
@@ -403,6 +405,7 @@ describe('UserBiometricDevicesService', () => {
         deviceName: 'Android',
         status: 'active',
       }),
+      pattern_hash: null,
       enabled: true,
       failed_attempts: 0,
       last_verified_at: null,
@@ -437,5 +440,114 @@ describe('UserBiometricDevicesService', () => {
     await expect(
       bareService.generateWebAuthnLoginOptions({ email: 'edge@gmail.com' }),
     ).rejects.toThrow(HttpException);
+  });
+
+  it('registers 3x3 biometric pattern linked to user and authenticates with 3-attempt lockout', async () => {
+    const user = {
+      id: 'u-pat-1',
+      full_name: 'Ana Patron',
+      email: 'patron@gmail.com',
+      password_hash: 'secret-hash',
+      role: 'deportista',
+    } as User;
+
+    userRepo.findOneBy.mockResolvedValue(user);
+    repo.findOneBy.mockResolvedValueOnce(null);
+
+    await expect(
+      service.registerBiometricPattern({ user_id: 'u-pat-1', pattern: '1-2-3' }),
+    ).rejects.toThrow(BadRequestException);
+    await expect(
+      service.registerBiometricPattern({
+        user_id: 'u-pat-1',
+        pattern: '1-2-2-4',
+      }),
+    ).rejects.toThrow(BadRequestException);
+    await expect(
+      service.registerBiometricPattern({ pattern: '1-2-3-6' }),
+    ).rejects.toThrow(BadRequestException);
+
+    userRepo.findOneBy.mockResolvedValueOnce(null);
+    await expect(
+      service.registerBiometricPattern({
+        user_id: 'missing-id',
+        pattern: '1-2-3-6',
+      }),
+    ).rejects.toThrow(NotFoundException);
+
+    userRepo.findOneBy.mockResolvedValue(user);
+    const state: { device: UserBiometricDevice | null } = { device: null };
+    repo.findOneBy.mockImplementation(async () => state.device);
+    repo.save.mockImplementation(async (data: UserBiometricDevice) => {
+      state.device = {
+        ...data,
+        id: data.id || 'pat-dev-1',
+        created_at: new Date(),
+      };
+      return state.device;
+    });
+
+    const reg = await service.registerBiometricPattern({
+      user_id: 'u-pat-1',
+      pattern: '1-2-5-8',
+    });
+    expect(reg.enabled).toBe(true);
+    expect(reg.dotsCount).toBe(4);
+    expect(state.device?.pattern_hash).toBeTruthy();
+
+    // Update existing pattern by email
+    const updatedReg = await service.registerBiometricPattern({
+      email: 'patron@gmail.com',
+      pattern: '1-4-7-8-9',
+    });
+    expect(updatedReg.dotsCount).toBe(5);
+
+    // Valid pattern login
+    const okLogin = await service.verifyBiometricPatternLogin({
+      email: 'patron@gmail.com',
+      pattern: '14789',
+    });
+    expect(okLogin.user.email).toBe('patron@gmail.com');
+    expect(okLogin.user.password_hash).toBeNull();
+    expect(smtpMock.sendBiometricLoginAlert).toHaveBeenCalled();
+
+    // Wrong attempts -> lockout on 3rd try with 429
+    await expect(
+      service.verifyBiometricPatternLogin({
+        email: 'patron@gmail.com',
+        pattern: '9-8-7-4',
+      }),
+    ).rejects.toThrow(UnauthorizedException);
+    await expect(
+      service.verifyBiometricPatternLogin({
+        email: 'patron@gmail.com',
+        pattern: '9-8-7-4',
+      }),
+    ).rejects.toThrow(UnauthorizedException);
+    await expect(
+      service.verifyBiometricPatternLogin({
+        email: 'patron@gmail.com',
+        pattern: '9-8-7-4',
+      }),
+    ).rejects.toThrow(HttpException);
+    expect(state.device?.enabled).toBe(false);
+    expect(smtpMock.sendBiometricLockoutAlert).toHaveBeenCalled();
+
+    // Blocked on subsequent attempt
+    await expect(
+      service.verifyBiometricPatternLogin({
+        email: 'patron@gmail.com',
+        pattern: '1-4-7-8-9',
+      }),
+    ).rejects.toThrow(HttpException);
+
+    // Unconfigured user throws 404
+    state.device = null;
+    await expect(
+      service.verifyBiometricPatternLogin({
+        email: 'patron@gmail.com',
+        pattern: '1-4-7-8-9',
+      }),
+    ).rejects.toThrow(NotFoundException);
   });
 });

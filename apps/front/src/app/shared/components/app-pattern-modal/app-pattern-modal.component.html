@@ -1,0 +1,150 @@
+@if (visible()) {
+  <div
+    class="pat-overlay"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="
+      mode() === 'register' ? texts.registerTitle : texts.loginTitle
+    "
+  >
+    <button
+      type="button"
+      class="pat-overlay-backdrop"
+      [attr.aria-label]="texts.closeAriaLabel"
+      (click)="closeModal()"
+    ></button>
+
+    <section class="pat-card">
+      <header class="pat-header">
+        <div class="pat-title-wrap">
+          <i class="pi pi-shield pat-icon" aria-hidden="true"></i>
+          <div>
+            <h2 class="pat-title">
+              {{ mode() === 'register' ? texts.registerTitle : texts.loginTitle }}
+            </h2>
+            <p class="pat-subtitle">
+              {{
+                mode() === 'register'
+                  ? texts.registerSubtitle
+                  : texts.loginSubtitle
+              }}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="pat-close"
+          [attr.aria-label]="texts.closeAriaLabel"
+          (click)="closeModal()"
+        >
+          &times;
+        </button>
+      </header>
+
+      @if (banner(); as activeBanner) {
+        <app-status-banner
+          [title]="activeBanner.title"
+          [detail]="activeBanner.detail"
+          [icon]="activeBanner.icon"
+          [accentColor]="activeBanner.accentColor"
+          (closed)="dismissBanner()"
+        />
+      }
+
+      @if (mode() === 'login') {
+        <app-form-field
+          type="email"
+          [label]="texts.emailLabel"
+          icon="pi pi-envelope"
+          [placeholder]="texts.emailPlaceholder"
+          [rounded]="true"
+          autocomplete="email"
+          [control]="emailControl"
+          [errorMap]="emailErrors"
+        />
+      }
+
+      <div
+        class="pat-board"
+        (pointermove)="onBoardPointerMove($event)"
+        aria-label="Cuadrícula de patrón de 9 puntos"
+      >
+        <svg
+          class="pat-lines"
+          [attr.viewBox]="'0 0 ' + config.viewBoxSize + ' ' + config.viewBoxSize"
+          aria-hidden="true"
+        >
+          @if (polylinePoints()) {
+            <polyline class="pat-polyline" [attr.points]="polylinePoints()" />
+          }
+        </svg>
+
+        <div class="pat-grid">
+          @for (node of nodes; track node.id) {
+            <button
+              type="button"
+              class="pat-dot-btn"
+              [class.is-selected]="selectedDots().includes(node.id)"
+              [attr.data-dot-id]="node.id"
+              [attr.aria-label]="'Punto ' + node.id"
+              (pointerdown)="onDotPointerDown(node.id, $event)"
+            >
+              <span class="pat-dot-core"></span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="pat-status-row">
+        <span class="pat-counter">
+          {{ selectedDots().length }} punto(s) conectado(s) · mínimo
+          {{ config.minDots }}
+        </span>
+        <button
+          type="button"
+          class="pat-link"
+          [disabled]="selectedDots().length === 0 || loading()"
+          (click)="clearPattern()"
+        >
+          {{ texts.clearButton }}
+        </button>
+      </div>
+
+      @if (mode() === 'register') {
+        <app-button
+          [label]="texts.saveButton"
+          icon="pi pi-check-circle"
+          [bgColor]="colors.lime"
+          [textColor]="colors.darkText"
+          [fullWidth]="true"
+          [rounded]="true"
+          [glow]="true"
+          (clicked)="onConfirmRegisterPattern()"
+        />
+      } @else {
+        <app-button
+          [label]="loading() ? texts.verifyingButton : texts.verifyButton"
+          icon="pi pi-shield"
+          [bgColor]="colors.lime"
+          [textColor]="colors.darkText"
+          [fullWidth]="true"
+          [rounded]="true"
+          [glow]="true"
+          [disabled]="loading()"
+          (clicked)="onAuthenticateSubmit()"
+        />
+
+        <footer class="pat-footer">
+          <button
+            type="button"
+            class="pat-fallback-btn"
+            [disabled]="loading()"
+            (click)="useEmailCodeFallback()"
+          >
+            {{ texts.fallbackButton }}
+          </button>
+        </footer>
+      }
+    </section>
+  </div>
+}

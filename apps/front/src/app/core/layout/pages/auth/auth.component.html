@@ -238,6 +238,21 @@
               [errorMap]="errorMaps.confirmPassword"
             ></app-form-field>
 
+            <button
+              type="button"
+              class="biometric-pattern-trigger"
+              [class.is-configured]="!!pendingBiometricPattern()"
+              (click)="openRegisterPatternModal()"
+            >
+              <i class="pi pi-shield" aria-hidden="true"></i>
+              <span>
+                {{
+                  registerForm.controls.biometricData.value ||
+                    labels.registerBiometricPlaceholder
+                }}
+              </span>
+            </button>
+
             @if (registerBanner(); as regBanner) {
               <app-status-banner
                 [title]="regBanner.title"
@@ -247,7 +262,9 @@
                 [bgColor]="
                   regBanner.type === 'success'
                     ? colors.successBg
-                    : colors.errorBg
+                    : regBanner.type === 'info'
+                      ? colors.biometricBg
+                      : colors.errorBg
                 "
                 [dismissible]="false"
               ></app-status-banner>
@@ -270,12 +287,14 @@
     </div>
   </div>
 
-  <app-biometric-modal
+  <app-pattern-modal
     [(visible)]="showBiometricOverlay"
+    [mode]="patternModalMode()"
     [initialEmail]="loginForm.controls.email.value"
+    (patternSaved)="onPatternSaved($event)"
     (authenticated)="onBiometricAuthenticated($event)"
     (fallbackToEmailCode)="onBiometricFallbackToEmail($event)"
-  ></app-biometric-modal>
+  ></app-pattern-modal>
 
   <app-confirm-modal
     [visible]="modal().visible"

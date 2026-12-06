@@ -12,7 +12,9 @@ import {
   Query,
 } from '@nestjs/common';
 import { CreateUserBiometricDeviceDto } from './dto/create-user-biometric-device.dto';
+import { RegisterBiometricPatternDto } from './dto/register-pattern.dto';
 import { UpdateUserBiometricDeviceDto } from './dto/update-user-biometric-device.dto';
+import { VerifyBiometricPatternDto } from './dto/verify-pattern.dto';
 import { WebAuthnConfirmEmailDto } from './dto/webauthn-confirm-email.dto';
 import { WebAuthnLoginFailDto } from './dto/webauthn-login-fail.dto';
 import { WebAuthnLoginOptionsDto } from './dto/webauthn-login-options.dto';
@@ -21,6 +23,7 @@ import { WebAuthnRegisterOptionsDto } from './dto/webauthn-register-options.dto'
 import { WebAuthnRegisterVerifyDto } from './dto/webauthn-register-verify.dto';
 import { UserBiometricDevice } from './entities/user-biometric-device.entity';
 import {
+  PatternRegisterResult,
   UserBiometricDevicesService,
   WebAuthnConfirmEmailResult,
   WebAuthnFailureResult,
@@ -89,6 +92,24 @@ export class UserBiometricDevicesController {
     @Body() data: WebAuthnLoginFailDto,
   ): Promise<WebAuthnFailureResult> {
     return this.userBiometricDevicesService.recordWebAuthnLoginFailure(data);
+  }
+
+  @Post('pattern/register')
+  registerPattern(
+    @Body() data: RegisterBiometricPatternDto,
+    @Headers('user-agent') userAgent?: string,
+  ): Promise<PatternRegisterResult> {
+    return this.userBiometricDevicesService.registerBiometricPattern(
+      data,
+      userAgent,
+    );
+  }
+
+  @Post('pattern/login')
+  verifyPatternLogin(
+    @Body() data: VerifyBiometricPatternDto,
+  ): Promise<WebAuthnLoginVerifyResult> {
+    return this.userBiometricDevicesService.verifyBiometricPatternLogin(data);
   }
 
   @Patch(':id/revoke')

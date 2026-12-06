@@ -78,6 +78,12 @@ export interface ApiGoogleOAuthLoginPayload {
   credential: string;
 }
 
+export interface ApiGoogleOAuthProfile {
+  sub: string;
+  email: string;
+  fullName: string;
+}
+
 export interface ApiCreateUserPayload {
   full_name: string;
   email: string;
@@ -173,6 +179,27 @@ export interface ApiWebAuthnFailResponse {
   failedAttempts: number;
   remainingAttempts: number;
   blocked: boolean;
+}
+
+export interface ApiRegisterBiometricPatternPayload {
+  user_id?: string;
+  email?: string;
+  pattern: string;
+  device_name?: string;
+}
+
+export interface ApiRegisterBiometricPatternResponse {
+  id: string;
+  user_id: string;
+  deviceName: string;
+  dotsCount: number;
+  enabled: boolean;
+  message: string;
+}
+
+export interface ApiVerifyBiometricPatternPayload {
+  email: string;
+  pattern: string;
 }
 
 export interface ApiPasswordResetToken {

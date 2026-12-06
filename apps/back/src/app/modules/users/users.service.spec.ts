@@ -421,4 +421,40 @@ describe('UsersService', () => {
       'google',
     );
   });
+
+  it('extracts verified Google profile for registration prefill without saving to DB', async () => {
+    repo.save.mockClear();
+    repo.create.mockClear();
+
+    await expect(
+      service.extractGoogleOAuthProfile({ credential: '   ' }),
+    ).rejects.toThrow(BadRequestException);
+
+    const noGoogleService = new UsersService(
+      repo as never,
+      smtpMock as never,
+      undefined,
+    );
+    await expect(
+      noGoogleService.extractGoogleOAuthProfile({ credential: 'jwt' }),
+    ).rejects.toThrow(ServiceUnavailableException);
+
+    googleOAuthMock.verifyIdToken.mockResolvedValueOnce({
+      sub: 'sub-prefill-1',
+      email: 'laura.gomez@gmail.com',
+      emailVerified: true,
+      fullName: 'Laura Gómez 123',
+    });
+
+    const profile = await service.extractGoogleOAuthProfile({
+      credential: 'jwt.prefill.valid',
+    });
+    expect(profile).toEqual({
+      sub: 'sub-prefill-1',
+      email: 'laura.gomez@gmail.com',
+      fullName: 'Laura Gómez',
+    });
+    expect(repo.create).not.toHaveBeenCalled();
+    expect(repo.save).not.toHaveBeenCalled();
+  });
 });

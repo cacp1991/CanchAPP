@@ -16,12 +16,15 @@ import type {
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
 } from '@simplewebauthn/server';
+import * as bcrypt from 'bcrypt';
 import { Repository } from 'typeorm';
 import { SmtpService } from '../../integrations/smtp/smtp.service';
 import { WebAuthnService } from '../../integrations/webauthn/webauthn.service';
 import { User } from '../users/entities/user.entity';
 import { CreateUserBiometricDeviceDto } from './dto/create-user-biometric-device.dto';
+import { RegisterBiometricPatternDto } from './dto/register-pattern.dto';
 import { UpdateUserBiometricDeviceDto } from './dto/update-user-biometric-device.dto';
+import { VerifyBiometricPatternDto } from './dto/verify-pattern.dto';
 import { WebAuthnConfirmEmailDto } from './dto/webauthn-confirm-email.dto';
 import { WebAuthnLoginFailDto } from './dto/webauthn-login-fail.dto';
 import { WebAuthnLoginOptionsDto } from './dto/webauthn-login-options.dto';
@@ -102,6 +105,15 @@ export interface WebAuthnFailureResult {
   failedAttempts: number;
   remainingAttempts: number;
   blocked: boolean;
+}
+
+export interface PatternRegisterResult {
+  id: string;
+  user_id: string;
+  deviceName: string;
+  dotsCount: number;
+  enabled: boolean;
+  message: string;
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -670,6 +682,196 @@ export class UserBiometricDevicesService {
     throw new UnauthorizedException(
       `Verificación biométrica fallida. Te quedan ${remaining} intento(s).`,
     );
+  }
+
+  async registerBiometricPattern(
+    data: RegisterBiometricPatternDto,
+    userAgent?: string,
+  ): Promise<PatternRegisterResult> {
+    if (!this.userRepository) {
+      throw new ServiceUnavailableException(
+        'El repositorio de usuarios no está disponible.',
+      );
+    }
+
+    const { normalized, dotsCount } = this.normalizeAndValidatePattern(
+      data.pattern,
+    );
+    const user = await this.resolveUserByIdOrEmail(data.user_id, data.email);
+    const deviceName = this.resolveDeviceName(
+      data.device_name || 'Patrón de puntos 3x3',
+      userAgent,
+    );
+    const patternHash = await bcrypt.hash(normalized, 10);
+    const fingerprint = `pattern:${user.id}`;
+
+    const existing = await this.deviceRepository.findOneBy({
+      device_fingerprint: fingerprint,
+    });
+
+    const metadata = JSON.stringify({
+      v: 1,
+      type: 'pattern',
+      deviceName,
+      dotsCount,
+    });
+
+    const entity = existing
+      ? Object.assign(existing, {
+          user_id: user.id,
+          public_key: metadata,
+          pattern_hash: patternHash,
+          enabled: true,
+          failed_attempts: 0,
+          last_verified_at: null,
+        })
+      : this.deviceRepository.create({
+          user_id: user.id,
+          device_fingerprint: fingerprint,
+          public_key: metadata,
+          pattern_hash: patternHash,
+          enabled: true,
+          failed_attempts: 0,
+          last_verified_at: null,
+        });
+
+    const saved = await this.deviceRepository.save(entity);
+    return {
+      id: saved.id,
+      user_id: user.id,
+      deviceName,
+      dotsCount,
+      enabled: saved.enabled,
+      message: 'Patrón biométrico guardado correctamente.',
+    };
+  }
+
+  async verifyBiometricPatternLogin(
+    data: VerifyBiometricPatternDto,
+  ): Promise<WebAuthnLoginVerifyResult> {
+    const email = this.normalizeAndValidateEmail(data.email);
+    const { normalized } = this.normalizeAndValidatePattern(data.pattern);
+    const user = await this.findUserByEmailOrThrow(email);
+
+    const device = await this.deviceRepository.findOneBy({
+      user_id: user.id,
+      device_fingerprint: `pattern:${user.id}`,
+    });
+    if (!device || !device.pattern_hash) {
+      throw new NotFoundException(
+        'No tienes un patrón biométrico registrado para este correo.',
+      );
+    }
+
+    if (!device.enabled || device.failed_attempts >= MAX_BIOMETRIC_ATTEMPTS) {
+      throw new HttpException(
+        'Acceso biométrico bloqueado tras 3 intentos fallidos. Ingresa con contraseña o código por correo.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
+    const deviceName = this.extractPatternDeviceName(device.public_key);
+    const matched = await bcrypt.compare(normalized, device.pattern_hash);
+    if (!matched) {
+      const nextAttempts = device.failed_attempts + 1;
+      const blocked = nextAttempts >= MAX_BIOMETRIC_ATTEMPTS;
+      device.failed_attempts = nextAttempts;
+      if (blocked) {
+        device.enabled = false;
+      }
+      await this.deviceRepository.save(device);
+
+      if (blocked) {
+        void this.smtpService?.sendBiometricLockoutAlert(
+          user.email,
+          user.full_name,
+          deviceName,
+        );
+        throw new HttpException(
+          'Acceso biométrico bloqueado tras 3 intentos fallidos. Ingresa con contraseña o código por correo.',
+          HttpStatus.TOO_MANY_REQUESTS,
+        );
+      }
+
+      const remaining = MAX_BIOMETRIC_ATTEMPTS - device.failed_attempts;
+      throw new UnauthorizedException(
+        `Patrón incorrecto. Intentos restantes: ${remaining}.`,
+      );
+    }
+
+    const now = new Date();
+    device.failed_attempts = 0;
+    device.last_verified_at = now;
+    await this.deviceRepository.save(device);
+
+    void this.smtpService?.sendBiometricLoginAlert(
+      user.email,
+      user.full_name,
+      deviceName,
+    );
+
+    return {
+      user: { ...user, password_hash: null },
+      device: {
+        id: device.id,
+        deviceName,
+        lastVerifiedAt: now,
+      },
+    };
+  }
+
+  private normalizeAndValidatePattern(rawPattern?: string): {
+    normalized: string;
+    dotsCount: number;
+  } {
+    const tokens = (rawPattern ?? '')
+      .replace(/[^1-9]/g, '')
+      .split('')
+      .filter((token) => token.length > 0);
+    const uniqueCount = new Set(tokens).size;
+
+    if (
+      tokens.length < 4 ||
+      tokens.length > 9 ||
+      uniqueCount !== tokens.length
+    ) {
+      throw new BadRequestException(
+        'El patrón biométrico debe conectar entre 4 y 9 puntos distintos.',
+      );
+    }
+
+    return {
+      normalized: tokens.join('-'),
+      dotsCount: tokens.length,
+    };
+  }
+
+  private async resolveUserByIdOrEmail(
+    userId?: string,
+    rawEmail?: string,
+  ): Promise<User> {
+    if (userId?.trim()) {
+      const user = await this.userRepository?.findOneBy({ id: userId.trim() });
+      if (!user) {
+        throw new NotFoundException('Usuario no encontrado.');
+      }
+      return user;
+    }
+    if (rawEmail?.trim()) {
+      return this.findUserByEmailOrThrow(rawEmail);
+    }
+    throw new BadRequestException(
+      'Debes indicar user_id o email para registrar el patrón biométrico.',
+    );
+  }
+
+  private extractPatternDeviceName(rawPublicKey: string): string {
+    try {
+      const parsed = JSON.parse(rawPublicKey) as { deviceName?: string };
+      return parsed.deviceName?.trim() || 'Patrón de puntos 3x3';
+    } catch {
+      return 'Patrón de puntos 3x3';
+    }
   }
 
   private requireWebAuthnService(): WebAuthnService {

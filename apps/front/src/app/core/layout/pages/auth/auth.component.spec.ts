@@ -2,10 +2,14 @@ import '@angular/compiler';
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injector, runInInjectionContext } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup } from '@angular/forms';
+import { Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CanchappApiService } from '../../../../core/api/services/canchapp-api.service';
+import { SessionService } from '../../../../core/auth/session.service';
+import { AuthComponent } from './auth.component';
 import {
   AUTH_LIMITS,
   AUTH_MESSAGES,
@@ -23,8 +27,10 @@ describe('AuthService & Auth rules (connected to API)', () => {
     verifyGoogleCode: ReturnType<typeof vi.fn>;
     getGoogleOAuthConfig: ReturnType<typeof vi.fn>;
     loginWithGoogleOAuth: ReturnType<typeof vi.fn>;
+    extractGoogleOAuthProfile: ReturnType<typeof vi.fn>;
     getBiometricDevices: ReturnType<typeof vi.fn>;
     verifyBiometricDevice: ReturnType<typeof vi.fn>;
+    registerBiometricPattern: ReturnType<typeof vi.fn>;
   };
   let service: AuthService;
 
@@ -38,8 +44,10 @@ describe('AuthService & Auth rules (connected to API)', () => {
       verifyGoogleCode: vi.fn(),
       getGoogleOAuthConfig: vi.fn(),
       loginWithGoogleOAuth: vi.fn(),
+      extractGoogleOAuthProfile: vi.fn(),
       getBiometricDevices: vi.fn(),
       verifyBiometricDevice: vi.fn(),
+      registerBiometricPattern: vi.fn(),
     };
 
     const injector = Injector.create({
@@ -474,5 +482,255 @@ describe('AuthService & Auth rules (connected to API)', () => {
     expect(guest.ok).toBe(true);
     expect(service.isGuest()).toBe(true);
     expect(service.currentUser()).toBeNull();
+  });
+
+  it('extracts Google profile in AuthService without saving user and includes googleSub on register', async () => {
+    apiMock.extractGoogleOAuthProfile.mockReturnValueOnce(
+      of({
+        sub: 'sub-reg-1',
+        email: 'laura.gomez@gmail.com',
+        fullName: 'Laura Gomez',
+      }),
+    );
+
+    const okRes =
+      await service.extractGoogleProfileForRegister('jwt.google.reg');
+    expect(okRes.ok).toBe(true);
+    expect(okRes.profile?.email).toBe('laura.gomez@gmail.com');
+    expect(okRes.banner.title).toBe(AUTH_MESSAGES.googlePrefillSuccessTitle);
+    expect(apiMock.createUser).not.toHaveBeenCalled();
+
+    apiMock.extractGoogleOAuthProfile.mockReturnValueOnce(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 401,
+            error: { message: 'Token inválido' },
+          }),
+      ),
+    );
+    const errRes = await service.extractGoogleProfileForRegister('bad.jwt');
+    expect(errRes.ok).toBe(false);
+    expect(errRes.banner.detail).toBe('Token inválido');
+  });
+
+  it('prefills name/email from Google on register tab, keeps biometric field unvalidated, saves on submit, and redirects to login tab', async () => {
+    vi.useRealTimers();
+    const routerMock = { navigateByUrl: vi.fn() };
+    const sessionMock = { login: vi.fn(), logout: vi.fn() };
+    apiMock.getGoogleOAuthConfig.mockReturnValue(
+      of({ enabled: false, clientId: null }),
+    );
+    apiMock.extractGoogleOAuthProfile.mockReturnValueOnce(
+      of({
+        sub: 'sub-prefill-99',
+        email: 'nuevo.deportista@gmail.com',
+        fullName: 'Nuevo Deportista',
+      }),
+    );
+
+    await TestBed.configureTestingModule({
+      imports: [AuthComponent],
+      providers: [
+        { provide: CanchappApiService, useValue: apiMock },
+        { provide: Router, useValue: routerMock },
+        { provide: SessionService, useValue: sessionMock },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(AuthComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onTabChange('register');
+    await component.handleGoogleOAuthCredential('jwt.register.prefill');
+
+    expect(component.registerForm.controls.fullName.value).toBe(
+      'Nuevo Deportista',
+    );
+    expect(component.registerForm.controls.email.value).toBe(
+      'nuevo.deportista@gmail.com',
+    );
+    expect(component.activeTab()).toBe('register');
+    expect(apiMock.loginWithGoogleOAuth).not.toHaveBeenCalled();
+    expect(apiMock.createUser).not.toHaveBeenCalled();
+    expect(routerMock.navigateByUrl).not.toHaveBeenCalled();
+
+    component.registerForm.controls.password.setValue('ClaveSegura1');
+    component.registerForm.controls.confirmPassword.setValue('ClaveSegura1');
+    expect(component.registerForm.valid).toBe(true);
+
+    component.openRegisterPatternModal();
+    expect(component.patternModalMode()).toBe('register');
+    expect(component.showBiometricOverlay()).toBe(true);
+
+    component.onPatternSaved({ pattern: '1-2-5-8', dotsCount: 4 });
+    expect(component.registerForm.controls.biometricData.value).toContain(
+      '4 puntos',
+    );
+    expect(component.registerForm.valid).toBe(true);
+
+    apiMock.createUser.mockReturnValueOnce(
+      of({
+        id: 'created-user-1',
+        full_name: 'Nuevo Deportista',
+        email: 'nuevo.deportista@gmail.com',
+        password_hash: 'hashed',
+        role: 'deportista',
+        auth_provider: 'email',
+        google_sub: 'sub-prefill-99',
+        failed_login_attempts: 0,
+        locked_until: null,
+        created_at: '',
+        updated_at: '',
+      }),
+    );
+    apiMock.registerBiometricPattern.mockReturnValueOnce(
+      of({
+        id: 'pat-1',
+        user_id: 'created-user-1',
+        deviceName: 'Patrón de puntos 3x3',
+        dotsCount: 4,
+        enabled: true,
+        message: 'Patrón biométrico guardado correctamente.',
+      }),
+    );
+
+    await component.onRegisterSubmit();
+
+    expect(apiMock.createUser).toHaveBeenCalledWith(
+      expect.objectContaining({
+        full_name: 'Nuevo Deportista',
+        email: 'nuevo.deportista@gmail.com',
+        password: 'ClaveSegura1',
+        google_sub: 'sub-prefill-99',
+      }),
+    );
+    expect(apiMock.registerBiometricPattern).toHaveBeenCalledWith({
+      user_id: 'created-user-1',
+      pattern: '1-2-5-8',
+    });
+    expect(component.activeTab()).toBe('login');
+    expect(component.loginForm.controls.email.value).toBe(
+      'nuevo.deportista@gmail.com',
+    );
+    expect(component.banner()?.title).toBe(AUTH_MESSAGES.registerSuccessTitle);
+    expect(sessionMock.login).not.toHaveBeenCalled();
+    expect(routerMock.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it('exercises remaining AuthComponent login, overlays, modals, and banner handlers', async () => {
+    vi.useRealTimers();
+    const routerMock = { navigateByUrl: vi.fn() };
+    const sessionMock = { login: vi.fn(), logout: vi.fn() };
+    const sampleUser = {
+      id: 'u-auth-1',
+      full_name: 'Carlos Player',
+      email: 'carlos@canchapp.co',
+      password_hash: null,
+      role: 'deportista',
+      auth_provider: 'email',
+      google_sub: null,
+      failed_login_attempts: 0,
+      locked_until: null,
+      created_at: '',
+      updated_at: '',
+    };
+
+    apiMock.getGoogleOAuthConfig.mockReturnValue(
+      of({ enabled: false, clientId: null }),
+    );
+    apiMock.loginUser.mockReturnValue(of(sampleUser));
+    apiMock.requestGoogleCode.mockReturnValue(
+      of({
+        sent: true,
+        email: 'carlos@canchapp.co',
+        expiresInMinutes: 10,
+        message: 'Enviado',
+      }),
+    );
+    apiMock.verifyGoogleCode.mockReturnValue(
+      of({ user: sampleUser, isNewUser: false }),
+    );
+    apiMock.loginWithGoogleOAuth.mockReturnValue(
+      of({ user: sampleUser, isNewUser: false }),
+    );
+    apiMock.getUsers.mockReturnValue(of([sampleUser]));
+    apiMock.verifyBiometricDevice.mockReturnValue(
+      of({ id: 'd-1', enabled: true, failed_attempts: 0 }),
+    );
+
+    await TestBed.configureTestingModule({
+      imports: [AuthComponent],
+      providers: [
+        { provide: CanchappApiService, useValue: apiMock },
+        { provide: Router, useValue: routerMock },
+        { provide: SessionService, useValue: sessionMock },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(AuthComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onShowValidationsDemo();
+    expect(component.showValidationsDemo()).toBe(true);
+    await component.onRegisterSubmit();
+    expect(component.showRequiredBanner()).toBe(true);
+
+    await component.onLoginSubmit();
+    component.loginForm.controls.email.setValue('carlos@canchapp.co');
+    component.loginForm.controls.password.setValue('Clave1234');
+    await component.onLoginSubmit();
+    expect(sessionMock.login).toHaveBeenCalled();
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/explorar');
+
+    component.onSimulateError();
+    expect(component.banner()?.type).toBe('error');
+    component.dismissBanner();
+    expect(component.banner()).toBeNull();
+
+    component.onGuestExplore();
+    expect(sessionMock.logout).toHaveBeenCalled();
+
+    component.goToRecovery();
+    expect(component.showRecoveryOverlay()).toBe(true);
+    component.closeRecoveryOverlay();
+    expect(component.showRecoveryOverlay()).toBe(false);
+
+    component.openBiometricOverlay();
+    expect(component.patternModalMode()).toBe('login');
+    expect(component.showBiometricOverlay()).toBe(true);
+    component.onBiometricAuthenticated({
+      user: sampleUser as never,
+      deviceName: 'Windows Hello',
+    });
+    component.onBiometricFallbackToEmail('carlos@canchapp.co');
+    expect(component.showGoogleOverlay()).toBe(true);
+
+    component.resetGoogleStepToEmail();
+    await component.onRequestGoogleCode();
+    component.googleEmailControl.setValue('carlos@canchapp.co');
+    await component.onRequestGoogleCode();
+    expect(component.googleStep()).toBe('code');
+
+    await component.onVerifyGoogleCode();
+    component.googleCodeControl.setValue('123456');
+    await component.onVerifyGoogleCode();
+    expect(component.showGoogleOverlay()).toBe(false);
+
+    component.onTabChange('login');
+    await component.handleGoogleOAuthCredential('jwt.login.flow');
+    expect(apiMock.loginWithGoogleOAuth).toHaveBeenCalledWith({
+      credential: 'jwt.login.flow',
+    });
+
+    component.openModal('recovery');
+    component.onModalVisibilityChange(false);
+    await component.onModalConfirm();
+    component.openModal('google');
+    await component.onModalCancel();
+    component.closeOverlays();
+    expect(component.showBiometricOverlay()).toBe(false);
   });
 });

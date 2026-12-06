@@ -16,11 +16,15 @@ import {
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import { SessionService } from '../../../../core/auth/session.service';
-import { AppBiometricModal } from '../../../../shared/components/app-biometric-modal/app-biometric-modal.component';
-import type { BiometricAuthSuccessPayload } from '../../../../shared/components/app-biometric-modal/interfaz/app-biometric-modal.interfaz';
 import { AppButton } from '../../../../shared/components/app-button/app-button.component';
 import { AppConfirmModal } from '../../../../shared/components/app-confirm-modal/app-confirm-modal.component';
 import { AppFormField } from '../../../../shared/components/app-form-field/app-form-field.component';
+import { AppPatternModal } from '../../../../shared/components/app-pattern-modal/app-pattern-modal.component';
+import type {
+  PatternAuthSuccessPayload,
+  PatternModalMode,
+  PatternSavedPayload,
+} from '../../../../shared/components/app-pattern-modal/interfaz/app-pattern-modal.interfaz';
 import { AppSlotGrid } from '../../../../shared/components/app-slot-grid/app-slot-grid.component';
 import { AppStatusBanner } from '../../../../shared/components/app-status-banner/app-status-banner.component';
 import { ComponentsPasswordRecoveryComponent } from '../components-password-recovery/components-password-recovery.component';
@@ -58,7 +62,7 @@ import { GoogleIdentityService } from './services/google-identity.service';
     AppFormField,
     AppStatusBanner,
     AppConfirmModal,
-    AppBiometricModal,
+    AppPatternModal,
     ComponentsPasswordRecoveryComponent,
   ],
   templateUrl: './auth.component.html',
@@ -90,11 +94,17 @@ export class AuthComponent implements OnInit {
   readonly showRecoveryOverlay = signal<boolean>(false);
   readonly showGoogleOverlay = signal<boolean>(false);
   readonly showBiometricOverlay = signal<boolean>(false);
+  readonly patternModalMode = signal<PatternModalMode>('login');
+  readonly pendingBiometricPattern = signal<string | null>(null);
   readonly googleStep = signal<GoogleAuthStep>('email');
   readonly googleLoading = signal<boolean>(false);
   readonly googleBanner = signal<AuthBannerState | null>(null);
   readonly googleOAuthReady = signal<boolean>(false);
   readonly googleClientId = signal<string | null>(null);
+  private readonly pendingGoogleProfile = signal<{
+    sub: string;
+    email: string;
+  } | null>(null);
   readonly googleBtnHost =
     viewChild<ElementRef<HTMLDivElement>>('googleBtnHost');
 
@@ -189,6 +199,9 @@ export class AuthComponent implements OnInit {
         nonNullable: true,
         validators: [Validators.required],
       }),
+      biometricData: new FormControl<string>('', {
+        nonNullable: true,
+      }),
       role: new FormControl<UserRole>('deportista', {
         nonNullable: true,
       }),
@@ -245,19 +258,43 @@ export class AuthComponent implements OnInit {
     }
 
     const { fullName, email, password, role } = this.registerForm.getRawValue();
+    const normalizedEmail = email.trim().toLowerCase();
+    const pending = this.pendingGoogleProfile();
     const result = await this.authService.register({
       fullName,
       email,
       password,
       role,
+      googleSub:
+        pending && pending.email === normalizedEmail ? pending.sub : undefined,
     });
     this.showValidationsDemo.set(false);
     this.showRequiredBanner.set(false);
-    this.registerBanner.set(result.banner);
-    const user = this.authService.currentUser();
-    if (result.ok && user) {
-      this.sessionService.login(user);
+    if (!result.ok) {
+      this.registerBanner.set(result.banner);
+      return;
     }
+
+    const pattern = this.pendingBiometricPattern();
+    if (pattern && result.user?.id) {
+      await this.authService.registerBiometricPattern(result.user.id, pattern);
+    }
+
+    this.pendingBiometricPattern.set(null);
+    this.pendingGoogleProfile.set(null);
+    this.registerForm.reset({
+      fullName: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
+      biometricData: '',
+      role: 'deportista',
+    });
+    this.registerBanner.set(null);
+    this.loginForm.controls.email.setValue(normalizedEmail);
+    this.loginForm.controls.password.reset('');
+    this.activeTab.set('login');
+    this.banner.set(result.banner);
   }
 
   onSimulateError(): void {
@@ -303,10 +340,23 @@ export class AuthComponent implements OnInit {
   }
 
   openBiometricOverlay(): void {
+    this.patternModalMode.set('login');
     this.showBiometricOverlay.set(true);
   }
 
-  onBiometricAuthenticated(payload: BiometricAuthSuccessPayload): void {
+  openRegisterPatternModal(): void {
+    this.patternModalMode.set('register');
+    this.showBiometricOverlay.set(true);
+  }
+
+  onPatternSaved(payload: PatternSavedPayload): void {
+    this.pendingBiometricPattern.set(payload.pattern);
+    this.registerForm.controls.biometricData.setValue(
+      `Patrón configurado (${payload.dotsCount} puntos)`,
+    );
+  }
+
+  onBiometricAuthenticated(payload: PatternAuthSuccessPayload): void {
     const result = this.authService.completeBiometricUserLogin(
       payload.user,
       payload.deviceName,
@@ -382,6 +432,23 @@ export class AuthComponent implements OnInit {
   }
 
   async handleGoogleOAuthCredential(credential: string): Promise<void> {
+    if (this.activeTab() === 'register') {
+      const result =
+        await this.authService.extractGoogleProfileForRegister(credential);
+      this.registerBanner.set(result.banner);
+      if (result.ok && result.profile) {
+        this.registerForm.controls.fullName.setValue(result.profile.fullName);
+        this.registerForm.controls.email.setValue(result.profile.email);
+        this.pendingGoogleProfile.set({
+          sub: result.profile.sub,
+          email: result.profile.email.trim().toLowerCase(),
+        });
+        this.showValidationsDemo.set(false);
+        this.showRequiredBanner.set(false);
+      }
+      return;
+    }
+
     const result =
       await this.authService.authenticateWithGoogleOAuth(credential);
     this.banner.set(result.banner);
