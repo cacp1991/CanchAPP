@@ -420,3 +420,24 @@
 .link-smtp-fallback:hover {
   color: #a3e635;
 }
+
+.biometric-pattern-trigger {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid #2a354d;
+  background: #0f172a99;
+  color: #94a3b8;
+  font-size: 0.92rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.biometric-pattern-trigger.is-configured {
+  border-color: #a3e635;
+  color: #a3e635;
+}

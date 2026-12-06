@@ -5,6 +5,8 @@ export interface SmtpConfig {
   user: string;
   pass: string;
   from: string;
+  resendApiKey: string;
+  devFallback: boolean;
 }
 
 const DEFAULT_SMTP_HOST = 'smtp.gmail.com';
@@ -27,6 +29,10 @@ export function resolveSmtpConfig(
   const pass = (env.SMTP_PASS ?? '').replace(/\s+/g, '');
   const configuredFrom = (env.SMTP_FROM ?? '').trim();
   const from = configuredFrom || (user ? `CanchApp <${user}>` : 'CanchApp <no-reply@canchapp.local>');
+  const resendApiKey = (env.RESEND_API_KEY ?? '').trim();
+  const devFallback =
+    env.NODE_ENV !== 'production' &&
+    (env.SMTP_DEV_FALLBACK ?? '').trim().toLowerCase() === 'true';
 
   return {
     host,
@@ -35,9 +41,11 @@ export function resolveSmtpConfig(
     user,
     pass,
     from,
+    resendApiKey,
+    devFallback,
   };
 }
 
 export function isSmtpConfigured(config: SmtpConfig): boolean {
-  return Boolean(config.host && config.user && config.pass);
+  return Boolean((config.host && config.user && config.pass) || config.resendApiKey);
 }

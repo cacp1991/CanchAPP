@@ -20,6 +20,7 @@ import type {
   ApiGoogleCodeVerifyResponse,
   ApiGoogleOAuthConfig,
   ApiGoogleOAuthLoginPayload,
+  ApiGoogleOAuthProfile,
   ApiJoinOpenMatchPayload,
   ApiLoginPayload,
   ApiNotification,
@@ -30,6 +31,8 @@ import type {
   ApiPasswordResetToken,
   ApiPayment,
   ApiPaymentStatus,
+  ApiRegisterBiometricPatternPayload,
+  ApiRegisterBiometricPatternResponse,
   ApiReservation,
   ApiReservationStatus,
   ApiTournament,
@@ -40,6 +43,15 @@ import type {
   ApiUserBiometricDevice,
   ApiUserRole,
   ApiVenue,
+  ApiVerifyBiometricPatternPayload,
+  ApiWebAuthnConfirmEmailResponse,
+  ApiWebAuthnFailResponse,
+  ApiWebAuthnLoginOptionsResponse,
+  ApiWebAuthnLoginVerifyPayload,
+  ApiWebAuthnLoginVerifyResponse,
+  ApiWebAuthnRegisterOptionsResponse,
+  ApiWebAuthnRegisterVerifyPayload,
+  ApiWebAuthnRegisterVerifyResponse,
 } from '../interfaz/api.interfaz';
 
 /**
@@ -99,6 +111,15 @@ export class CanchappApiService {
     );
   }
 
+  extractGoogleOAuthProfile(
+    payload: ApiGoogleOAuthLoginPayload,
+  ): Observable<ApiGoogleOAuthProfile> {
+    return this.http.post<ApiGoogleOAuthProfile>(
+      this.url(API_ENDPOINTS.users, 'google/profile'),
+      payload,
+    );
+  }
+
   getUsers(filters?: {
     role?: ApiUserRole;
     email?: string;
@@ -146,6 +167,87 @@ export class CanchappApiService {
     return this.http.patch<ApiUserBiometricDevice>(
       this.url(API_ENDPOINTS.userBiometricDevices, `${id}/verify`),
       { success },
+    );
+  }
+
+  getBiometricRegisterOptions(payload: {
+    email: string;
+    device_name?: string;
+  }): Observable<ApiWebAuthnRegisterOptionsResponse> {
+    return this.http.post<ApiWebAuthnRegisterOptionsResponse>(
+      this.url(API_ENDPOINTS.userBiometricDevices, 'webauthn/register/options'),
+      payload,
+    );
+  }
+
+  verifyBiometricRegistration(
+    payload: ApiWebAuthnRegisterVerifyPayload,
+  ): Observable<ApiWebAuthnRegisterVerifyResponse> {
+    return this.http.post<ApiWebAuthnRegisterVerifyResponse>(
+      this.url(API_ENDPOINTS.userBiometricDevices, 'webauthn/register/verify'),
+      payload,
+    );
+  }
+
+  confirmBiometricRegistration(payload: {
+    email: string;
+    code: string;
+  }): Observable<ApiWebAuthnConfirmEmailResponse> {
+    return this.http.post<ApiWebAuthnConfirmEmailResponse>(
+      this.url(API_ENDPOINTS.userBiometricDevices, 'webauthn/register/confirm'),
+      payload,
+    );
+  }
+
+  getBiometricLoginOptions(
+    email: string,
+  ): Observable<ApiWebAuthnLoginOptionsResponse> {
+    return this.http.post<ApiWebAuthnLoginOptionsResponse>(
+      this.url(API_ENDPOINTS.userBiometricDevices, 'webauthn/login/options'),
+      { email },
+    );
+  }
+
+  verifyBiometricLogin(
+    payload: ApiWebAuthnLoginVerifyPayload,
+  ): Observable<ApiWebAuthnLoginVerifyResponse> {
+    return this.http.post<ApiWebAuthnLoginVerifyResponse>(
+      this.url(API_ENDPOINTS.userBiometricDevices, 'webauthn/login/verify'),
+      payload,
+    );
+  }
+
+  recordBiometricLoginFailure(
+    email: string,
+  ): Observable<ApiWebAuthnFailResponse> {
+    return this.http.post<ApiWebAuthnFailResponse>(
+      this.url(API_ENDPOINTS.userBiometricDevices, 'webauthn/login/fail'),
+      { email },
+    );
+  }
+
+  registerBiometricPattern(
+    payload: ApiRegisterBiometricPatternPayload,
+  ): Observable<ApiRegisterBiometricPatternResponse> {
+    return this.http.post<ApiRegisterBiometricPatternResponse>(
+      this.url(API_ENDPOINTS.userBiometricDevices, 'pattern/register'),
+      payload,
+    );
+  }
+
+  verifyBiometricPatternLogin(
+    payload: ApiVerifyBiometricPatternPayload,
+  ): Observable<ApiWebAuthnLoginVerifyResponse> {
+    return this.http.post<ApiWebAuthnLoginVerifyResponse>(
+      this.url(API_ENDPOINTS.userBiometricDevices, 'pattern/login'),
+      payload,
+    );
+  }
+
+  revokeBiometricDevice(id: string): Observable<ApiUserBiometricDevice> {
+    return this.http.patch<ApiUserBiometricDevice>(
+      this.url(API_ENDPOINTS.userBiometricDevices, `${id}/revoke`),
+      {},
     );
   }
 

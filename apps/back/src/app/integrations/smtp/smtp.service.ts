@@ -16,6 +16,11 @@ export interface SmtpConnectionVerification {
   message: string;
 }
 
+export interface OtpDeliveryResult {
+  deliveredVia: 'smtp' | 'resend' | 'dev_fallback';
+  devCode?: string;
+}
+
 @Injectable()
 export class SmtpService {
   private readonly logger = new Logger(SmtpService.name);
@@ -48,15 +53,7 @@ export class SmtpService {
     to: string,
     code: string,
     expiresMinutes = 10,
-  ): Promise<void> {
-    const config = resolveSmtpConfig();
-    if (!isSmtpConfigured(config)) {
-      throw new ServiceUnavailableException(
-        'El servicio SMTP no está configurado. Define SMTP_USER y SMTP_PASS en apps/back/.env y reinicia el backend.',
-      );
-    }
-
-    const transporter = this.createTransporter(config);
+  ): Promise<OtpDeliveryResult> {
     const subject = `Tu código de acceso a CanchApp: ${code}`;
     const text = [
       'Hola,',
@@ -82,21 +79,18 @@ export class SmtpService {
       </div>
     `;
 
-    try {
-      await transporter.sendMail({
-        from: config.from,
-        to,
-        subject,
-        text,
-        html,
-      });
-    } catch (error) {
-      const detail = error instanceof Error ? error.message : String(error);
-      this.logger.error(`Error enviando código OTP por SMTP a ${to}: ${detail}`);
-      throw new ServiceUnavailableException(
+    return this.deliverOtpEmail({
+      to,
+      code,
+      subject,
+      text,
+      html,
+      context: 'código OTP',
+      unconfiguredMessage:
+        'El servicio SMTP no está configurado. Define SMTP_USER y SMTP_PASS en apps/back/.env y reinicia el backend.',
+      failureMessage:
         'No se pudo enviar el código de verificación por SMTP. Verifica SMTP_USER y SMTP_PASS (contraseña de aplicación de Google).',
-      );
-    }
+    });
   }
 
   async sendWelcomeEmail(
@@ -200,6 +194,235 @@ export class SmtpService {
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
       this.logger.warn(`No se pudo enviar aviso de login a ${to}: ${detail}`);
+      return false;
+    }
+  }
+
+  async sendBiometricActivationCode(
+    to: string,
+    fullName: string,
+    deviceName: string,
+    code: string,
+    expiresMinutes = 10,
+  ): Promise<OtpDeliveryResult> {
+    const subject = `Confirma tu acceso biométrico en CanchApp: ${code}`;
+    const text = [
+      `Hola ${fullName},`,
+      '',
+      `Se solicitó activar el ingreso con huella/rostro desde "${deviceName}".`,
+      `Código de confirmación: ${code} (expira en ${expiresMinutes} minutos).`,
+      'Si no fuiste tú, ignora este correo y cambia tu contraseña.',
+    ].join('\n');
+    const html = `
+      <div style="font-family: Arial, sans-serif; background:#0b0f17; color:#f8fafc; padding:24px; border-radius:12px;">
+        <h2 style="color:#a3e635; margin:0 0 12px;">Activar acceso biométrico — CanchApp</h2>
+        <p style="margin:0 0 12px; color:#cbd5e1;">
+          Hola <strong>${fullName}</strong>, ingresa este código de 6 dígitos para activar tu huella o reconocimiento facial desde <strong>${deviceName}</strong>:
+        </p>
+        <div style="font-size:32px; font-weight:700; letter-spacing:8px; color:#0b0f17; background:#a3e635; display:inline-block; padding:12px 20px; border-radius:10px; margin-bottom:16px;">
+          ${code}
+        </div>
+        <p style="margin:0; font-size:13px; color:#94a3b8;">
+          El código expira en ${expiresMinutes} minutos. Si no realizaste esta solicitud, ignora este mensaje.
+        </p>
+      </div>
+    `;
+
+    return this.deliverOtpEmail({
+      to,
+      code,
+      subject,
+      text,
+      html,
+      context: 'código biométrico',
+      unconfiguredMessage:
+        'El servicio SMTP no está configurado para confirmar biometría. Define SMTP_USER y SMTP_PASS en apps/back/.env.',
+      failureMessage:
+        'No se pudo enviar el código de confirmación biométrica por SMTP.',
+    });
+  }
+
+  private async deliverOtpEmail(payload: {
+    to: string;
+    code: string;
+    subject: string;
+    text: string;
+    html: string;
+    context: string;
+    unconfiguredMessage: string;
+    failureMessage: string;
+  }): Promise<OtpDeliveryResult> {
+    const config = resolveSmtpConfig();
+
+    if (config.resendApiKey) {
+      try {
+        await this.sendViaResend(config, {
+          to: payload.to,
+          subject: payload.subject,
+          text: payload.text,
+          html: payload.html,
+        });
+        return { deliveredVia: 'resend' };
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        this.logger.warn(`Resend HTTPS falló para ${payload.to}: ${detail}`);
+        if (config.devFallback) {
+          return this.logAndReturnDevFallback(payload.to, payload.code, payload.context);
+        }
+        throw new ServiceUnavailableException(payload.failureMessage);
+      }
+    }
+
+    if (!isSmtpConfigured(config)) {
+      if (config.devFallback) {
+        return this.logAndReturnDevFallback(payload.to, payload.code, payload.context);
+      }
+      throw new ServiceUnavailableException(payload.unconfiguredMessage);
+    }
+
+    const transporter = this.createTransporter(config);
+    try {
+      await transporter.sendMail({
+        from: config.from,
+        to: payload.to,
+        subject: payload.subject,
+        text: payload.text,
+        html: payload.html,
+      });
+      return { deliveredVia: 'smtp' };
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      this.logger.error(
+        `Error enviando ${payload.context} por SMTP a ${payload.to}: ${detail}`,
+      );
+      if (config.devFallback) {
+        return this.logAndReturnDevFallback(payload.to, payload.code, payload.context);
+      }
+      throw new ServiceUnavailableException(payload.failureMessage);
+    }
+  }
+
+  private logAndReturnDevFallback(
+    to: string,
+    code: string,
+    context: string,
+  ): OtpDeliveryResult {
+    this.logger.warn(
+      `[DEV OTP FALLBACK] (${context}) Correo: ${to} | Código: ${code}`,
+    );
+    return { deliveredVia: 'dev_fallback', devCode: code };
+  }
+
+  private async sendViaResend(
+    config: SmtpConfig,
+    payload: { to: string; subject: string; text: string; html: string },
+  ): Promise<void> {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${config.resendApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: config.from,
+        to: [payload.to],
+        subject: payload.subject,
+        text: payload.text,
+        html: payload.html,
+      }),
+    });
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      throw new Error(`HTTP ${res.status} ${body}`.trim());
+    }
+  }
+
+  async sendBiometricLoginAlert(
+    to: string,
+    fullName: string,
+    deviceName: string,
+  ): Promise<boolean> {
+    const timestamp = new Date().toISOString();
+    return this.sendOptionalEmail({
+      to,
+      context: 'aviso de ingreso biométrico',
+      subject: 'Nuevo ingreso con biometría en CanchApp',
+      text: [
+        `Hola ${fullName},`,
+        '',
+        `Ingresaste con huella o reconocimiento facial desde "${deviceName}" (${timestamp}).`,
+        'Si no fuiste tú, revoca el dispositivo e ingresa usando tu código por correo.',
+      ].join('\n'),
+      html: `
+        <div style="font-family: Arial, sans-serif; background:#0b0f17; color:#f8fafc; padding:24px; border-radius:12px;">
+          <h2 style="color:#a3e635; margin:0 0 12px;">Nuevo ingreso biométrico — CanchApp</h2>
+          <p style="margin:0 0 10px; color:#cbd5e1;">
+            Hola <strong>${fullName}</strong>, registramos un acceso con huella/rostro desde <strong>${deviceName}</strong>.
+          </p>
+          <p style="margin:0; font-size:12px; color:#94a3b8;">Fecha UTC: ${timestamp}</p>
+        </div>
+      `,
+    });
+  }
+
+  async sendBiometricLockoutAlert(
+    to: string,
+    fullName: string,
+    deviceName: string,
+  ): Promise<boolean> {
+    const timestamp = new Date().toISOString();
+    return this.sendOptionalEmail({
+      to,
+      context: 'alerta de bloqueo biométrico',
+      subject: 'Alerta de seguridad: acceso biométrico bloqueado en CanchApp',
+      text: [
+        `Hola ${fullName},`,
+        '',
+        `Bloqueamos temporalmente el acceso biométrico en "${deviceName}" tras 3 intentos fallidos (${timestamp}).`,
+        'Puedes ingresar mediante código de verificación por correo o Google OAuth.',
+      ].join('\n'),
+      html: `
+        <div style="font-family: Arial, sans-serif; background:#0b0f17; color:#f8fafc; padding:24px; border-radius:12px;">
+          <h2 style="color:#ef4444; margin:0 0 12px;">Acceso biométrico bloqueado — CanchApp</h2>
+          <p style="margin:0 0 10px; color:#cbd5e1;">
+            Hola <strong>${fullName}</strong>, deshabilitamos temporalmente tu dispositivo <strong>${deviceName}</strong> tras 3 intentos fallidos.
+          </p>
+          <p style="margin:0; font-size:12px; color:#94a3b8;">Fecha UTC: ${timestamp}. Ingresa con código por correo o Google para restablecerlo.</p>
+        </div>
+      `,
+    });
+  }
+
+  private async sendOptionalEmail(payload: {
+    to: string;
+    subject: string;
+    text: string;
+    html: string;
+    context: string;
+  }): Promise<boolean> {
+    const config = resolveSmtpConfig();
+    if (!isSmtpConfigured(config)) {
+      this.logger.warn(
+        `SMTP no configurado; se omitió ${payload.context} para ${payload.to}.`,
+      );
+      return false;
+    }
+
+    const transporter = this.createTransporter(config);
+    try {
+      await transporter.sendMail({
+        from: config.from,
+        to: payload.to,
+        subject: payload.subject,
+        text: payload.text,
+        html: payload.html,
+      });
+      return true;
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      this.logger.warn(
+        `No se pudo enviar ${payload.context} a ${payload.to}: ${detail}`,
+      );
       return false;
     }
   }

@@ -87,7 +87,10 @@ export const AUTH_ERROR_MAPS = {
 export const AUTH_MESSAGES = {
   registerSuccessTitle: '¡Cuenta creada con éxito! (CA-01.7)',
   registerSuccessDetail:
-    'Revisa tu correo de bienvenida. Ya puedes iniciar sesión o explorar canchas.',
+    'Revisa tu correo de bienvenida. Inicia sesión con tu correo y contraseña.',
+  googlePrefillSuccessTitle: 'Datos cargados desde Google',
+  googlePrefillSuccessDetail:
+    'Nombre y correo completados. Ingresa tu contraseña para finalizar el registro.',
   loginSuccessTitle: 'Ingreso exitoso',
   loginSuccessDetail: 'Sesión iniciada correctamente.',
   loginInvalidTitle: 'Correo o contraseña incorrectos',
@@ -130,6 +133,7 @@ export const AUTH_LABELS = {
   fullNamePlaceholder: 'Nombre completo',
   registerPasswordPlaceholder: 'Contraseña (8-16 caracteres)',
   confirmPasswordPlaceholder: 'Confirmar contraseña',
+  registerBiometricPlaceholder: 'Registrar datos biométricos',
   roleLabel: 'Tipo de cuenta',
   forgotPassword: '¿Olvidaste tu contraseña?',
   simulateError: 'Probar error (CA-02.4)',

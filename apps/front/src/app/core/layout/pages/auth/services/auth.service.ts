@@ -26,6 +26,7 @@ import type {
   AuthBannerState,
   AuthOperationResult,
   AuthUser,
+  GooglePrefillResult,
   LoginCredentials,
   RegisterPayload,
 } from '../interfaz/auth.interfaz';
@@ -157,6 +158,7 @@ export class AuthService implements OnDestroy {
           password: payload.password,
           role: payload.role,
           auth_provider: 'email',
+          ...(payload.googleSub ? { google_sub: payload.googleSub } : {}),
         }),
       );
       this.isGuest.set(false);
@@ -192,12 +194,63 @@ export class AuthService implements OnDestroy {
     }
   }
 
+  /** Guarda el patrón biométrico 3x3 vinculado al usuario recién registrado */
+  async registerBiometricPattern(
+    userId: string,
+    pattern: string,
+  ): Promise<boolean> {
+    if (!userId.trim() || !pattern.trim()) {
+      return false;
+    }
+    try {
+      await firstValueFrom(
+        this.api.registerBiometricPattern({
+          user_id: userId,
+          pattern,
+        }),
+      );
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   /** Consulta si Google Identity Services OAuth 2.0 está configurado en el backend */
   async getGoogleOAuthConfig(): Promise<ApiGoogleOAuthConfig> {
     try {
       return await firstValueFrom(this.api.getGoogleOAuthConfig());
     } catch {
       return { enabled: false, clientId: null };
+    }
+  }
+
+  /** Extrae nombre y correo desde Google OAuth 2.0 sin registrar ni iniciar sesión */
+  async extractGoogleProfileForRegister(
+    credential: string,
+  ): Promise<GooglePrefillResult> {
+    try {
+      const profile = await firstValueFrom(
+        this.api.extractGoogleOAuthProfile({ credential }),
+      );
+      return {
+        ok: true,
+        profile,
+        banner: {
+          type: 'info',
+          title: AUTH_MESSAGES.googlePrefillSuccessTitle,
+          detail: AUTH_MESSAGES.googlePrefillSuccessDetail,
+          accentColor: AUTH_COLORS.info,
+          icon: 'pi pi-google',
+        },
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        banner: this.buildGoogleErrorBanner(
+          error,
+          AUTH_MESSAGES.googleOAuthErrorTitle,
+        ).banner,
+      };
     }
   }
 
@@ -423,6 +476,29 @@ export class AuthService implements OnDestroy {
     } catch (error) {
       return this.buildConnectionErrorBanner(error);
     }
+  }
+
+  /** Registra en sesión al usuario autenticado vía WebAuthn (Huella / Face ID) */
+  completeBiometricUserLogin(
+    apiUser: ApiUser,
+    deviceName: string,
+  ): AuthOperationResult {
+    this.isGuest.set(false);
+    this.biometricAttempts.set(0);
+    const safeUser = this.mapApiUser(apiUser);
+    this.currentUser.set(safeUser);
+
+    return {
+      ok: true,
+      user: safeUser,
+      banner: {
+        type: 'success',
+        title: AUTH_MESSAGES.biometricSuccessTitle,
+        detail: `${AUTH_MESSAGES.biometricSuccessDetail} (${deviceName})`,
+        accentColor: AUTH_COLORS.success,
+        icon: 'pi pi-shield',
+      },
+    };
   }
 
   /** Evalúa verificación biométrica real contra user-biometric-devices (HU-04, CA-04.3) */

@@ -50,6 +50,19 @@ export interface RegisterPayload {
   email: string;
   password: string;
   role: UserRole;
+  googleSub?: string;
+}
+
+export interface GooglePrefillProfile {
+  sub: string;
+  email: string;
+  fullName: string;
+}
+
+export interface GooglePrefillResult {
+  ok: boolean;
+  profile?: GooglePrefillProfile;
+  banner: AuthBannerState;
 }
 
 export interface AuthOperationResult {

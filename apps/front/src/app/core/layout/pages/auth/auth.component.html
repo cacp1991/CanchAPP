@@ -1,13 +1,17 @@
 <main class="auth-page">
   <div
     class="auth-backdrop"
-    [class.is-blurred]="showRecoveryOverlay() || showGoogleOverlay()"
+    [class.is-blurred]="
+      showRecoveryOverlay() || showGoogleOverlay() || showBiometricOverlay()
+    "
     aria-hidden="true"
   ></div>
 
   <div
     class="auth-shell"
-    [class.is-blurred]="showRecoveryOverlay() || showGoogleOverlay()"
+    [class.is-blurred]="
+      showRecoveryOverlay() || showGoogleOverlay() || showBiometricOverlay()
+    "
   >
     <header class="auth-brand">
       <h1 class="brand-title">
@@ -151,7 +155,7 @@
             [fullWidth]="true"
             [rounded]="true"
             [disabled]="authService.isBiometricBlocked()"
-            (clicked)="openModal('biometric')"
+            (clicked)="openBiometricOverlay()"
           ></app-button>
 
           <div class="auth-footer">
@@ -234,6 +238,21 @@
               [errorMap]="errorMaps.confirmPassword"
             ></app-form-field>
 
+            <button
+              type="button"
+              class="biometric-pattern-trigger"
+              [class.is-configured]="!!pendingBiometricPattern()"
+              (click)="openRegisterPatternModal()"
+            >
+              <i class="pi pi-shield" aria-hidden="true"></i>
+              <span>
+                {{
+                  registerForm.controls.biometricData.value ||
+                    labels.registerBiometricPlaceholder
+                }}
+              </span>
+            </button>
+
             @if (registerBanner(); as regBanner) {
               <app-status-banner
                 [title]="regBanner.title"
@@ -243,7 +262,9 @@
                 [bgColor]="
                   regBanner.type === 'success'
                     ? colors.successBg
-                    : colors.errorBg
+                    : regBanner.type === 'info'
+                      ? colors.biometricBg
+                      : colors.errorBg
                 "
                 [dismissible]="false"
               ></app-status-banner>
@@ -265,6 +286,15 @@
       </section>
     </div>
   </div>
+
+  <app-pattern-modal
+    [(visible)]="showBiometricOverlay"
+    [mode]="patternModalMode()"
+    [initialEmail]="loginForm.controls.email.value"
+    (patternSaved)="onPatternSaved($event)"
+    (authenticated)="onBiometricAuthenticated($event)"
+    (fallbackToEmailCode)="onBiometricFallbackToEmail($event)"
+  ></app-pattern-modal>
 
   <app-confirm-modal
     [visible]="modal().visible"

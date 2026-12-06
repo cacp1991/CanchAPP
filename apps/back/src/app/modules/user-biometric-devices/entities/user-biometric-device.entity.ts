@@ -28,6 +28,9 @@ export class UserBiometricDevice {
   @Column({ type: 'text' })
   public_key!: string;
 
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  pattern_hash!: string | null;
+
   @Column({ type: 'boolean', default: true })
   enabled!: boolean;
 

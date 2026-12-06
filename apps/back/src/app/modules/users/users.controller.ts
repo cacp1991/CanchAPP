@@ -22,6 +22,7 @@ import { User, UserRole } from './entities/user.entity';
 import {
   GoogleCodeRequestResult,
   GoogleCodeVerifyResult,
+  GoogleOAuthProfileResult,
   UsersService,
 } from './users.service';
 
@@ -57,6 +58,13 @@ export class UsersController {
     @Body() data: GoogleOAuthLoginDto,
   ): Promise<GoogleCodeVerifyResult> {
     return this.usersService.loginWithGoogleOAuth(data);
+  }
+
+  @Post('google/profile')
+  extractGoogleOAuthProfile(
+    @Body() data: GoogleOAuthLoginDto,
+  ): Promise<GoogleOAuthProfileResult> {
+    return this.usersService.extractGoogleOAuthProfile(data);
   }
 
   @Post('google/request-code')
