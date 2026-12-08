@@ -5,6 +5,7 @@ export interface SmtpConfig {
   user: string;
   pass: string;
   from: string;
+  brevoApiKey: string;
   resendApiKey: string;
   devFallback: boolean;
 }
@@ -29,6 +30,7 @@ export function resolveSmtpConfig(
   const pass = (env.SMTP_PASS ?? '').replace(/\s+/g, '');
   const configuredFrom = (env.SMTP_FROM ?? '').trim();
   const from = configuredFrom || (user ? `CanchApp <${user}>` : 'CanchApp <no-reply@canchapp.local>');
+  const brevoApiKey = (env.BREVO_API_KEY ?? '').trim();
   const resendApiKey = (env.RESEND_API_KEY ?? '').trim();
   const devFallback =
     env.NODE_ENV !== 'production' &&
@@ -41,11 +43,32 @@ export function resolveSmtpConfig(
     user,
     pass,
     from,
+    brevoApiKey,
     resendApiKey,
     devFallback,
   };
 }
 
 export function isSmtpConfigured(config: SmtpConfig): boolean {
-  return Boolean((config.host && config.user && config.pass) || config.resendApiKey);
+  return Boolean(
+    (config.host && config.user && config.pass) ||
+      config.brevoApiKey ||
+      config.resendApiKey,
+  );
+}
+
+export function parseSenderAddress(
+  from: string,
+  fallbackEmail?: string,
+): { name: string; email: string } {
+  const angleMatch = /^(.*)<([^<>]+)>$/.exec(from.trim());
+  if (angleMatch) {
+    const email = angleMatch[2].trim();
+    const name = angleMatch[1].trim().replace(/^["']|["']$/g, '') || 'CanchApp';
+    return { name, email };
+  }
+  const plainEmail = from.includes('@')
+    ? from.trim()
+    : fallbackEmail?.trim() || 'no-reply@canchapp.local';
+  return { name: 'CanchApp', email: plainEmail };
 }

@@ -279,6 +279,8 @@
                 [fullWidth]="true"
                 [rounded]="true"
                 [glow]="true"
+                [loading]="registerLoading()"
+                [disabled]="registerLoading()"
               ></app-button>
             </div>
           </form>
@@ -328,9 +330,19 @@
           <div class="google-otp-title-wrap">
             <i class="pi pi-google" aria-hidden="true"></i>
             <div>
-              <h2 class="google-otp-title">{{ labels.googleOverlayTitle }}</h2>
+              <h2 class="google-otp-title">
+                {{
+                  googleOtpMode() === 'login'
+                    ? labels.loginOtpOverlayTitle
+                    : labels.registerOtpOverlayTitle
+                }}
+              </h2>
               <p class="google-otp-subtitle">
-                {{ labels.googleOverlaySubtitle }}
+                {{
+                  googleOtpMode() === 'login'
+                    ? labels.loginOtpOverlaySubtitle
+                    : labels.registerOtpOverlaySubtitle
+                }}
               </p>
             </div>
           </div>
@@ -357,6 +369,7 @@
         @if (googleStep() === 'email') {
           <form
             class="auth-form"
+            [formGroup]="googleRequestForm"
             (ngSubmit)="onRequestGoogleCode()"
             novalidate
           >
@@ -404,6 +417,7 @@
 
           <form
             class="auth-form"
+            [formGroup]="googleVerifyForm"
             (ngSubmit)="onVerifyGoogleCode()"
             novalidate
           >
@@ -423,7 +437,9 @@
               [label]="
                 googleLoading()
                   ? labels.googleVerifyingButton
-                  : labels.googleVerifyCodeButton
+                  : googleOtpMode() === 'login'
+                    ? labels.loginOtpConfirmButton
+                    : labels.registerOtpConfirmButton
               "
               icon="pi pi-check-circle"
               [bgColor]="colors.lime"
@@ -444,14 +460,16 @@
             >
               {{ labels.googleResendCodeButton }}
             </button>
-            <button
-              type="button"
-              class="link-muted"
-              [disabled]="googleLoading()"
-              (click)="resetGoogleStepToEmail()"
-            >
-              {{ labels.googleChangeEmailButton }}
-            </button>
+            @if (googleOtpMode() !== 'register-form') {
+              <button
+                type="button"
+                class="link-muted"
+                [disabled]="googleLoading()"
+                (click)="resetGoogleStepToEmail()"
+              >
+                {{ labels.googleChangeEmailButton }}
+              </button>
+            }
           </div>
         }
       </div>
