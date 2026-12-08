@@ -52,7 +52,12 @@
       }
 
       @if (activeTab() === 'login') {
-        <form class="bio-form" (ngSubmit)="onAuthenticateSubmit()" novalidate>
+        <form
+          class="bio-form"
+          [formGroup]="loginForm"
+          (ngSubmit)="onAuthenticateSubmit()"
+          novalidate
+        >
           <app-form-field
             type="email"
             [label]="texts.emailLabel"
@@ -78,7 +83,12 @@
         </form>
       } @else {
         @if (enrollStep() === 'device') {
-          <form class="bio-form" (ngSubmit)="onEnrollSubmit()" novalidate>
+          <form
+            class="bio-form"
+            [formGroup]="enrollForm"
+            (ngSubmit)="onEnrollSubmit()"
+            novalidate
+          >
             <app-form-field
               type="email"
               [label]="texts.emailLabel"
@@ -112,7 +122,12 @@
             />
           </form>
         } @else {
-          <form class="bio-form" (ngSubmit)="onConfirmOtpSubmit()" novalidate>
+          <form
+            class="bio-form"
+            [formGroup]="otpForm"
+            (ngSubmit)="onConfirmOtpSubmit()"
+            novalidate
+          >
             <app-form-field
               type="text"
               [label]="texts.otpLabel"

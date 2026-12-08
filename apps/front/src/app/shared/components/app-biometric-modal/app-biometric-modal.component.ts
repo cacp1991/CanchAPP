@@ -7,7 +7,12 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { AppButton } from '../app-button/app-button.component';
 import { AppFormField } from '../app-form-field/app-form-field.component';
 import { AppSlotGrid } from '../app-slot-grid/app-slot-grid.component';
@@ -86,6 +91,19 @@ export class AppBiometricModal {
       Validators.required,
       Validators.pattern(APP_BIOMETRIC_MODAL_CONFIG.otpCodePattern),
     ],
+  });
+
+  readonly loginForm = new FormGroup({
+    email: this.emailControl,
+  });
+
+  readonly enrollForm = new FormGroup({
+    email: this.emailControl,
+    deviceName: this.deviceNameControl,
+  });
+
+  readonly otpForm = new FormGroup({
+    code: this.otpCodeControl,
   });
 
   constructor() {

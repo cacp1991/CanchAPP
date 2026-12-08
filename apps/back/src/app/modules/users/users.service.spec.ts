@@ -183,10 +183,12 @@ describe('UsersService', () => {
     const locked = await service.recordFailedLogin('uuid-1');
     expect(locked.failed_login_attempts).toBe(5);
     expect(locked.locked_until).toBeInstanceOf(Date);
+    expect(smtpMock.sendWelcomeEmail).not.toHaveBeenCalled();
 
     const reset = await service.resetLockout('uuid-1');
     expect(reset.failed_login_attempts).toBe(0);
     expect(reset.locked_until).toBeNull();
+    expect(smtpMock.sendWelcomeEmail).not.toHaveBeenCalled();
 
     await service.update('uuid-1', {
       full_name: 'Laura Updated',
@@ -204,9 +206,9 @@ describe('UsersService', () => {
     } as User;
     repo.findOneBy.mockResolvedValue(baseUser);
 
-    await expect(
-      service.update('uuid-1', { full_name: 'x' }),
-    ).rejects.toThrow(BadRequestException);
+    await expect(service.update('uuid-1', { full_name: 'x' })).rejects.toThrow(
+      BadRequestException,
+    );
     await expect(
       service.update('uuid-1', { email: 'invalid' }),
     ).rejects.toThrow(BadRequestException);
@@ -239,7 +241,10 @@ describe('UsersService', () => {
       created_at: new Date(),
       updated_at: new Date(),
     } as User);
-    await service.login({ email: 'carlos@canchapp.co', password: 'CanchApp2026' });
+    await service.login({
+      email: 'carlos@canchapp.co',
+      password: 'CanchApp2026',
+    });
     expect(smtpMock.sendLoginAlertEmail).toHaveBeenCalledWith(
       'carlos@canchapp.co',
       'Carlos',
@@ -456,5 +461,77 @@ describe('UsersService', () => {
     });
     expect(repo.create).not.toHaveBeenCalled();
     expect(repo.save).not.toHaveBeenCalled();
+  });
+
+  it('enforces registration vs login checks for SMTP OTP purpose flows', async () => {
+    // Login with unregistered email must fail with "Debes registrarte primero" without sending email
+    repo.findOneBy.mockResolvedValueOnce(null);
+    await expect(
+      service.requestGoogleCode({
+        email: 'unregistered@gmail.com',
+        purpose: 'login',
+      }),
+    ).rejects.toThrow(NotFoundException);
+    expect(smtpMock.sendGoogleVerificationCode).not.toHaveBeenCalled();
+
+    // Register with existing email must fail with ConflictException without sending email
+    repo.findOneBy.mockResolvedValueOnce({
+      id: 'existing-1',
+      email: 'already@gmail.com',
+    } as User);
+    await expect(
+      service.requestGoogleCode({
+        email: 'already@gmail.com',
+        purpose: 'register',
+      }),
+    ).rejects.toThrow(ConflictException);
+    expect(smtpMock.sendGoogleVerificationCode).not.toHaveBeenCalled();
+
+    // Register new email with password via OTP creates user in DB
+    repo.findOneBy.mockResolvedValue(null);
+    await service.requestGoogleCode({
+      email: 'new.smtp@gmail.com',
+      full_name: 'Nuevo SMTP',
+      purpose: 'register',
+    });
+    const regCode = smtpMock.sendGoogleVerificationCode.mock.calls[0][1];
+    const registered = await service.verifyGoogleCode({
+      email: 'new.smtp@gmail.com',
+      code: regCode,
+      full_name: 'Nuevo SMTP',
+      purpose: 'register',
+      password: 'Password1',
+      role: 'deportista',
+    });
+    expect(registered.isNewUser).toBe(true);
+    expect(registered.user.auth_provider).toBe('email');
+    expect(registered.user.password_hash).toBeNull();
+    expect(smtpMock.sendWelcomeEmail).toHaveBeenCalled();
+
+    // Login with registered email succeeds
+    const existingUser = {
+      id: 'u-reg-1',
+      full_name: 'Nuevo SMTP',
+      email: 'new.smtp@gmail.com',
+      password_hash: 'hashed',
+      role: 'deportista',
+      auth_provider: 'email',
+      google_sub: null,
+    } as User;
+    repo.findOneBy.mockResolvedValueOnce(existingUser);
+    await service.requestGoogleCode({
+      email: 'new.smtp@gmail.com',
+      purpose: 'login',
+    });
+    const loginCode = smtpMock.sendGoogleVerificationCode.mock.calls[1][1];
+    repo.findOneBy.mockResolvedValueOnce(existingUser);
+    const logged = await service.verifyGoogleCode({
+      email: 'new.smtp@gmail.com',
+      code: loginCode,
+      purpose: 'login',
+    });
+    expect(logged.isNewUser).toBe(false);
+    expect(logged.user.password_hash).toBeNull();
+    expect(smtpMock.sendLoginAlertEmail).toHaveBeenCalled();
   });
 });

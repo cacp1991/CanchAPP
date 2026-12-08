@@ -45,9 +45,12 @@ export interface ApiLoginPayload {
   password: string;
 }
 
+export type ApiEmailCodePurpose = 'login' | 'register';
+
 export interface ApiGoogleCodeRequestPayload {
   email: string;
   full_name?: string;
+  purpose?: ApiEmailCodePurpose;
 }
 
 export interface ApiGoogleCodeRequestResponse {
@@ -62,6 +65,10 @@ export interface ApiGoogleCodeVerifyPayload {
   email: string;
   code: string;
   full_name?: string;
+  purpose?: ApiEmailCodePurpose;
+  password?: string;
+  role?: ApiUserRole;
+  google_sub?: string;
 }
 
 export interface ApiGoogleCodeVerifyResponse {

@@ -44,6 +44,8 @@ import type {
   AuthModalState,
   AuthTab,
   GoogleAuthStep,
+  GoogleOtpMode,
+  RegisterPayload,
   UserRole,
 } from './interfaz/auth.interfaz';
 import { AuthService } from './services/auth.service';
@@ -88,6 +90,7 @@ export class AuthComponent implements OnInit {
   readonly activeTab = signal<AuthTab>('login');
   readonly banner = signal<AuthBannerState | null>(null);
   readonly registerBanner = signal<AuthBannerState | null>(null);
+  readonly registerLoading = signal<boolean>(false);
   readonly showValidationsDemo = signal<boolean>(false);
   readonly showRequiredBanner = signal<boolean>(false);
   readonly modal = signal<AuthModalState>(AUTH_MODAL_DEFAULTS);
@@ -97,6 +100,7 @@ export class AuthComponent implements OnInit {
   readonly patternModalMode = signal<PatternModalMode>('login');
   readonly pendingBiometricPattern = signal<string | null>(null);
   readonly googleStep = signal<GoogleAuthStep>('email');
+  readonly googleOtpMode = signal<GoogleOtpMode>('login');
   readonly googleLoading = signal<boolean>(false);
   readonly googleBanner = signal<AuthBannerState | null>(null);
   readonly googleOAuthReady = signal<boolean>(false);
@@ -105,6 +109,9 @@ export class AuthComponent implements OnInit {
     sub: string;
     email: string;
   } | null>(null);
+  private readonly pendingRegisterSubmission = signal<RegisterPayload | null>(
+    null,
+  );
   readonly googleBtnHost =
     viewChild<ElementRef<HTMLDivElement>>('googleBtnHost');
 
@@ -154,6 +161,15 @@ export class AuthComponent implements OnInit {
       Validators.required,
       Validators.pattern(AUTH_PATTERNS.googleCode),
     ],
+  });
+
+  readonly googleRequestForm = new FormGroup({
+    email: this.googleEmailControl,
+    fullName: this.googleNameControl,
+  });
+
+  readonly googleVerifyForm = new FormGroup({
+    code: this.googleCodeControl,
   });
 
   readonly loginForm = new FormGroup({
@@ -260,41 +276,44 @@ export class AuthComponent implements OnInit {
     const { fullName, email, password, role } = this.registerForm.getRawValue();
     const normalizedEmail = email.trim().toLowerCase();
     const pending = this.pendingGoogleProfile();
-    const result = await this.authService.register({
-      fullName,
-      email,
+    const registerPayload: RegisterPayload = {
+      fullName: fullName.trim(),
+      email: normalizedEmail,
       password,
       role,
       googleSub:
         pending && pending.email === normalizedEmail ? pending.sub : undefined,
-    });
+    };
+
     this.showValidationsDemo.set(false);
     this.showRequiredBanner.set(false);
-    if (!result.ok) {
-      this.registerBanner.set(result.banner);
+    this.registerBanner.set(null);
+    this.pendingRegisterSubmission.set(registerPayload);
+
+    this.registerLoading.set(true);
+    let codeResult: Awaited<ReturnType<AuthService['requestGoogleCode']>>;
+    try {
+      codeResult = await this.authService.requestGoogleCode(
+        normalizedEmail,
+        registerPayload.fullName,
+        'register',
+      );
+    } finally {
+      this.registerLoading.set(false);
+    }
+    if (!codeResult.ok) {
+      this.pendingRegisterSubmission.set(null);
+      this.registerBanner.set(codeResult.banner);
       return;
     }
 
-    const pattern = this.pendingBiometricPattern();
-    if (pattern && result.user?.id) {
-      await this.authService.registerBiometricPattern(result.user.id, pattern);
-    }
-
-    this.pendingBiometricPattern.set(null);
-    this.pendingGoogleProfile.set(null);
-    this.registerForm.reset({
-      fullName: '',
-      email: '',
-      password: '',
-      confirmPassword: '',
-      biometricData: '',
-      role: 'deportista',
-    });
-    this.registerBanner.set(null);
-    this.loginForm.controls.email.setValue(normalizedEmail);
-    this.loginForm.controls.password.reset('');
-    this.activeTab.set('login');
-    this.banner.set(result.banner);
+    this.googleOtpMode.set('register-form');
+    this.googleEmailControl.setValue(normalizedEmail);
+    this.googleNameControl.setValue(registerPayload.fullName);
+    this.googleCodeControl.reset('');
+    this.googleBanner.set(codeResult.banner);
+    this.googleStep.set('code');
+    this.showGoogleOverlay.set(true);
   }
 
   onSimulateError(): void {
@@ -318,9 +337,23 @@ export class AuthComponent implements OnInit {
   }
 
   openGoogleOverlay(): void {
-    const typedLoginEmail = this.loginForm.controls.email.value.trim();
-    if (typedLoginEmail) {
-      this.googleEmailControl.setValue(typedLoginEmail);
+    const isRegister = this.activeTab() === 'register';
+    this.googleOtpMode.set(isRegister ? 'register-smtp' : 'login');
+    this.pendingRegisterSubmission.set(null);
+
+    const typedEmail = (
+      isRegister
+        ? this.registerForm.controls.email.value
+        : this.loginForm.controls.email.value
+    ).trim();
+    const typedName = isRegister
+      ? this.registerForm.controls.fullName.value.trim()
+      : '';
+    if (typedEmail) {
+      this.googleEmailControl.setValue(typedEmail);
+    }
+    if (typedName) {
+      this.googleNameControl.setValue(typedName);
     }
     this.googleCodeControl.reset('');
     this.googleBanner.set(null);
@@ -331,6 +364,7 @@ export class AuthComponent implements OnInit {
   closeGoogleOverlay(): void {
     this.showGoogleOverlay.set(false);
     this.googleLoading.set(false);
+    this.pendingRegisterSubmission.set(null);
   }
 
   closeOverlays(): void {
@@ -389,10 +423,12 @@ export class AuthComponent implements OnInit {
       return;
     }
 
+    const purpose = this.googleOtpMode() === 'login' ? 'login' : 'register';
     this.googleLoading.set(true);
     const result = await this.authService.requestGoogleCode(
       this.googleEmailControl.value,
       this.googleNameControl.value,
+      purpose,
     );
     this.googleLoading.set(false);
     this.googleBanner.set(result.banner);
@@ -409,16 +445,62 @@ export class AuthComponent implements OnInit {
       return;
     }
 
+    const mode = this.googleOtpMode();
+    const purpose = mode === 'login' ? 'login' : 'register';
+    const pendingReg =
+      mode === 'register-form' ? this.pendingRegisterSubmission() : null;
+
     this.googleLoading.set(true);
     const result = await this.authService.verifyGoogleCode(
       this.googleEmailControl.value,
       this.googleCodeControl.value,
-      this.googleNameControl.value,
+      pendingReg?.fullName ?? this.googleNameControl.value,
+      {
+        purpose,
+        password: pendingReg?.password,
+        role: pendingReg?.role,
+        googleSub: pendingReg?.googleSub,
+      },
     );
     this.googleLoading.set(false);
 
     if (!result.ok) {
       this.googleBanner.set(result.banner);
+      return;
+    }
+
+    if (purpose === 'register') {
+      const pattern = this.pendingBiometricPattern();
+      if (pattern && result.user?.id) {
+        await this.authService.registerBiometricPattern(
+          result.user.id,
+          pattern,
+        );
+      }
+
+      const registeredEmail = (
+        result.user?.email ?? this.googleEmailControl.value
+      )
+        .trim()
+        .toLowerCase();
+
+      this.pendingBiometricPattern.set(null);
+      this.pendingGoogleProfile.set(null);
+      this.pendingRegisterSubmission.set(null);
+      this.registerForm.reset({
+        fullName: '',
+        email: '',
+        password: '',
+        confirmPassword: '',
+        biometricData: '',
+        role: 'deportista',
+      });
+      this.registerBanner.set(null);
+      this.closeGoogleOverlay();
+      this.loginForm.controls.email.setValue(registeredEmail);
+      this.loginForm.controls.password.reset('');
+      this.activeTab.set('login');
+      this.banner.set(result.banner);
       return;
     }
 

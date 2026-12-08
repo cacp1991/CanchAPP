@@ -13,6 +13,7 @@ import type {
 } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import type {
+  ApiEmailCodePurpose,
   ApiGoogleOAuthConfig,
   ApiUser,
 } from '../../../../../core/api/interfaz/api.interfaz';
@@ -29,6 +30,7 @@ import type {
   GooglePrefillResult,
   LoginCredentials,
   RegisterPayload,
+  UserRole,
 } from '../interfaz/auth.interfaz';
 
 /**
@@ -287,10 +289,11 @@ export class AuthService implements OnDestroy {
     }
   }
 
-  /** Solicita un código de 6 dígitos por SMTP para validar el correo Google */
+  /** Solicita un código de 6 dígitos por SMTP para validar registro o login */
   async requestGoogleCode(
     emailInput?: string,
     fullNameInput?: string,
+    purpose?: ApiEmailCodePurpose,
   ): Promise<AuthOperationResult> {
     const email = (emailInput ?? '').trim().toLowerCase();
     if (!email) {
@@ -311,6 +314,7 @@ export class AuthService implements OnDestroy {
         this.api.requestGoogleCode({
           email,
           full_name: fullNameInput?.trim() || undefined,
+          ...(purpose ? { purpose } : {}),
         }),
       );
       return {
@@ -324,18 +328,25 @@ export class AuthService implements OnDestroy {
         },
       };
     } catch (error) {
-      return this.buildGoogleErrorBanner(
-        error,
-        AUTH_MESSAGES.googleSmtpErrorTitle,
-      );
+      const title =
+        error instanceof HttpErrorResponse && error.status === 404
+          ? AUTH_MESSAGES.googleNotRegisteredTitle
+          : AUTH_MESSAGES.googleSmtpErrorTitle;
+      return this.buildGoogleErrorBanner(error, title);
     }
   }
 
-  /** Verifica el código de 6 dígitos recibido y autentica o registra al usuario Google */
+  /** Verifica el código de 6 dígitos recibido y autentica o registra al usuario */
   async verifyGoogleCode(
     emailInput: string,
     codeInput: string,
     fullNameInput?: string,
+    options?: {
+      purpose?: ApiEmailCodePurpose;
+      password?: string;
+      role?: UserRole;
+      googleSub?: string;
+    },
   ): Promise<AuthOperationResult> {
     const email = emailInput.trim().toLowerCase();
     const code = codeInput.trim();
@@ -358,30 +369,40 @@ export class AuthService implements OnDestroy {
           email,
           code,
           full_name: fullNameInput?.trim() || undefined,
+          ...(options?.purpose ? { purpose: options.purpose } : {}),
+          ...(options?.password ? { password: options.password } : {}),
+          ...(options?.role ? { role: options.role } : {}),
+          ...(options?.googleSub ? { google_sub: options.googleSub } : {}),
         }),
       );
       this.isGuest.set(false);
       const safeUser = this.mapApiUser(response.user);
       this.currentUser.set(safeUser);
 
+      const isRegister = options?.purpose === 'register';
       return {
         ok: true,
         user: safeUser,
         banner: {
           type: 'success',
-          title: AUTH_MESSAGES.googleSuccessTitle,
-          detail: response.isNewUser
-            ? `Cuenta Google registrada (${safeUser.email}). Revisa tu correo de bienvenida.`
-            : `${AUTH_MESSAGES.googleSuccessDetail} (${safeUser.email})`,
+          title: isRegister
+            ? AUTH_MESSAGES.registerSuccessTitle
+            : AUTH_MESSAGES.googleSuccessTitle,
+          detail: isRegister
+            ? AUTH_MESSAGES.registerSuccessDetail
+            : response.isNewUser
+              ? `Cuenta registrada (${safeUser.email}). Revisa tu correo de bienvenida.`
+              : `${AUTH_MESSAGES.googleSuccessDetail} (${safeUser.email})`,
           accentColor: AUTH_COLORS.success,
           icon: 'pi pi-check-circle',
         },
       };
     } catch (error) {
-      return this.buildGoogleErrorBanner(
-        error,
-        AUTH_MESSAGES.googleCodeInvalidTitle,
-      );
+      const title =
+        error instanceof HttpErrorResponse && error.status === 404
+          ? AUTH_MESSAGES.googleNotRegisteredTitle
+          : AUTH_MESSAGES.googleCodeInvalidTitle;
+      return this.buildGoogleErrorBanner(error, title);
     }
   }
 
