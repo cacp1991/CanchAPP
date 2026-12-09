@@ -2,7 +2,9 @@ import { fakerES as faker } from '@faker-js/faker';
 import {
   BadRequestException,
   Injectable,
+  Logger,
   OnApplicationBootstrap,
+  OnModuleDestroy,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -231,6 +233,10 @@ export const COLOMBIA_TERRITORY_ANCHORS: DemoTerritoryAnchor[] = [
   },
 ];
 
+export const BACKGROUND_TOURNAMENT_INTERVALS_MINUTES = [
+  5, 15, 30, 120,
+] as const;
+
 const SKILL_LEVELS: OpenMatchSkillLevel[] = [
   'Recreativo',
   'Intermedio',
@@ -246,7 +252,12 @@ const VENUE_PREFIXES = [
 ];
 
 @Injectable()
-export class DemoSeedService implements OnApplicationBootstrap {
+export class DemoSeedService
+  implements OnApplicationBootstrap, OnModuleDestroy
+{
+  private readonly logger = new Logger(DemoSeedService.name);
+  private backgroundTimer: ReturnType<typeof setTimeout> | null = null;
+
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
@@ -271,6 +282,110 @@ export class DemoSeedService implements OnApplicationBootstrap {
       await this.seedDemoCatalog({ forceMore: false });
     } catch {
       // Evita bloquear arranque si Postgres aún está iniciando
+    }
+    if (!process.env['VITEST'] && process.env['NODE_ENV'] !== 'test') {
+      this.scheduleNextTournamentSimulation();
+    }
+  }
+
+  onModuleDestroy(): void {
+    if (this.backgroundTimer) {
+      clearTimeout(this.backgroundTimer);
+      this.backgroundTimer = null;
+    }
+  }
+
+  pickRandomIntervalMinutes(): number {
+    return faker.helpers.arrayElement([
+      ...BACKGROUND_TOURNAMENT_INTERVALS_MINUTES,
+    ]);
+  }
+
+  scheduleNextTournamentSimulation(): number {
+    if (this.backgroundTimer) {
+      clearTimeout(this.backgroundTimer);
+      this.backgroundTimer = null;
+    }
+
+    const intervalMinutes = this.pickRandomIntervalMinutes();
+    this.backgroundTimer = setTimeout(() => {
+      void this.executeScheduledTournamentTick();
+    }, intervalMinutes * 60_000);
+
+    if (typeof this.backgroundTimer.unref === 'function') {
+      this.backgroundTimer.unref();
+    }
+
+    return intervalMinutes;
+  }
+
+  private async executeScheduledTournamentTick(): Promise<void> {
+    await this.runBackgroundTournamentSimulation();
+    this.scheduleNextTournamentSimulation();
+  }
+
+  async runBackgroundTournamentSimulation(): Promise<Tournament | null> {
+    try {
+      const disciplines = await this.ensureDisciplines();
+      const organizer = await this.ensureOrganizerUser();
+      const venues = await this.venueRepository.find({ take: 20 });
+
+      const discipline = faker.helpers.arrayElement(disciplines);
+      const venue =
+        venues.length > 0 ? faker.helpers.arrayElement(venues) : null;
+
+      if (!venue) {
+        const anchor = faker.helpers.arrayElement(COLOMBIA_TERRITORY_ANCHORS);
+        const jitterLat = Number(
+          (
+            anchor.lat + faker.number.float({ min: -0.015, max: 0.015 })
+          ).toFixed(6),
+        );
+        const jitterLng = Number(
+          (
+            anchor.lng + faker.number.float({ min: -0.015, max: 0.015 })
+          ).toFixed(6),
+        );
+        const bundle = await this.createBundleAtCoordinates(
+          organizer.id,
+          discipline,
+          anchor,
+          jitterLat,
+          jitterLng,
+          1,
+        );
+        return bundle?.tournament ?? null;
+      }
+
+      const tournamentDate = new Date();
+      tournamentDate.setDate(
+        tournamentDate.getDate() + faker.number.int({ min: 7, max: 45 }),
+      );
+      const maxSlots = faker.helpers.arrayElement([8, 16, 24, 32]);
+      const slotsRemaining = faker.number.int({ min: 2, max: maxSlots });
+      const tag = faker.string.alphanumeric({ length: 4, casing: 'upper' });
+
+      return await this.tournamentRepository.save(
+        this.tournamentRepository.create({
+          created_by_admin_id: organizer.id,
+          venue_id: venue.id,
+          discipline_id: discipline.id,
+          name: `Copa ${venue.city} ${discipline.name} ${tag}`.slice(0, 118),
+          event_date: tournamentDate.toISOString().slice(0, 10),
+          prize_cop: faker.number.int({ min: 8, max: 60 }) * 100000,
+          max_slots: maxSlots,
+          slots_remaining: slotsRemaining,
+          status: 'Abierto',
+          image_url: discipline.image_url,
+        }),
+      );
+    } catch (error) {
+      this.logger.warn(
+        `Error en simulación automática de torneos: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+      return null;
     }
   }
 

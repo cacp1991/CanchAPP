@@ -207,18 +207,6 @@ export class ComponentsTournaments {
     this.selectedMapPoint.set(coords);
   }
 
-  async onSimulateMore(): Promise<void> {
-    if (this.simulating()) return;
-    this.simulating.set(true);
-    try {
-      const res = await this.service.generateMoreTournaments();
-      this.tournaments.set(res.tournaments);
-      this.banner.set(res.banner);
-    } finally {
-      this.simulating.set(false);
-    }
-  }
-
   dismissBanner(): void {
     this.banner.set(null);
   }

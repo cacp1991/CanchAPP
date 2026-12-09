@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { API_BASE_URL, API_ENDPOINTS } from '../consts/api.const';
 import type {
   ApiBootstrapPointPayload,
@@ -67,6 +67,12 @@ import type {
 /**
  * Cliente HTTP unificado para consumir los 13 módulos del backend NestJS + TypeORM.
  */
+/** Elimina de la vista cualquier sufijo técnico a partir de `#` en nombres de clubes. */
+export function formatClubDisplayName(name: string): string {
+  const hashIndex = name.indexOf('#');
+  return (hashIndex === -1 ? name : name.slice(0, hashIndex)).trim();
+}
+
 @Injectable({ providedIn: 'root' })
 export class CanchappApiService {
   private readonly http = inject(HttpClient);
@@ -297,9 +303,15 @@ export class CanchappApiService {
     swLng?: number;
   }): Observable<ApiVenue[]> {
     const params = this.buildVenueParams(filters);
-    return this.http.get<ApiVenue[]>(this.url(API_ENDPOINTS.venues), {
-      params,
-    });
+    return this.http
+      .get<ApiVenue[]>(this.url(API_ENDPOINTS.venues), {
+        params,
+      })
+      .pipe(
+        map((venues) =>
+          venues.map((v) => ({ ...v, name: formatClubDisplayName(v.name) })),
+        ),
+      );
   }
 
   getVenuesForMap(filters?: {
@@ -314,10 +326,15 @@ export class CanchappApiService {
     swLng?: number;
   }): Observable<ApiVenueMapItem[]> {
     const params = this.buildVenueParams(filters);
-    return this.http.get<ApiVenueMapItem[]>(
-      this.url(API_ENDPOINTS.venues, 'map'),
-      { params },
-    );
+    return this.http
+      .get<ApiVenueMapItem[]>(this.url(API_ENDPOINTS.venues, 'map'), {
+        params,
+      })
+      .pipe(
+        map((venues) =>
+          venues.map((v) => ({ ...v, name: formatClubDisplayName(v.name) })),
+        ),
+      );
   }
 
   getMapConfig(): Observable<ApiMapConfig> {
@@ -327,16 +344,28 @@ export class CanchappApiService {
   }
 
   createVenue(payload: ApiCreateVenuePayload): Observable<ApiVenue> {
-    return this.http.post<ApiVenue>(this.url(API_ENDPOINTS.venues), payload);
+    return this.http
+      .post<ApiVenue>(this.url(API_ENDPOINTS.venues), payload)
+      .pipe(map((v) => ({ ...v, name: formatClubDisplayName(v.name) })));
   }
 
   createVenueWithCourt(
     payload: ApiCreateVenueWithCourtPayload,
   ): Observable<ApiCreateVenueWithCourtResponse> {
-    return this.http.post<ApiCreateVenueWithCourtResponse>(
-      this.url(API_ENDPOINTS.venues, 'with-court'),
-      payload,
-    );
+    return this.http
+      .post<ApiCreateVenueWithCourtResponse>(
+        this.url(API_ENDPOINTS.venues, 'with-court'),
+        payload,
+      )
+      .pipe(
+        map((res) => ({
+          ...res,
+          venue: {
+            ...res.venue,
+            name: formatClubDisplayName(res.venue.name),
+          },
+        })),
+      );
   }
 
   // --- 5b. User locations ---
@@ -629,9 +658,19 @@ export class CanchappApiService {
   bootstrapMapPoint(
     payload: ApiBootstrapPointPayload,
   ): Observable<ApiBootstrapPointResponse> {
-    return this.http.post<ApiBootstrapPointResponse>(
-      this.url(API_ENDPOINTS.demoSeed, 'point'),
-      payload,
-    );
+    return this.http
+      .post<ApiBootstrapPointResponse>(
+        this.url(API_ENDPOINTS.demoSeed, 'point'),
+        payload,
+      )
+      .pipe(
+        map((res) => ({
+          ...res,
+          venue: {
+            ...res.venue,
+            name: formatClubDisplayName(res.venue.name),
+          },
+        })),
+      );
   }
 }

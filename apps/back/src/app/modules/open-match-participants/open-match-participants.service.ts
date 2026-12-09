@@ -64,13 +64,13 @@ export class OpenMatchParticipantsService {
     });
     if (existing) {
       throw new ConflictException(
-        'El jugador ya se encuentra unido a este partido (CA-13.3)',
+        'El jugador ya se encuentra unido a este partido',
       );
     }
 
     if (match.status === 'Cancelado' || match.slots_remaining <= 0) {
       throw new BadRequestException(
-        'El partido no tiene cupos disponibles o está cancelado (CA-13.4)',
+        'El partido no tiene cupos disponibles o está cancelado',
       );
     }
 
