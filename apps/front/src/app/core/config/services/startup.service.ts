@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { API_BASE_URL } from '../../api/consts/api.const';
 import { STARTUP_CONFIG } from '../consts/startup.const';
+import { RuntimeConfigService } from './runtime-config.service';
 
 /**
  * Despierta el backend antes de activar las rutas de la aplicación.
@@ -12,8 +13,17 @@ import { STARTUP_CONFIG } from '../consts/startup.const';
  */
 @Injectable({ providedIn: 'root' })
 export class StartupService {
-  private readonly apiBaseUrl = inject(API_BASE_URL);
+  private readonly runtimeConfig = inject(RuntimeConfigService, {
+    optional: true,
+  });
+  private readonly fallbackApiBaseUrl = inject(API_BASE_URL);
   private readyPromise: Promise<boolean> | null = null;
+
+  private get apiBaseUrl(): string {
+    return this.runtimeConfig?.isLoaded
+      ? this.runtimeConfig.apiBaseUrl
+      : this.fallbackApiBaseUrl;
+  }
 
   /** URL absoluta o relativa del endpoint de salud. */
   get healthUrl(): string {
@@ -58,7 +68,17 @@ export class StartupService {
         cache: 'no-store',
         signal: controller.signal,
       });
-      return response.ok;
+      if (!response.ok) {
+        return false;
+      }
+      const contentType = response.headers?.get?.('content-type') ?? '';
+      if (
+        contentType &&
+        !contentType.toLowerCase().includes('application/json')
+      ) {
+        return false;
+      }
+      return true;
     } catch {
       return false;
     } finally {

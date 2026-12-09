@@ -17,12 +17,14 @@ describe('RuntimeConfigService', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     const service = new RuntimeConfigService();
+    expect(service.isLoaded).toBe(false);
     await service.load();
 
     expect(fetchMock).toHaveBeenCalledWith('/runtime-config.json', {
       cache: 'no-store',
     });
     expect(service.apiBaseUrl).toBe('https://api.canchapp.dev/api');
+    expect(service.isLoaded).toBe(true);
   });
 
   it('keeps the default when the file is missing or invalid', async () => {
@@ -36,6 +38,7 @@ describe('RuntimeConfigService', () => {
     const missing = new RuntimeConfigService();
     await missing.load();
     expect(missing.apiBaseUrl).toBe('/api');
+    expect(missing.isLoaded).toBe(false);
 
     vi.stubGlobal(
       'fetch',
@@ -47,6 +50,7 @@ describe('RuntimeConfigService', () => {
     const invalid = new RuntimeConfigService();
     await invalid.load();
     expect(invalid.apiBaseUrl).toBe('/api');
+    expect(invalid.isLoaded).toBe(false);
   });
 
   it('keeps the default when fetch fails', async () => {
@@ -56,6 +60,7 @@ describe('RuntimeConfigService', () => {
     await service.load();
 
     expect(service.apiBaseUrl).toBe('/api');
+    expect(service.isLoaded).toBe(false);
   });
 
   it('normalizes supported API base URLs', () => {

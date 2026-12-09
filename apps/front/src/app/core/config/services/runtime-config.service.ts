@@ -14,9 +14,14 @@ import type { RuntimeConfig } from '../interfaz/runtime-config.interfaz';
 @Injectable({ providedIn: 'root' })
 export class RuntimeConfigService {
   private apiBaseUrlValue = DEFAULT_API_BASE_URL;
+  private loaded = false;
 
   get apiBaseUrl(): string {
     return this.apiBaseUrlValue;
+  }
+
+  get isLoaded(): boolean {
+    return this.loaded;
   }
 
   async load(): Promise<void> {
@@ -35,7 +40,16 @@ export class RuntimeConfigService {
         return;
       }
 
-      this.apiBaseUrlValue = normalizeApiBaseUrl(payload.apiBaseUrl);
+      const trimmed = payload.apiBaseUrl.trim().replace(/\/+$/, '');
+      const isValid =
+        trimmed.length > 0 &&
+        (trimmed.startsWith('/') || /^https?:\/\//i.test(trimmed));
+      if (!isValid) {
+        return;
+      }
+
+      this.apiBaseUrlValue = trimmed;
+      this.loaded = true;
     } catch {
       // Sin configuración remota, la app sigue usando `/api`.
     }
