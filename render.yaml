@@ -7,7 +7,7 @@ services:
     branch: stg
     rootDir: .
     autoDeploy: true
-    buildCommand: npm ci --include=dev && npx nx build back
+    buildCommand: npm ci && npx nx build back
     startCommand: node dist/apps/back/main.js
     healthCheckPath: /api/health
     envVars:
