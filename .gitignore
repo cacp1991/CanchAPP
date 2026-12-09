@@ -64,3 +64,5 @@ Thumbs.db
 .angular
 
 __screenshots__/
+.vercel
+.env*

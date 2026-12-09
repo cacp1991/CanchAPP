@@ -6,7 +6,7 @@
   "outputDirectory": "dist/apps/front/browser",
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ],
