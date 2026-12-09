@@ -256,13 +256,11 @@ export class VenuesService {
     }
     validateCoordinates(Number(data.latitude), Number(data.longitude));
     if (Number(data.hourly_rate_cop) <= 0) {
-      throw new BadRequestException(
-        'La tarifa por hora debe ser mayor a cero (CA-15.2)',
-      );
+      throw new BadRequestException('La tarifa por hora debe ser mayor a cero');
     }
     if (data.open_time >= data.close_time) {
       throw new BadRequestException(
-        'La hora de apertura debe ser menor que la hora de cierre (CA-15.1)',
+        'La hora de apertura debe ser menor que la hora de cierre',
       );
     }
 
@@ -300,7 +298,7 @@ export class VenuesService {
       });
       if (dupCourt) {
         throw new ConflictException(
-          `Ya existe una cancha llamada "${courtName}" en la sede seleccionada (CA-15.3)`,
+          `Ya existe una cancha llamada "${courtName}" en la sede seleccionada`,
         );
       }
 

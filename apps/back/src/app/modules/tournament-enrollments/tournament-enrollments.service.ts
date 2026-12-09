@@ -66,14 +66,12 @@ export class TournamentEnrollmentsService {
       user_id: data.user_id,
     });
     if (existing) {
-      throw new ConflictException(
-        'El jugador ya está inscrito en este torneo (CA-14.3)',
-      );
+      throw new ConflictException('El jugador ya está inscrito en este torneo');
     }
 
     if (tournament.status !== 'Abierto' || tournament.slots_remaining <= 0) {
       throw new BadRequestException(
-        'El torneo está cerrado o no tiene cupos disponibles (CA-14.4)',
+        'El torneo está cerrado o no tiene cupos disponibles',
       );
     }
 

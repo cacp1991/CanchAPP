@@ -4,6 +4,7 @@
       <span
         class="engine-badge"
         [class.live]="mapboxActive() || leafletActive()"
+        hidden
       >
         <i class="pi pi-map" aria-hidden="true"></i>
         {{ activeEngineBadge() }}

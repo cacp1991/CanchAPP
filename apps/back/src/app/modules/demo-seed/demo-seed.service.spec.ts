@@ -1,6 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DemoSeedService, PROJECT_DISCIPLINES } from './demo-seed.service';
+import {
+  BACKGROUND_TOURNAMENT_INTERVALS_MINUTES,
+  DemoSeedService,
+  PROJECT_DISCIPLINES,
+} from './demo-seed.service';
 
 function makeRepoMock(initialCount = 0) {
   let seq = 1;
@@ -100,5 +104,51 @@ describe('DemoSeedService (Faker catalog & map-point bootstrap)', () => {
     expect(result.openMatch.court_id).toBe(result.court.id);
     expect(result.tournament.venue_id).toBe(result.venue.id);
     expect(result.reservation.court_id).toBe(result.court.id);
+  });
+
+  it('schedules background tournament simulation at random 5/15/30/120-minute intervals and creates tournaments silently', async () => {
+    vi.useFakeTimers();
+    try {
+      venueRepo.find.mockResolvedValue([
+        {
+          id: 'venue-1',
+          city: 'Medellín',
+        },
+      ]);
+
+      const firstMinutes = service.scheduleNextTournamentSimulation();
+      expect(BACKGROUND_TOURNAMENT_INTERVALS_MINUTES).toContain(firstMinutes);
+
+      // Re-scheduling replaces active timer cleanly
+      const secondMinutes = service.scheduleNextTournamentSimulation();
+      expect(BACKGROUND_TOURNAMENT_INTERVALS_MINUTES).toContain(secondMinutes);
+
+      await vi.advanceTimersByTimeAsync(secondMinutes * 60_000);
+      expect(tournamentRepo.save).toHaveBeenCalled();
+
+      // Fallback when there are no venues yet
+      venueRepo.find.mockResolvedValueOnce([]);
+      const createdFallback = await service.runBackgroundTournamentSimulation();
+      expect(createdFallback).not.toBeNull();
+
+      // Graceful error handling (Error & non-Error)
+      venueRepo.find.mockRejectedValueOnce(new Error('db down'));
+      const errored = await service.runBackgroundTournamentSimulation();
+      expect(errored).toBeNull();
+
+      venueRepo.find.mockRejectedValueOnce('string error');
+      expect(await service.runBackgroundTournamentSimulation()).toBeNull();
+
+      // onApplicationBootstrap executes seedDemoCatalog safely
+      await service.onApplicationBootstrap();
+      vi.spyOn(service, 'seedDemoCatalog').mockRejectedValueOnce(
+        new Error('boot fail'),
+      );
+      await expect(service.onApplicationBootstrap()).resolves.toBeUndefined();
+
+      service.onModuleDestroy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

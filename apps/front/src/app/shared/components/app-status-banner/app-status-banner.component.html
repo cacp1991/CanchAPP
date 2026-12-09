@@ -8,9 +8,9 @@
     ></i>
   }
   <div class="banner-content">
-    <div class="banner-title">{{ title() }}</div>
-    @if (detail()) {
-      <div class="banner-detail">{{ detail() }}</div>
+    <div class="banner-title">{{ displayTitle() }}</div>
+    @if (displayDetail()) {
+      <div class="banner-detail">{{ displayDetail() }}</div>
     }
   </div>
   @if (formattedTimestamp()) {

@@ -1,10 +1,13 @@
 import '@angular/compiler';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injector, runInInjectionContext } from '@angular/core';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { API_BASE_URL } from '../consts/api.const';
-import { CanchappApiService } from './canchapp-api.service';
+import {
+  CanchappApiService,
+  formatClubDisplayName,
+} from './canchapp-api.service';
 
 describe('CanchappApiService (13 backend APIs)', () => {
   let httpMock: {
@@ -384,5 +387,44 @@ describe('CanchappApiService (13 backend APIs)', () => {
       lat: 6.438,
       lng: -75.331,
     });
+  });
+
+  it('strips # suffix from club display names in visual responses', async () => {
+    expect(
+      formatClubDisplayName('Arena Sport Ciudad Jardín Vóley Playa #IORE'),
+    ).toBe('Arena Sport Ciudad Jardín Vóley Playa');
+    expect(formatClubDisplayName('Club Norte')).toBe('Club Norte');
+
+    httpMock.get.mockReturnValueOnce(
+      of([
+        {
+          id: 'v-1',
+          name: 'Arena Sport Ciudad Jardín Vóley Playa #IORE',
+        },
+      ]),
+    );
+    const venues = await firstValueFrom(service.getVenues());
+    expect(venues[0].name).toBe('Arena Sport Ciudad Jardín Vóley Playa');
+
+    httpMock.get.mockReturnValueOnce(
+      of([
+        {
+          id: 'v-2',
+          name: 'Parque Deportivo Alfaguara #Z7YM',
+        },
+      ]),
+    );
+    const mapVenues = await firstValueFrom(service.getVenuesForMap());
+    expect(mapVenues[0].name).toBe('Parque Deportivo Alfaguara');
+
+    httpMock.post.mockReturnValueOnce(
+      of({
+        venue: { id: 'v-3', name: 'Club Atlético #QQVM' },
+      }),
+    );
+    const pointRes = await firstValueFrom(
+      service.bootstrapMapPoint({ lat: 3.3, lng: -76.5 }),
+    );
+    expect(pointRes.venue.name).toBe('Club Atlético');
   });
 });

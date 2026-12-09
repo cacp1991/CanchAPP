@@ -228,7 +228,7 @@ export class UsersService {
       new Date(user.locked_until).getTime() > Date.now()
     ) {
       throw new ForbiddenException(
-        'Acceso temporalmente bloqueado por múltiples intentos fallidos (CA-02.5)',
+        'Acceso temporalmente bloqueado por múltiples intentos fallidos',
       );
     }
 
@@ -240,7 +240,7 @@ export class UsersService {
       const updated = await this.recordFailedLogin(user.id);
       if (updated.failed_login_attempts >= MAX_FAILED_LOGIN_ATTEMPTS) {
         throw new ForbiddenException(
-          'Acceso temporalmente bloqueado durante 15 minutos tras 5 intentos fallidos (CA-02.5)',
+          'Acceso temporalmente bloqueado durante 15 minutos tras 5 intentos fallidos',
         );
       }
       throw new UnauthorizedException('Correo o contraseña incorrectos');

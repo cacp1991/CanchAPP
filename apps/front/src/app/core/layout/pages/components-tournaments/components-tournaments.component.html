@@ -18,17 +18,6 @@
             <p class="page-subtitle">{{ texts.pageSubtitle }}</p>
           </div>
         </div>
-
-        <app-button
-          [label]="simulating() ? 'Generando...' : 'Simular torneos'"
-          [rounded]="true"
-          [compact]="true"
-          [disabled]="simulating()"
-          [bgColor]="colors.lime"
-          [textColor]="colors.darkText"
-          [borderColor]="colors.lime"
-          (clicked)="onSimulateMore()"
-        />
       </header>
 
       <section class="map-panel" aria-label="Mapa de torneos">

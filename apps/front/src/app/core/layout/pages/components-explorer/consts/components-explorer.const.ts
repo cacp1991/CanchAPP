@@ -17,7 +17,7 @@ export const EXPLORER_TEXTS = {
   clubsTitle: 'Clubes disponibles',
   reserveCta: 'Reserva aquí',
   disciplinesTitle: 'Disciplinas',
-  disciplinesMeta: 'Catálogo en tiempo real (RF3 · CA-07.2)',
+  disciplinesMeta: 'Catálogo en tiempo real',
   clearFilterCta: 'Limpiar filtro',
   openMatchesCta: 'Ver partidos abiertos',
   emptyClubsTitle: 'Sin clubes coincidentes',

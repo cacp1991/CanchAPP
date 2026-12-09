@@ -52,14 +52,14 @@ export class TournamentsService {
 
     if (data.max_slots < MIN_SLOTS || data.max_slots > MAX_SLOTS) {
       throw new BadRequestException(
-        'La cantidad máxima de cupos debe estar entre 2 y 64 (CA-16.2)',
+        'La cantidad máxima de cupos debe estar entre 2 y 64',
       );
     }
 
     const todayIso = new Date().toISOString().slice(0, 10);
     if (data.event_date <= todayIso) {
       throw new BadRequestException(
-        'La fecha del torneo debe ser posterior a hoy (CA-16.2)',
+        'La fecha del torneo debe ser posterior a hoy',
       );
     }
 
@@ -95,7 +95,7 @@ export class TournamentsService {
     const nextSlots = data.slots_remaining ?? existing.slots_remaining;
     if (nextMax < MIN_SLOTS || nextMax > MAX_SLOTS) {
       throw new BadRequestException(
-        'La cantidad máxima de cupos debe estar entre 2 y 64 (CA-16.2)',
+        'La cantidad máxima de cupos debe estar entre 2 y 64',
       );
     }
     if (nextSlots < 0 || nextSlots > nextMax) {

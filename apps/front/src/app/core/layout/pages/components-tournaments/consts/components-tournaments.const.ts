@@ -7,7 +7,7 @@ export const TOURNAMENTS_TEXTS = {
   brandTitle: 'CanchApp',
   brandSubtitle: 'Torneos & Ligas',
   pageTitle: 'Torneos',
-  pageSubtitle: 'HU-14 · Inscripción abierta y cupos en tiempo real',
+  pageSubtitle: 'Inscripción abierta y cupos en tiempo real',
   prizePrefix: '🏆 Premio ',
   enrollCta: 'Inscribirme',
   enrolledCta: 'Inscrito ✓',
@@ -15,9 +15,9 @@ export const TOURNAMENTS_TEXTS = {
   emptyState: 'No hay torneos para el filtro seleccionado.',
   alreadyEnrolledTitle: 'Ya estás inscrito',
   alreadyEnrolledDetail:
-    'No es posible realizar doble inscripción en el mismo torneo (CA-14.3).',
+    'No es posible realizar doble inscripción en el mismo torneo.',
   closedTitle: 'Inscripciones cerradas',
-  closedDetail: 'Este torneo alcanzó el máximo de cupos disponibles (CA-14.4).',
+  closedDetail: 'Este torneo alcanzó el máximo de cupos disponibles.',
   enrollSuccessTitle: 'Inscripción confirmada',
   authRequiredTitle: 'Inicia sesión para inscribirte',
   authRequiredDetail:
