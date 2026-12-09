@@ -1,5 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
+import { SessionService } from '../../../../core/auth/session.service';
 import { AppBottomNav } from '../../../../shared/components/app-bottom-nav/app-bottom-nav.component';
 import { AppButton } from '../../../../shared/components/app-button/app-button.component';
 import { AppConfirmModal } from '../../../../shared/components/app-confirm-modal/app-confirm-modal.component';
@@ -41,6 +42,7 @@ import { ComponentsMyReservationsService } from './services/components-my-reserv
 })
 export class ComponentsMyReservationsComponent {
   private readonly router = inject(Router);
+  private readonly sessionService = inject(SessionService);
   protected readonly reservationsService = inject(
     ComponentsMyReservationsService,
   );
@@ -52,8 +54,23 @@ export class ComponentsMyReservationsComponent {
   readonly banner = signal<ReservationBannerState | null>(null);
   readonly pendingCancelId = signal<string | null>(null);
   readonly cancelModalVisible = signal<boolean>(false);
+  readonly payingId = signal<string | null>(null);
 
   constructor() {
+    let lastUserId: string | null | undefined = undefined;
+    effect(() => {
+      const userId = this.sessionService.currentUser()?.id ?? null;
+      if (lastUserId === userId) return;
+      const isInitial = lastUserId === undefined;
+      lastUserId = userId;
+      if (!isInitial) {
+        untracked(() => {
+          void this.reservationsService.loadReservations().catch(() => {
+            // Mantiene estado actual si falla la recarga
+          });
+        });
+      }
+    });
     void this.reservationsService.loadReservations().catch(() => {
       // Mantiene lista vacía sin mocks si el backend aún no responde
     });
@@ -66,6 +83,17 @@ export class ComponentsMyReservationsComponent {
   onFilterChange(value: unknown): void {
     const next = (value as ReservationFilter) || 'all';
     this.reservationsService.activeFilter.set(next);
+  }
+
+  async payReservation(item: ReservationItem): Promise<void> {
+    if (!this.reservationsService.canPay(item) || this.payingId()) return;
+    this.payingId.set(item.id);
+    try {
+      const result = await this.reservationsService.payReservation(item.id);
+      this.banner.set(result.banner);
+    } finally {
+      this.payingId.set(null);
+    }
   }
 
   requestCancel(item: ReservationItem): void {

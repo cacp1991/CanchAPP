@@ -53,7 +53,9 @@ export class DisciplinesService {
 
     const byName = await this.disciplineRepository.findOneBy({ name });
     if (byName) {
-      throw new ConflictException(`Ya existe una disciplina con nombre ${name}`);
+      throw new ConflictException(
+        `Ya existe una disciplina con nombre ${name}`,
+      );
     }
 
     const discipline = this.disciplineRepository.create({
@@ -69,7 +71,10 @@ export class DisciplinesService {
 
   async update(id: string, data: UpdateDisciplineDto): Promise<Discipline> {
     const existing = await this.findOne(id);
-    if (data.slug !== undefined && data.slug.trim().toLowerCase() !== existing.slug) {
+    if (
+      data.slug !== undefined &&
+      data.slug.trim().toLowerCase() !== existing.slug
+    ) {
       const normalized = data.slug.trim().toLowerCase();
       const dupSlug = await this.disciplineRepository.findOneBy({
         slug: normalized,

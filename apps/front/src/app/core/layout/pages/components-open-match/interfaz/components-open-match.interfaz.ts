@@ -8,12 +8,18 @@ export type OpenMatchFilter = 'all' | OpenMatchDiscipline | 'joined';
 
 export interface OpenMatchItem {
   id: string;
+  courtId?: string;
+  venueId?: string;
   discipline: OpenMatchDiscipline;
   sportIcon: string;
   disciplineLabel: string;
   scheduleLabel: string;
   levelLabel: string;
   venue: string;
+  city?: string;
+  neighborhood?: string;
+  latitude?: number;
+  longitude?: number;
   slotsRemaining: number;
   maxPlayers: number;
   joined: boolean;

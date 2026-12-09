@@ -19,6 +19,7 @@ import { SmtpModule } from './integrations/smtp/smtp.module';
 import { WebAuthnModule } from './integrations/webauthn/webauthn.module';
 import { CourtsModule } from './modules/courts/courts.module';
 import { Court } from './modules/courts/entities/court.entity';
+import { DemoSeedModule } from './modules/demo-seed/demo-seed.module';
 import { DisciplinesModule } from './modules/disciplines/disciplines.module';
 import { Discipline } from './modules/disciplines/entities/discipline.entity';
 import { Notification } from './modules/notifications/entities/notification.entity';
@@ -39,6 +40,8 @@ import { Tournament } from './modules/tournaments/entities/tournament.entity';
 import { TournamentsModule } from './modules/tournaments/tournaments.module';
 import { UserBiometricDevice } from './modules/user-biometric-devices/entities/user-biometric-device.entity';
 import { UserBiometricDevicesModule } from './modules/user-biometric-devices/user-biometric-devices.module';
+import { UserLocation } from './modules/user-locations/entities/user-location.entity';
+import { UserLocationsModule } from './modules/user-locations/user-locations.module';
 import { User } from './modules/users/entities/user.entity';
 import { UsersModule } from './modules/users/users.module';
 import { Venue } from './modules/venues/entities/venue.entity';
@@ -67,6 +70,7 @@ import { VenuesModule } from './modules/venues/venues.module';
         OpenMatchParticipant,
         Tournament,
         TournamentEnrollment,
+        UserLocation,
       ],
       synchronize: false,
       logging: false,
@@ -84,6 +88,8 @@ import { VenuesModule } from './modules/venues/venues.module';
     OpenMatchParticipantsModule,
     TournamentsModule,
     TournamentEnrollmentsModule,
+    UserLocationsModule,
+    DemoSeedModule,
     SmtpModule,
     GoogleOAuthModule,
     WebAuthnModule,

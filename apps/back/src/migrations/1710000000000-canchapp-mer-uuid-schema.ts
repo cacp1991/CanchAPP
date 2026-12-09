@@ -250,7 +250,9 @@ export class CanchappMerUuidSchema1710000000000 implements MigrationInterface {
     await queryRunner.query(`DROP TABLE IF EXISTS "open_match_participants"`);
     await queryRunner.query(`DROP TABLE IF EXISTS "open_matches"`);
     await queryRunner.query(`DROP TABLE IF EXISTS "payments"`);
-    await queryRunner.query(`DROP INDEX IF EXISTS "UQ_reservations_active_slot"`);
+    await queryRunner.query(
+      `DROP INDEX IF EXISTS "UQ_reservations_active_slot"`,
+    );
     await queryRunner.query(`DROP TABLE IF EXISTS "reservations"`);
     await queryRunner.query(`DROP TABLE IF EXISTS "courts"`);
     await queryRunner.query(`DROP TABLE IF EXISTS "venues"`);

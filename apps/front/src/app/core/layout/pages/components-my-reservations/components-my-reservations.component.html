@@ -74,7 +74,16 @@
           variant="reservation"
           [eyebrow]="(item.code || item.id) + ' · ' + item.discipline"
           [title]="item.venue"
-          [subtitle]="item.court + ' · ' + item.scheduleLabel"
+          [subtitle]="
+            item.court +
+            ' · ' +
+            item.scheduleLabel +
+            (item.city
+              ? ' · ' +
+                item.city +
+                (item.neighborhood ? ' (' + item.neighborhood + ')' : '')
+              : '')
+          "
           [highlightText]="reservationsService.formatPriceCop(item.priceCop)"
           [badgeText]="item.status"
           [badgeBgColor]="badgeStyle(item).bg"
@@ -92,28 +101,45 @@
                 </span>
               }
 
-              <app-button
-                [label]="texts.cancelButton"
-                [rounded]="true"
-                [compact]="true"
-                [disabled]="!reservationsService.canCancel(item)"
-                [bgColor]="
-                  reservationsService.canCancel(item)
-                    ? colors.cancelEnabledBg
-                    : colors.cancelDisabledBg
-                "
-                [textColor]="
-                  reservationsService.canCancel(item)
-                    ? colors.cancelEnabledText
-                    : colors.cancelDisabledText
-                "
-                [borderColor]="
-                  reservationsService.canCancel(item)
-                    ? colors.cancelEnabledBorder
-                    : colors.cancelDisabledBorder
-                "
-                (clicked)="requestCancel(item)"
-              ></app-button>
+              <div class="res-actions">
+                @if (reservationsService.canPay(item)) {
+                  <app-button
+                    [label]="
+                      payingId() === item.id ? 'Pagando...' : 'Pagar ahora'
+                    "
+                    [rounded]="true"
+                    [compact]="true"
+                    [disabled]="payingId() === item.id"
+                    [bgColor]="colors.lime"
+                    [textColor]="colors.darkText"
+                    [borderColor]="colors.lime"
+                    (clicked)="payReservation(item)"
+                  ></app-button>
+                }
+
+                <app-button
+                  [label]="texts.cancelButton"
+                  [rounded]="true"
+                  [compact]="true"
+                  [disabled]="!reservationsService.canCancel(item)"
+                  [bgColor]="
+                    reservationsService.canCancel(item)
+                      ? colors.cancelEnabledBg
+                      : colors.cancelDisabledBg
+                  "
+                  [textColor]="
+                    reservationsService.canCancel(item)
+                      ? colors.cancelEnabledText
+                      : colors.cancelDisabledText
+                  "
+                  [borderColor]="
+                    reservationsService.canCancel(item)
+                      ? colors.cancelEnabledBorder
+                      : colors.cancelDisabledBorder
+                  "
+                  (clicked)="requestCancel(item)"
+                ></app-button>
+              </div>
             </div>
           }
         </app-media-card>

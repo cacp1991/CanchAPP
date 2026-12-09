@@ -179,6 +179,18 @@
   color: #93c5fd;
 }
 
+.admin-map-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.map-section-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
 @media (max-width: 360px) {
   .admin-page {
     padding: 1rem 0.75rem 6rem;

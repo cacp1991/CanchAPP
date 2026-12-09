@@ -18,6 +18,7 @@ import type {
   OpenMatchFilter,
   OpenMatchItem,
 } from '../interfaz/components-open-match.interfaz';
+import type { MapCoordinates } from '../../../../../shared/components/app-mapbox-picker/interfaz/app-mapbox-picker.interfaz';
 
 export interface JoinMatchResult {
   updatedList: OpenMatchItem[];
@@ -32,10 +33,10 @@ export class ComponentsOpenMatchService {
   private readonly api = inject(CanchappApiService);
   private readonly sessionService = inject(SessionService);
 
-  /** Carga partidos abiertos reales desde PostgreSQL sin datos mock. */
+  /** Carga partidos abiertos reales desde PostgreSQL (autosembrando si está vacío). */
   async loadMatches(): Promise<OpenMatchItem[]> {
     const userId = this.sessionService.currentUser()?.id;
-    const { apiMatches, apiCourts, apiVenues, apiDisciplines, enrollments } =
+    let { apiMatches, apiCourts, apiVenues, apiDisciplines, enrollments } =
       await firstValueFrom(
         forkJoin({
           apiMatches: this.api.getOpenMatches(),
@@ -45,6 +46,31 @@ export class ComponentsOpenMatchService {
           enrollments: this.api.getOpenMatchParticipants(undefined, userId),
         }),
       );
+
+    if (
+      apiMatches.length === 0 &&
+      typeof this.api.bootstrapDemoData === 'function'
+    ) {
+      try {
+        await firstValueFrom(this.api.bootstrapDemoData({ forceMore: false }));
+        const reloaded = await firstValueFrom(
+          forkJoin({
+            apiMatches: this.api.getOpenMatches(),
+            apiCourts: this.api.getCourts(),
+            apiVenues: this.api.getVenues(),
+            apiDisciplines: this.api.getDisciplines(),
+            enrollments: this.api.getOpenMatchParticipants(undefined, userId),
+          }),
+        );
+        apiMatches = reloaded.apiMatches;
+        apiCourts = reloaded.apiCourts;
+        apiVenues = reloaded.apiVenues;
+        apiDisciplines = reloaded.apiDisciplines;
+        enrollments = reloaded.enrollments;
+      } catch {
+        // Continúa con lista vacía si falla el autosembrado
+      }
+    }
 
     const courtMap = new Map<string, ApiCourt>(apiCourts.map((c) => [c.id, c]));
     const venueMap = new Map<string, ApiVenue>(apiVenues.map((v) => [v.id, v]));
@@ -71,18 +97,137 @@ export class ComponentsOpenMatchService {
 
       return {
         id: match.id,
+        courtId: match.court_id,
+        venueId: venue?.id,
         discipline: discipline?.slug ?? match.discipline_id,
         sportIcon: discipline?.icon ?? '🏅',
         disciplineLabel: discipline?.name ?? 'Deporte',
         scheduleLabel,
         levelLabel: match.skill_level,
         venue: venue?.name ?? court?.name ?? 'Sede',
+        city: venue?.city,
+        neighborhood: venue?.neighborhood,
+        latitude: venue ? Number(venue.latitude) : undefined,
+        longitude: venue ? Number(venue.longitude) : undefined,
         slotsRemaining: match.slots_remaining,
         maxPlayers: match.max_players,
         joined: joinedMatchIds.has(match.id),
         imageUrl: match.image_url ?? discipline?.image_url ?? '',
       };
     });
+  }
+
+  /** Crea automáticamente centro deportivo, cancha y partido al elegir un punto del mapa. */
+  async bootstrapPointIntoOpenMatches(
+    coords: MapCoordinates,
+    currentList: OpenMatchItem[],
+  ): Promise<{
+    updatedList: OpenMatchItem[];
+    createdItem: OpenMatchItem | null;
+    banner: OpenMatchBannerState;
+  }> {
+    if (typeof this.api.bootstrapMapPoint !== 'function') {
+      return {
+        updatedList: currentList,
+        createdItem: null,
+        banner: {
+          title: 'Generador de puntos no disponible',
+          detail: 'No se encontró el cliente de simulación de puntos.',
+          icon: 'pi-exclamation-triangle',
+          accentColor: OPEN_MATCH_COLORS.warnAccent,
+          bgColor: OPEN_MATCH_COLORS.warnBg,
+        },
+      };
+    }
+
+    try {
+      const userId = this.sessionService.currentUser()?.id;
+      const created = await firstValueFrom(
+        this.api.bootstrapMapPoint({
+          lat: coords.lat,
+          lng: coords.lng,
+          user_id: userId,
+        }),
+      );
+      const startsAt = new Date(created.openMatch.starts_at);
+      const scheduleLabel = Number.isNaN(startsAt.getTime())
+        ? String(created.openMatch.starts_at)
+        : startsAt.toLocaleString('es-CO', {
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+
+      const createdItem: OpenMatchItem = {
+        id: created.openMatch.id,
+        courtId: created.court.id,
+        venueId: created.venue.id,
+        discipline: created.discipline.slug,
+        sportIcon: created.discipline.icon,
+        disciplineLabel: created.discipline.name,
+        scheduleLabel,
+        levelLabel: created.openMatch.skill_level,
+        venue: created.venue.name,
+        city: created.venue.city,
+        neighborhood: created.venue.neighborhood,
+        latitude: Number(created.venue.latitude),
+        longitude: Number(created.venue.longitude),
+        slotsRemaining: created.openMatch.slots_remaining,
+        maxPlayers: created.openMatch.max_players,
+        joined: false,
+        imageUrl:
+          created.openMatch.image_url ?? created.discipline.image_url ?? '',
+      };
+
+      return {
+        updatedList: [createdItem, ...currentList],
+        createdItem,
+        banner: {
+          title: `Centro cargado: ${created.venue.name}`,
+          detail: `${created.discipline.name} en ${created.venue.city} (${created.venue.neighborhood}) · Partido y torneo creados.`,
+          icon: 'pi-map-marker',
+          accentColor: OPEN_MATCH_COLORS.successAccent,
+          bgColor: OPEN_MATCH_COLORS.successBg,
+        },
+      };
+    } catch {
+      return {
+        updatedList: currentList,
+        createdItem: null,
+        banner: {
+          title: 'No se pudo cargar el punto del mapa',
+          detail: 'Verifica la conexión con el servidor e intenta nuevamente.',
+          icon: 'pi-exclamation-triangle',
+          accentColor: OPEN_MATCH_COLORS.warnAccent,
+          bgColor: OPEN_MATCH_COLORS.warnBg,
+        },
+      };
+    }
+  }
+
+  /** Genera nuevos centros deportivos, partidos, torneos y fechas de reserva aleatorios. */
+  async generateMoreMatches(): Promise<{
+    matches: OpenMatchItem[];
+    banner: OpenMatchBannerState;
+  }> {
+    if (typeof this.api.bootstrapDemoData === 'function') {
+      await firstValueFrom(
+        this.api.bootstrapDemoData({ forceMore: true, centersCount: 5 }),
+      );
+    }
+    const matches = await this.loadMatches();
+    return {
+      matches,
+      banner: {
+        title: 'Nuevos centros y partidos simulados',
+        detail:
+          'Se generaron centros deportivos, partidos abiertos, torneos y reservas aleatorias con Faker.',
+        icon: 'pi-sparkles',
+        accentColor: OPEN_MATCH_COLORS.successAccent,
+        bgColor: OPEN_MATCH_COLORS.successBg,
+      },
+    };
   }
 
   /** Devuelve la línea superior verde con horario y nivel. */

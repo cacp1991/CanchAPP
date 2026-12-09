@@ -85,7 +85,9 @@ describe('ReservationsService', () => {
       start_time: localTime,
       status: 'Confirmada',
     } as Reservation);
-    await expect(service.cancel('res-soon')).rejects.toThrow(BadRequestException);
+    await expect(service.cancel('res-soon')).rejects.toThrow(
+      BadRequestException,
+    );
 
     repo.findOneBy.mockResolvedValueOnce({
       id: 'res-far',

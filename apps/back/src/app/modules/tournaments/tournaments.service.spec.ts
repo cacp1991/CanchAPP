@@ -84,9 +84,9 @@ describe('TournamentsService', () => {
       service.update('trn-1', { prize_cop: 2_000_000 }),
     ).resolves.toBeDefined();
 
-    await expect(
-      service.update('trn-1', { max_slots: 100 }),
-    ).rejects.toThrow(BadRequestException);
+    await expect(service.update('trn-1', { max_slots: 100 })).rejects.toThrow(
+      BadRequestException,
+    );
 
     repo.findOneBy.mockResolvedValueOnce(null);
     await expect(service.findOne('missing')).rejects.toThrow(NotFoundException);

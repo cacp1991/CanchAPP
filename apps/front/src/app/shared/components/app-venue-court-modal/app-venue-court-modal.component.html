@@ -1,0 +1,161 @@
+@if (visible() && point(); as coords) {
+  <div
+    class="venue-modal-overlay"
+    role="presentation"
+    tabindex="-1"
+    (click)="onOverlayClick($event)"
+    (keydown.escape)="close()"
+  >
+    <div
+      class="venue-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="venue-modal-title"
+    >
+      <header class="modal-header">
+        <div>
+          <div class="badge-row">
+            <span class="mock-pill">
+              <i class="pi pi-sparkles" aria-hidden="true"></i>
+              {{
+                geocodedFromMapbox()
+                  ? texts.mapboxGeocodeBadge
+                  : texts.mockBadge
+              }}
+            </span>
+            <span class="coords-pill">
+              📍 {{ coords.lat.toFixed(5) }}, {{ coords.lng.toFixed(5) }}
+            </span>
+          </div>
+          <h3 id="venue-modal-title" class="modal-title">{{ texts.title }}</h3>
+          <p class="modal-subtitle">{{ texts.subtitle }}</p>
+        </div>
+        <button
+          type="button"
+          class="modal-close"
+          aria-label="Cerrar"
+          (click)="close()"
+        >
+          &times;
+        </button>
+      </header>
+
+      <form class="modal-form" [formGroup]="form" (ngSubmit)="submit()">
+        <div class="form-grid">
+          <app-form-field
+            type="text"
+            label="Nombre de la sede"
+            [rounded]="true"
+            [control]="form.controls.venueName"
+          />
+
+          <app-form-field
+            type="select"
+            label="Tipo territorial"
+            [rounded]="true"
+            [options]="territoryOptions"
+            [control]="form.controls.territoryType"
+          />
+
+          <app-form-field
+            type="text"
+            label="Ciudad / Municipio"
+            [rounded]="true"
+            [control]="form.controls.city"
+          />
+
+          <app-form-field
+            type="text"
+            label="Barrio / Vereda / Corregimiento"
+            [rounded]="true"
+            [control]="form.controls.neighborhood"
+          />
+
+          <app-form-field
+            type="text"
+            label="Departamento"
+            [rounded]="true"
+            [control]="form.controls.department"
+          />
+
+          <app-form-field
+            type="text"
+            label="Dirección / Referencia"
+            [rounded]="true"
+            [control]="form.controls.address"
+          />
+
+          <app-form-field
+            type="text"
+            label="Nombre de la cancha"
+            [rounded]="true"
+            [control]="form.controls.courtName"
+          />
+
+          <app-form-field
+            type="select"
+            label="Disciplina"
+            [rounded]="true"
+            [options]="disciplineOptions()"
+            [control]="form.controls.disciplineId"
+          />
+
+          <app-form-field
+            type="text"
+            label="Hora apertura (HH:mm)"
+            [rounded]="true"
+            [control]="form.controls.openTime"
+          />
+
+          <app-form-field
+            type="text"
+            label="Hora cierre (HH:mm)"
+            [rounded]="true"
+            [control]="form.controls.closeTime"
+          />
+
+          <app-form-field
+            type="number"
+            label="Tarifa por hora (COP)"
+            [rounded]="true"
+            [control]="form.controls.hourlyRateCop"
+          />
+        </div>
+
+        @if (errorMessage() || formInvalidBanner()) {
+          <app-status-banner
+            [title]="errorMessage() || formInvalidBanner()"
+            detail=""
+            icon="pi-exclamation-triangle"
+            accentColor="#EF4444"
+            bgColor="rgba(239, 68, 68, 0.14)"
+            [dismissible]="false"
+          />
+        }
+
+        <footer class="modal-actions">
+          <button type="button" class="btn-regen" (click)="regenerateMock()">
+            <i class="pi pi-refresh" aria-hidden="true"></i>
+            {{ texts.regenerateCta }}
+          </button>
+
+          <div class="actions-right">
+            <button type="button" class="btn-cancel" (click)="close()">
+              {{ texts.cancelCta }}
+            </button>
+            <app-button
+              buttonType="submit"
+              [label]="submitting() ? texts.savingCta : texts.saveCta"
+              [disabled]="submitting()"
+              bgColor="#A3E635"
+              textColor="#0B0F17"
+              borderColor="#A3E635"
+              [rounded]="true"
+              [compact]="true"
+            />
+          </div>
+        </footer>
+      </form>
+    </div>
+  </div>
+}

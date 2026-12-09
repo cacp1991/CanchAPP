@@ -276,7 +276,9 @@ describe('SmtpService & smtp.config', () => {
 
     process.env.BREVO_API_KEY = 'xkeysib-test';
     delete process.env.SMTP_DEV_FALLBACK;
-    fetchSpy.mockResolvedValueOnce(new Response('{"messageId":"1"}', { status: 201 }));
+    fetchSpy.mockResolvedValueOnce(
+      new Response('{"messageId":"1"}', { status: 201 }),
+    );
     const brevoOtp = await service.sendGoogleVerificationCode(
       'player@gmail.com',
       '444333',
@@ -287,12 +289,16 @@ describe('SmtpService & smtp.config', () => {
       expect.objectContaining({ method: 'POST' }),
     );
 
-    fetchSpy.mockResolvedValueOnce(new Response('{"messageId":"2"}', { status: 201 }));
+    fetchSpy.mockResolvedValueOnce(
+      new Response('{"messageId":"2"}', { status: 201 }),
+    );
     await expect(
       service.sendWelcomeEmail('player@gmail.com', 'Ana', 'google'),
     ).resolves.toBe(true);
 
-    fetchSpy.mockResolvedValueOnce(new Response('unauthorized', { status: 401 }));
+    fetchSpy.mockResolvedValueOnce(
+      new Response('unauthorized', { status: 401 }),
+    );
     await expect(
       service.sendGoogleVerificationCode('player@gmail.com', '444333'),
     ).rejects.toThrow(ServiceUnavailableException);

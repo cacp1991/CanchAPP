@@ -30,7 +30,10 @@ export class OpenMatchParticipantsService {
     });
   }
 
-  async findOne(matchId: string, userId: string): Promise<OpenMatchParticipant> {
+  async findOne(
+    matchId: string,
+    userId: string,
+  ): Promise<OpenMatchParticipant> {
     const participant = await this.participantRepository.findOneBy({
       match_id: matchId,
       user_id: userId,

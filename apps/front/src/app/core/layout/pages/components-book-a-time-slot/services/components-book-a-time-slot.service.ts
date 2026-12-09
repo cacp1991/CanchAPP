@@ -96,14 +96,33 @@ export class ComponentsBookATimeSlotService {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate());
   }
 
-  /** Carga escenarios reales desde GET /api/courts y GET /api/venues. */
+  /** Carga escenarios reales desde GET /api/courts y GET /api/venues (autosembrando si está vacío). */
   async loadVenuesAndCourts(preselectedCourtId?: string): Promise<void> {
-    const { courts, apiVenues } = await firstValueFrom(
+    let { courts, apiVenues } = await firstValueFrom(
       forkJoin({
         courts: this.api.getCourts({ active: true }),
         apiVenues: this.api.getVenues(),
       }),
     );
+
+    if (
+      (courts.length === 0 || apiVenues.length === 0) &&
+      typeof this.api.bootstrapDemoData === 'function'
+    ) {
+      try {
+        await firstValueFrom(this.api.bootstrapDemoData({ forceMore: false }));
+        const reloaded = await firstValueFrom(
+          forkJoin({
+            courts: this.api.getCourts({ active: true }),
+            apiVenues: this.api.getVenues(),
+          }),
+        );
+        courts = reloaded.courts;
+        apiVenues = reloaded.apiVenues;
+      } catch {
+        // Continúa con lo disponible si falla el autosembrado
+      }
+    }
     const venueMap = new Map<string, ApiVenue>(apiVenues.map((v) => [v.id, v]));
 
     const mapped: BookingVenueOption[] = courts.map((court) => {
@@ -367,7 +386,9 @@ export class ComponentsBookATimeSlotService {
 
   private selectFirstFreeSlot(): void {
     const current = this.selectedSlot();
-    const stillFree = this.slots().some((s) => s.value === current && !s.disabled);
+    const stillFree = this.slots().some(
+      (s) => s.value === current && !s.disabled,
+    );
     if (!stillFree) {
       const firstFree = this.slots().find((s) => !s.disabled)?.value ?? '';
       this.selectedSlot.set(firstFree);

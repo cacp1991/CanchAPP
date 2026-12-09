@@ -9,11 +9,12 @@
 
   <header class="preview-header">
     <h1>{{ title }}</h1>
-    <p>Vitrina de los 7 componentes reutilizables de CanchApp (Angular + PrimeNG)</p>
+    <p>
+      Vitrina de los 7 componentes reutilizables de CanchApp (Angular + PrimeNG)
+    </p>
   </header>
 
   <main class="preview-grid">
-
     <!-- 1. app-button -->
     <section class="preview-card">
       <h2>1. app-button</h2>
@@ -92,7 +93,7 @@
         [options]="[
           { label: 'Tenis', value: 'tenis' },
           { label: 'Pádel', value: 'padel' },
-          { label: 'Fútbol', value: 'futbol' }
+          { label: 'Fútbol', value: 'futbol' },
         ]"
         (valueChange)="setControlValue(selectControl, $event)"
       ></app-form-field>
@@ -109,7 +110,10 @@
     <!-- 3. app-status-banner -->
     <section class="preview-card">
       <h2>3. app-status-banner</h2>
-      <p>Wrapper sobre <code>p-message</code> / <code>p-tag</code> para alertas y notificaciones.</p>
+      <p>
+        Wrapper sobre <code>p-message</code> / <code>p-tag</code> para alertas y
+        notificaciones.
+      </p>
 
       <app-status-banner
         title="Éxito"
@@ -139,7 +143,10 @@
     <!-- 4. app-media-card -->
     <section class="preview-card">
       <h2>4. app-media-card</h2>
-      <p>Wrapper sobre <code>p-card</code> + <code>p-tag</code> para tarjetas de disciplinas, sedes, partidos y torneos.</p>
+      <p>
+        Wrapper sobre <code>p-card</code> + <code>p-tag</code> para tarjetas de
+        disciplinas, sedes, partidos y torneos.
+      </p>
 
       <div class="media-cards-grid">
         <app-media-card
@@ -188,14 +195,19 @@
       </div>
 
       @if (selectedCard()) {
-        <p>Acción en tarjeta: <strong>{{ selectedCard() }}</strong></p>
+        <p>
+          Acción en tarjeta: <strong>{{ selectedCard() }}</strong>
+        </p>
       }
     </section>
 
     <!-- 5. app-slot-grid -->
     <section class="preview-card">
       <h2>5. app-slot-grid</h2>
-      <p>Wrapper sobre <code>p-selectbutton</code> para pestañas y franjas horarias.</p>
+      <p>
+        Wrapper sobre <code>p-selectbutton</code> para pestañas y franjas
+        horarias.
+      </p>
 
       <app-slot-grid
         [items]="[
@@ -207,7 +219,7 @@
           { label: '15:00', value: '15:00' },
           { label: '16:00', value: '16:00' },
           { label: '17:00', value: '17:00' },
-          { label: '18:00', value: '18:00' }
+          { label: '18:00', value: '18:00' },
         ]"
         [columns]="3"
         activeBgColor="#A3E635"
@@ -217,7 +229,9 @@
       ></app-slot-grid>
 
       @if (selectedSlot()) {
-        <p>Franja seleccionada: <strong>{{ selectedSlot() }}</strong></p>
+        <p>
+          Franja seleccionada: <strong>{{ selectedSlot() }}</strong>
+        </p>
       }
     </section>
 
@@ -226,7 +240,11 @@
       <h2>6. app-confirm-modal</h2>
       <p>Wrapper sobre <code>p-dialog</code> para modales de confirmación.</p>
 
-      <app-button label="Abrir modal de cancelación" icon="pi pi-times" (click)="openConfirmModal()"></app-button>
+      <app-button
+        label="Abrir modal de cancelación"
+        icon="pi pi-times"
+        (click)="openConfirmModal()"
+      ></app-button>
 
       <app-confirm-modal
         [(visible)]="showConfirmModal"
@@ -239,7 +257,6 @@
         (closed)="closeConfirmModal()"
       ></app-confirm-modal>
     </section>
-
   </main>
 
   <footer class="preview-footer">

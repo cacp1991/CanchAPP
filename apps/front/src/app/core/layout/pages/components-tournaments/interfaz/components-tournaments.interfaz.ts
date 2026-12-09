@@ -8,12 +8,17 @@ export type TournamentFilter = 'all' | TournamentDiscipline | 'enrolled';
 
 export interface TournamentItem {
   id: string;
+  venueId?: string;
   title: string;
   discipline: TournamentDiscipline;
   sportIcon: string;
   prizeAmount: number;
   dateLabel: string;
   venue: string;
+  city?: string;
+  neighborhood?: string;
+  latitude?: number;
+  longitude?: number;
   slotsRemaining: number;
   maxSlots: number;
   enrolled: boolean;

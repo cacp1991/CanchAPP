@@ -39,9 +39,7 @@ export class PasswordResetTokensService {
     return token;
   }
 
-  async create(
-    data: CreatePasswordResetTokenDto,
-  ): Promise<PasswordResetToken> {
+  async create(data: CreatePasswordResetTokenDto): Promise<PasswordResetToken> {
     if (!data.token_hash?.trim()) {
       throw new BadRequestException('El token_hash es obligatorio');
     }

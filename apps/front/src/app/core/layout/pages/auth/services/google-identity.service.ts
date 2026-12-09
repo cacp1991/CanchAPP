@@ -71,10 +71,16 @@ export class GoogleIdentityService {
           resolve(true);
           return;
         }
-        existing.addEventListener('load', () => resolve(Boolean(this.getAccountsId())), {
+        existing.addEventListener(
+          'load',
+          () => resolve(Boolean(this.getAccountsId())),
+          {
+            once: true,
+          },
+        );
+        existing.addEventListener('error', () => resolve(false), {
           once: true,
         });
-        existing.addEventListener('error', () => resolve(false), { once: true });
         return;
       }
 

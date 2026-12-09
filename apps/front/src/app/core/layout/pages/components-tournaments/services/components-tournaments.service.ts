@@ -17,6 +17,7 @@ import type {
   TournamentFilter,
   TournamentItem,
 } from '../interfaz/components-tournaments.interfaz';
+import type { MapCoordinates } from '../../../../../shared/components/app-mapbox-picker/interfaz/app-mapbox-picker.interfaz';
 
 export interface EnrollResult {
   updatedList: TournamentItem[];
@@ -31,10 +32,10 @@ export class ComponentsTournamentsService {
   private readonly api = inject(CanchappApiService);
   private readonly sessionService = inject(SessionService);
 
-  /** Carga torneos reales desde PostgreSQL sin datos mock. */
+  /** Carga torneos reales desde PostgreSQL (autosembrando si está vacío). */
   async loadTournaments(): Promise<TournamentItem[]> {
     const userId = this.sessionService.currentUser()?.id;
-    const { apiTournaments, apiVenues, apiDisciplines, enrollments } =
+    let { apiTournaments, apiVenues, apiDisciplines, enrollments } =
       await firstValueFrom(
         forkJoin({
           apiTournaments: this.api.getTournaments(),
@@ -43,6 +44,29 @@ export class ComponentsTournamentsService {
           enrollments: this.api.getTournamentEnrollments(undefined, userId),
         }),
       );
+
+    if (
+      apiTournaments.length === 0 &&
+      typeof this.api.bootstrapDemoData === 'function'
+    ) {
+      try {
+        await firstValueFrom(this.api.bootstrapDemoData({ forceMore: false }));
+        const reloaded = await firstValueFrom(
+          forkJoin({
+            apiTournaments: this.api.getTournaments(),
+            apiVenues: this.api.getVenues(),
+            apiDisciplines: this.api.getDisciplines(),
+            enrollments: this.api.getTournamentEnrollments(undefined, userId),
+          }),
+        );
+        apiTournaments = reloaded.apiTournaments;
+        apiVenues = reloaded.apiVenues;
+        apiDisciplines = reloaded.apiDisciplines;
+        enrollments = reloaded.enrollments;
+      } catch {
+        // Mantiene lista vacía si falla el autosembrado
+      }
+    }
 
     const venueMap = new Map<string, ApiVenue>(apiVenues.map((v) => [v.id, v]));
     const disciplineMap = new Map<string, ApiDiscipline>(
@@ -65,18 +89,132 @@ export class ComponentsTournamentsService {
 
       return {
         id: t.id,
+        venueId: venue?.id,
         title: t.name,
         discipline: discipline?.slug ?? t.discipline_id,
         sportIcon: discipline?.icon ?? '🏆',
         prizeAmount: Number(t.prize_cop),
         dateLabel,
         venue: venue?.name ?? 'Sede',
+        city: venue?.city,
+        neighborhood: venue?.neighborhood,
+        latitude: venue ? Number(venue.latitude) : undefined,
+        longitude: venue ? Number(venue.longitude) : undefined,
         slotsRemaining: t.slots_remaining,
         maxSlots: t.max_slots,
         enrolled: enrolledIds.has(t.id),
         imageUrl: t.image_url ?? discipline?.image_url ?? '',
       };
     });
+  }
+
+  /** Crea un torneo aleatorio en un centro deportivo generado desde el mapa. */
+  async bootstrapPointIntoTournaments(
+    coords: MapCoordinates,
+    currentList: TournamentItem[],
+  ): Promise<{
+    updatedList: TournamentItem[];
+    createdItem: TournamentItem | null;
+    banner: TournamentBannerState;
+  }> {
+    if (typeof this.api.bootstrapMapPoint !== 'function') {
+      return {
+        updatedList: currentList,
+        createdItem: null,
+        banner: {
+          title: TOURNAMENTS_TEXTS.closedTitle,
+          detail: 'Simulador de puntos no disponible.',
+          icon: 'pi-exclamation-triangle',
+          accentColor: TOURNAMENTS_COLORS.warnAccent,
+          bgColor: TOURNAMENTS_COLORS.warnBg,
+        },
+      };
+    }
+
+    try {
+      const userId = this.sessionService.currentUser()?.id;
+      const created = await firstValueFrom(
+        this.api.bootstrapMapPoint({
+          lat: coords.lat,
+          lng: coords.lng,
+          user_id: userId,
+        }),
+      );
+      const t = created.tournament;
+      const dateObj = new Date(`${t.event_date}T00:00:00`);
+      const dateLabel = Number.isNaN(dateObj.getTime())
+        ? t.event_date
+        : dateObj.toLocaleDateString('es-CO', {
+            day: 'numeric',
+            month: 'short',
+          });
+
+      const createdItem: TournamentItem = {
+        id: t.id,
+        venueId: created.venue.id,
+        title: t.name,
+        discipline: created.discipline.slug,
+        sportIcon: created.discipline.icon,
+        prizeAmount: Number(t.prize_cop),
+        dateLabel,
+        venue: created.venue.name,
+        city: created.venue.city,
+        neighborhood: created.venue.neighborhood,
+        latitude: Number(created.venue.latitude),
+        longitude: Number(created.venue.longitude),
+        slotsRemaining: t.slots_remaining,
+        maxSlots: t.max_slots,
+        enrolled: false,
+        imageUrl: t.image_url ?? created.discipline.image_url ?? '',
+      };
+
+      return {
+        updatedList: [createdItem, ...currentList],
+        createdItem,
+        banner: {
+          title: `Torneo generado: ${t.name}`,
+          detail: `${created.venue.name} · ${created.venue.city} (${created.venue.neighborhood}).`,
+          icon: 'pi-trophy',
+          accentColor: TOURNAMENTS_COLORS.successAccent,
+          bgColor: TOURNAMENTS_COLORS.successBg,
+        },
+      };
+    } catch {
+      return {
+        updatedList: currentList,
+        createdItem: null,
+        banner: {
+          title: 'No se pudo generar el torneo desde el mapa',
+          detail: 'Verifica la conexión con el servidor.',
+          icon: 'pi-exclamation-triangle',
+          accentColor: TOURNAMENTS_COLORS.warnAccent,
+          bgColor: TOURNAMENTS_COLORS.warnBg,
+        },
+      };
+    }
+  }
+
+  /** Simula nuevos torneos aleatorios con Faker en el backend. */
+  async generateMoreTournaments(): Promise<{
+    tournaments: TournamentItem[];
+    banner: TournamentBannerState;
+  }> {
+    if (typeof this.api.bootstrapDemoData === 'function') {
+      await firstValueFrom(
+        this.api.bootstrapDemoData({ forceMore: true, centersCount: 4 }),
+      );
+    }
+    const tournaments = await this.loadTournaments();
+    return {
+      tournaments,
+      banner: {
+        title: 'Nuevos torneos simulados',
+        detail: 'Se generaron torneos, sedes y fechas de reserva aleatorias.',
+        icon: 'pi-sparkles',
+        accentColor: TOURNAMENTS_COLORS.successAccent,
+        bgColor: TOURNAMENTS_COLORS.successBg,
+      },
+    };
   }
 
   /** Formatea valores monetarios en COP con separador de miles por punto. */

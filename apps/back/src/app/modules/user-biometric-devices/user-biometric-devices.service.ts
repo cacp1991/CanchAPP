@@ -130,10 +130,7 @@ export class UserBiometricDevicesService {
     string,
     PendingWebAuthnChallenge
   >();
-  private readonly authChallenges = new Map<
-    string,
-    PendingWebAuthnChallenge
-  >();
+  private readonly authChallenges = new Map<string, PendingWebAuthnChallenge>();
   private readonly activationOtps = new Map<string, PendingActivationOtp>();
 
   constructor(
@@ -470,7 +467,12 @@ export class UserBiometricDevicesService {
         meta: this.parseMetadata(device.public_key),
       }))
       .filter(
-        (entry): entry is { device: UserBiometricDevice; meta: BiometricCredentialMetadata } =>
+        (
+          entry,
+        ): entry is {
+          device: UserBiometricDevice;
+          meta: BiometricCredentialMetadata;
+        } =>
           Boolean(entry.meta) &&
           entry.device.enabled &&
           entry.meta?.status === 'active',
@@ -619,8 +621,7 @@ export class UserBiometricDevicesService {
     const user = await this.findUserByEmailOrThrow(data.email);
     const devices = await this.findAll(user.id);
     const active = devices.find(
-      (d) =>
-        d.enabled && this.parseMetadata(d.public_key)?.status === 'active',
+      (d) => d.enabled && this.parseMetadata(d.public_key)?.status === 'active',
     );
     if (!active) {
       throw new NotFoundException(
@@ -927,10 +928,7 @@ export class UserBiometricDevicesService {
     return challenge;
   }
 
-  private resolveDeviceName(
-    explicitName?: string,
-    userAgent?: string,
-  ): string {
+  private resolveDeviceName(explicitName?: string, userAgent?: string): string {
     const trimmed = (explicitName ?? '').trim();
     if (trimmed.length > 0) {
       return trimmed.slice(0, 80);

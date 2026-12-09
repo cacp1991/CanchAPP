@@ -77,7 +77,11 @@ describe('ComponentsBookATimeSlotService (HU-10, API connected)', () => {
         of([{ id: 'r1', start_time: '16:00:00', status: 'Confirmada' }]),
       ),
       createReservation: vi.fn(() =>
-        of({ id: 'res-new-uuid', code: 'RES-777777', status: 'Pendiente de pago' }),
+        of({
+          id: 'res-new-uuid',
+          code: 'RES-777777',
+          status: 'Pendiente de pago',
+        }),
       ),
       createPayment: vi.fn(() => of({ id: 'pay-uuid-1' })),
     };

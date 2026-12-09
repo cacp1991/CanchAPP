@@ -40,6 +40,15 @@ export class Venue {
   @Column({ type: 'numeric', precision: 9, scale: 6 })
   longitude!: number;
 
+  @Column({ type: 'varchar', length: 24, default: 'urbano' })
+  territory_type!: string;
+
+  @Column({ type: 'varchar', length: 80, nullable: true })
+  department!: string | null;
+
+  @Column({ type: 'boolean', default: false })
+  is_mock_data!: boolean;
+
   @CreateDateColumn({ type: 'timestamptz' })
   created_at!: Date;
 }

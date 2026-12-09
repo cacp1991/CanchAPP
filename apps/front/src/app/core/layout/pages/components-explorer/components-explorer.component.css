@@ -153,6 +153,37 @@
   cursor: pointer;
 }
 
+.gps-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.gps-locate {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.36rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(163, 230, 53, 0.5);
+  background: rgba(163, 230, 53, 0.12);
+  color: #a3e635;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gps-locate:hover:not(:disabled) {
+  background: #a3e635;
+  color: #0b0f17;
+}
+
+.gps-locate:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .section-head {
   margin-bottom: 0.75rem;
 }
@@ -285,9 +316,10 @@
   }
 
   .search-gps-row {
-    display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    align-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
   }
 
   .disciplines-grid {

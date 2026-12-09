@@ -20,17 +20,15 @@ export interface WebAuthnBrowserAdapter {
   startAuthentication: typeof startAuthentication;
 }
 
-export const WEBAUTHN_BROWSER_ADAPTER = new InjectionToken<WebAuthnBrowserAdapter>(
-  'WEBAUTHN_BROWSER_ADAPTER',
-  {
+export const WEBAUTHN_BROWSER_ADAPTER =
+  new InjectionToken<WebAuthnBrowserAdapter>('WEBAUTHN_BROWSER_ADAPTER', {
     providedIn: 'root',
     factory: () => ({
       browserSupportsWebAuthn,
       startRegistration,
       startAuthentication,
     }),
-  },
-);
+  });
 
 @Injectable()
 export class AppBiometricModalService {
@@ -135,7 +133,10 @@ export class AppBiometricModalService {
     const deviceName = rawDeviceName?.trim() || this.detectDeviceName();
     try {
       const { options } = await firstValueFrom(
-        this.api.getBiometricRegisterOptions({ email, device_name: deviceName }),
+        this.api.getBiometricRegisterOptions({
+          email,
+          device_name: deviceName,
+        }),
       );
       const attestation = await this.webAuthn.startRegistration({
         optionsJSON: options,
@@ -284,7 +285,8 @@ export class AppBiometricModalService {
           banner: {
             type: 'warning',
             title: 'Lectura biométrica cancelada',
-            detail: 'Puedes intentarlo otra vez o ingresar con código por correo.',
+            detail:
+              'Puedes intentarlo otra vez o ingresar con código por correo.',
             accentColor: APP_BIOMETRIC_MODAL_COLORS.warning,
             icon: 'pi pi-exclamation-triangle',
           },

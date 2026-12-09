@@ -13,10 +13,10 @@ export class InitialSchema1700000000000 implements MigrationInterface {
         "password" character varying NOT NULL,
         "created_at" TIMESTAMP NOT NULL DEFAULT now(),
         CONSTRAINT "PK_users" PRIMARY KEY ("id")
-      )`
+      )`,
     );
     await queryRunner.query(
-      `CREATE UNIQUE INDEX "IDX_users_email" ON "users" ("email")`
+      `CREATE UNIQUE INDEX "IDX_users_email" ON "users" ("email")`,
     );
   }
 

@@ -23,13 +23,16 @@ export function resolveSmtpConfig(
 ): SmtpConfig {
   const host = (env.SMTP_HOST ?? DEFAULT_SMTP_HOST).trim();
   const parsedPort = parseInt(env.SMTP_PORT ?? String(DEFAULT_SMTP_PORT), 10);
-  const port = Number.isFinite(parsedPort) && parsedPort > 0
-    ? parsedPort
-    : DEFAULT_SMTP_PORT;
+  const port =
+    Number.isFinite(parsedPort) && parsedPort > 0
+      ? parsedPort
+      : DEFAULT_SMTP_PORT;
   const user = (env.SMTP_USER ?? '').trim();
   const pass = (env.SMTP_PASS ?? '').replace(/\s+/g, '');
   const configuredFrom = (env.SMTP_FROM ?? '').trim();
-  const from = configuredFrom || (user ? `CanchApp <${user}>` : 'CanchApp <no-reply@canchapp.local>');
+  const from =
+    configuredFrom ||
+    (user ? `CanchApp <${user}>` : 'CanchApp <no-reply@canchapp.local>');
   const brevoApiKey = (env.BREVO_API_KEY ?? '').trim();
   const resendApiKey = (env.RESEND_API_KEY ?? '').trim();
   const devFallback =
@@ -52,8 +55,8 @@ export function resolveSmtpConfig(
 export function isSmtpConfigured(config: SmtpConfig): boolean {
   return Boolean(
     (config.host && config.user && config.pass) ||
-      config.brevoApiKey ||
-      config.resendApiKey,
+    config.brevoApiKey ||
+    config.resendApiKey,
   );
 }
 

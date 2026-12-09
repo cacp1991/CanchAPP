@@ -1,9 +1,13 @@
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import {
   ApplicationConfig,
+  inject,
+  provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { CanchappApiService } from './core/api/services/canchapp-api.service';
 import { providePrimeNG } from 'primeng/config';
 import { definePreset } from '@primeuix/themes';
 import type { Preset } from '@primeuix/themes/types';
@@ -126,6 +130,19 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(appRoutes),
     provideHttpClient(withFetch()),
+    provideAppInitializer(async () => {
+      const api = inject(CanchappApiService);
+      try {
+        const cfg = await firstValueFrom(api.getMapConfig());
+        if (cfg.mapbox_access_token) {
+          (
+            globalThis as { __CANCHAPP_MAPBOX_TOKEN__?: string }
+          ).__CANCHAPP_MAPBOX_TOKEN__ = cfg.mapbox_access_token;
+        }
+      } catch {
+        // Mantiene el modo fallback local si el backend aún no está disponible
+      }
+    }),
     providePrimeNG({
       theme: {
         preset: CanchAppPreset,
