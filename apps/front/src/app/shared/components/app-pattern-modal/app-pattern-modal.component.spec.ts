@@ -172,4 +172,14 @@ describe('AppPatternModal & AppPatternModalService', () => {
     component.useEmailCodeFallback();
     expect(fallbackSpy).toHaveBeenCalledWith('patron@gmail.com');
   });
+
+  it('clears emailControl when opening login mode without initialEmail', () => {
+    fixture.componentRef.setInput('mode', 'login');
+    fixture.componentRef.setInput('initialEmail', '');
+    component.emailControl.setValue('old@gmail.com');
+    component.visible.set(true);
+    fixture.detectChanges();
+
+    expect(component.emailControl.value).toBe('');
+  });
 });
