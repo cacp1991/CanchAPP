@@ -14,7 +14,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { SessionService } from '../../../../core/auth/session.service';
 import { AppButton } from '../../../../shared/components/app-button/app-button.component';
 import { AppConfirmModal } from '../../../../shared/components/app-confirm-modal/app-confirm-modal.component';
@@ -76,6 +76,7 @@ import { GoogleIdentityService } from './services/google-identity.service';
 })
 export class AuthComponent implements OnInit {
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute, { optional: true });
   private readonly sessionService = inject(SessionService);
   private readonly ngZone = inject(NgZone);
   private readonly googleIdentity = inject(GoogleIdentityService);
@@ -136,6 +137,17 @@ export class AuthComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
+    if (this.route?.snapshot.queryParamMap.get('reason') === 'inactivity') {
+      this.banner.set({
+        type: 'warning',
+        title: 'Sesión cerrada por inactividad',
+        detail:
+          'Pasaron 15 minutos sin actividad. Ingresa nuevamente para continuar.',
+        accentColor: AUTH_COLORS.warning,
+        icon: 'pi pi-clock',
+      });
+    }
+
     const config = await this.authService.getGoogleOAuthConfig();
     if (config.enabled && config.clientId) {
       this.googleClientId.set(config.clientId);
