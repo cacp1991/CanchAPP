@@ -1,0 +1,354 @@
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: block;
+  overflow: hidden;
+  background: #0b0f17;
+  color: #f8fafc;
+}
+
+.loading-screen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(1.25rem, 5vw, 3rem);
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 50% -10%,
+      rgba(163, 230, 53, 0.16),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 90% 100%,
+      rgba(34, 211, 238, 0.09),
+      transparent 45%
+    ),
+    #0b0f17;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 420ms ease,
+    visibility 420ms ease;
+}
+
+.loading-screen.is-closing {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loading-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(
+    circle at center,
+    #000 0%,
+    transparent 72%
+  );
+  mask-image: radial-gradient(circle at center, #000 0%, transparent 72%);
+  pointer-events: none;
+}
+
+.loading-aurora {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(78vw, 760px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(163, 230, 53, 0.14),
+    transparent 62%
+  );
+  filter: blur(24px);
+  transform: translate(-50%, -50%);
+  animation: aurora-breathe 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.loading-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 420px);
+  gap: 1.35rem;
+  text-align: center;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  color: #0b0f17;
+  background: linear-gradient(145deg, #d9f99d, #a3e635 55%, #84cc16);
+  box-shadow:
+    0 12px 32px rgba(163, 230, 53, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.brand-mark svg {
+  width: 27px;
+  height: 27px;
+}
+
+.brand-name {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.brand-name span {
+  color: #a3e635;
+}
+
+.spinner {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  margin-top: 0.35rem;
+}
+
+.spinner-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 120deg,
+    rgba(163, 230, 53, 0) 0deg,
+    #a3e635 140deg,
+    #22d3ee 250deg,
+    rgba(34, 211, 238, 0) 360deg
+  );
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 6px),
+    #000 calc(100% - 5px)
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 6px),
+    #000 calc(100% - 5px)
+  );
+  animation: spin 1.15s linear infinite;
+}
+
+.spinner-orbit {
+  position: absolute;
+  inset: 9px;
+  border: 1px dashed rgba(148, 163, 184, 0.26);
+  border-radius: 50%;
+  animation: spin-reverse 9s linear infinite;
+}
+
+.spinner-core {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid #2a354d;
+  border-radius: 50%;
+  color: #a3e635;
+  background: radial-gradient(circle at 32% 24%, #1e293b, #0f172a 70%);
+  box-shadow:
+    inset 0 0 20px rgba(163, 230, 53, 0.12),
+    0 0 28px rgba(163, 230, 53, 0.14);
+  animation: core-pulse 2.4s ease-in-out infinite;
+}
+
+.spinner-core i {
+  font-size: 1.3rem;
+  transform: translateY(1px);
+}
+
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-height: 4.4rem;
+}
+
+.status-message {
+  margin: 0;
+  font-size: clamp(1rem, 4vw, 1.1rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #f8fafc;
+}
+
+.status-hint {
+  max-width: 36ch;
+  margin: 0 auto;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: #94a3b8;
+}
+
+.progress {
+  width: 100%;
+}
+
+.progress-track {
+  position: relative;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #1e293b;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+.progress-fill {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #65a30d, #a3e635 55%, #d9f99d);
+  box-shadow: 0 0 18px rgba(163, 230, 53, 0.55);
+  transition: width 320ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: shimmer 1.8s ease-in-out infinite;
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.6rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.progress-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #d9f99d;
+}
+
+.footnote {
+  margin: 0.25rem 0 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spin-reverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes core-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow:
+      inset 0 0 20px rgba(163, 230, 53, 0.12),
+      0 0 24px rgba(163, 230, 53, 0.12);
+  }
+
+  50% {
+    transform: scale(1.04);
+    box-shadow:
+      inset 0 0 24px rgba(163, 230, 53, 0.2),
+      0 0 36px rgba(163, 230, 53, 0.22);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  55%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes aurora-breathe {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+@media (max-width: 420px) {
+  .loading-content {
+    gap: 1.15rem;
+  }
+
+  .brand-name {
+    font-size: 1.3rem;
+  }
+
+  .spinner {
+    width: 92px;
+    height: 92px;
+  }
+
+  .spinner-core {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-aurora,
+  .spinner-ring,
+  .spinner-orbit,
+  .spinner-core,
+  .progress-fill::after {
+    animation: none;
+  }
+
+  .loading-screen,
+  .progress-fill {
+    transition-duration: 0.01ms;
+  }
+}

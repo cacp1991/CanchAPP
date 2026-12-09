@@ -1,0 +1,164 @@
+<div class="tournaments-shell">
+  <app-sidebar-nav activeRoute="/torneos" />
+
+  <main class="tournaments-main">
+    <div class="tournaments-container">
+      <header class="page-header">
+        <div class="header-left">
+          <button
+            type="button"
+            class="back-btn"
+            aria-label="Volver"
+            (click)="goBack()"
+          >
+            <i class="pi pi-chevron-left"></i>
+          </button>
+          <div>
+            <h1 class="page-title">{{ texts.pageTitle }}</h1>
+            <p class="page-subtitle">{{ texts.pageSubtitle }}</p>
+          </div>
+        </div>
+      </header>
+
+      <section class="map-panel" aria-label="Mapa de torneos">
+        <app-mapbox-picker
+          mode="picker"
+          [center]="mapCenter()"
+          [markers]="tournamentMarkers()"
+          [selectedPoint]="selectedMapPoint()"
+          height="270px"
+          (pointSelected)="onMapPointSelected($event)"
+          (markerSelected)="onMapMarkerSelected($event)"
+        />
+      </section>
+
+      <section class="desktop-toolbar" aria-label="Resumen y filtros">
+        <div class="kpi-strip">
+          <div class="kpi-pill">
+            <span class="kpi-label">Activos</span>
+            <strong class="kpi-value">{{ counts().total }}</strong>
+          </div>
+          <div class="kpi-pill">
+            <span class="kpi-label">Inscritos</span>
+            <strong class="kpi-value accent">{{ counts().enrolled }}</strong>
+          </div>
+          <div class="kpi-pill">
+            <span class="kpi-label">Cupos totales</span>
+            <strong class="kpi-value">{{ counts().availableSlots }}</strong>
+          </div>
+        </div>
+
+        <div class="filter-wrap">
+          <app-slot-grid
+            variant="pill"
+            [items]="filterItems"
+            [columns]="5"
+            [activeBgColor]="colors.lime"
+            [activeTextColor]="colors.darkText"
+            [selectionChange]="activeFilter()"
+            (selectionChangeChange)="onFilterChange($event)"
+          />
+        </div>
+      </section>
+
+      @if (banner(); as alert) {
+        <div class="banner-wrap">
+          <app-status-banner
+            [title]="alert.title"
+            [detail]="alert.detail"
+            [icon]="alert.icon"
+            [accentColor]="alert.accentColor"
+            [bgColor]="alert.bgColor"
+            [dismissible]="true"
+            (closed)="dismissBanner()"
+          />
+        </div>
+      }
+
+      @if (filteredTournaments().length > 0) {
+        <section class="tournaments-grid" aria-label="Listado de torneos">
+          @for (item of filteredTournaments(); track item.id) {
+            <app-media-card
+              variant="tournament-hero"
+              [title]="item.title"
+              [eyebrow]="formatPrize(item.prizeAmount)"
+              [imageUrl]="item.imageUrl"
+              [badgeText]="formatBadge(item.slotsRemaining)"
+              [badgeBgColor]="
+                item.slotsRemaining > 0
+                  ? colors.badgeOpenBg
+                  : colors.badgeClosedBg
+              "
+              [badgeTextColor]="
+                item.slotsRemaining > 0 ? colors.white : colors.badgeClosedText
+              "
+            >
+              <div card-footer class="card-footer-row">
+                <span class="card-meta">
+                  <span class="sport-dot" aria-hidden="true">{{
+                    item.sportIcon
+                  }}</span>
+                  <span>{{ formatMeta(item) }}</span>
+                </span>
+
+                <div class="tournament-actions">
+                  @if (item.latitude !== undefined) {
+                    <button
+                      type="button"
+                      class="map-focus-btn"
+                      (click)="focusTournamentOnMap(item)"
+                    >
+                      Ver en mapa
+                    </button>
+                  }
+                  <app-button
+                    [label]="getButtonLabel(item)"
+                    [rounded]="true"
+                    [compact]="true"
+                    [disabled]="!canEnroll(item) && !item.enrolled"
+                    [bgColor]="
+                      item.enrolled
+                        ? colors.enrolledBtnBg
+                        : item.slotsRemaining > 0
+                          ? colors.lime
+                          : colors.closedBtnBg
+                    "
+                    [textColor]="
+                      item.enrolled
+                        ? colors.enrolledBtnText
+                        : item.slotsRemaining > 0
+                          ? colors.darkText
+                          : colors.closedBtnText
+                    "
+                    [borderColor]="
+                      item.enrolled
+                        ? colors.enrolledBtnBorder
+                        : item.slotsRemaining > 0
+                          ? colors.lime
+                          : colors.closedBtnBorder
+                    "
+                    (clicked)="onEnroll(item)"
+                  />
+                </div>
+              </div>
+            </app-media-card>
+          }
+        </section>
+      } @else {
+        <div class="empty-state">
+          <p>{{ texts.emptyState }}</p>
+        </div>
+      }
+    </div>
+  </main>
+
+  <div class="mobile-nav-wrap">
+    <app-bottom-nav
+      variant="floating"
+      activeRoute="/explorar"
+      [activeColor]="colors.lime"
+      [isAdmin]="true"
+      (routeSelected)="navigateTo($event)"
+    />
+  </div>
+</div>

@@ -1,0 +1,34 @@
+<div class="status-banner" [style]="styles()">
+  @if (icon()) {
+    <i
+      class="banner-icon"
+      [class]="icon()"
+      [style.color]="accentColor()"
+      aria-hidden="true"
+    ></i>
+  }
+  <div class="banner-content">
+    <div class="banner-title">{{ displayTitle() }}</div>
+    @if (displayDetail()) {
+      <div class="banner-detail">{{ displayDetail() }}</div>
+    }
+  </div>
+  @if (formattedTimestamp()) {
+    <span class="banner-timestamp">{{ formattedTimestamp() }}</span>
+  }
+  @if (actionLabel()) {
+    <button type="button" class="banner-action" (click)="triggerAction()">
+      {{ actionLabel() }}
+    </button>
+  }
+  @if (dismissible()) {
+    <button
+      type="button"
+      class="banner-close"
+      aria-label="Cerrar aviso"
+      (click)="close()"
+    >
+      &times;
+    </button>
+  }
+</div>

@@ -1,0 +1,310 @@
+<div class="admin-page">
+  <app-sidebar-nav activeRoute="/admin" />
+
+  <div class="admin-shell">
+    <header class="admin-header">
+      <div class="header-top">
+        <span class="role-badge header-badge">{{ texts.roleBadge }}</span>
+        <button type="button" class="catalog-link" (click)="openCatalogModal()">
+          {{ texts.catalogLink }}
+        </button>
+      </div>
+      <div class="header-main">
+        <div>
+          <h1 class="admin-title">{{ texts.pageTitle }}</h1>
+          <p class="admin-subtitle">{{ texts.desktopSubtitle }}</p>
+        </div>
+        <button type="button" class="catalog-pill" (click)="openCatalogModal()">
+          <i class="pi pi-list-check" aria-hidden="true"></i>
+          <span>{{ texts.catalogLink }}</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="admin-kpis" aria-label="Resumen del club">
+      <article class="kpi-card">
+        <span class="kpi-label">{{ texts.kpiCourts }}</span>
+        <strong class="kpi-value">{{ adminService.courts().length }}</strong>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">{{ texts.kpiTournaments }}</span>
+        <strong class="kpi-value">{{
+          adminService.tournaments().length
+        }}</strong>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">{{ texts.kpiDisciplines }}</span>
+        <strong class="kpi-value">{{ disciplinesCount() }}</strong>
+      </article>
+    </section>
+
+    <main class="admin-grid">
+      <section class="admin-card" aria-labelledby="hu15-title">
+        <h2 id="hu15-title" class="section-heading">
+          <i class="pi pi-plus-circle" aria-hidden="true"></i>
+          <span>{{ texts.courtSectionTitle }}</span>
+        </h2>
+
+        <form
+          class="admin-form"
+          [formGroup]="courtForm"
+          (ngSubmit)="onSaveCourt()"
+          novalidate
+        >
+          <app-form-field
+            type="text"
+            [label]="texts.courtNameLabel"
+            [placeholder]="texts.courtNamePlaceholder"
+            accentColor=""
+            [rounded]="true"
+            [control]="courtForm.controls.name"
+            [errorMap]="errorMaps.courtName"
+          ></app-form-field>
+
+          <div class="form-row-two">
+            <app-form-field
+              type="select"
+              [label]="texts.disciplineLabel"
+              accentColor=""
+              [rounded]="true"
+              [options]="disciplines()"
+              [control]="courtForm.controls.discipline"
+            ></app-form-field>
+
+            <app-form-field
+              type="text"
+              [label]="texts.venueLabel"
+              [placeholder]="texts.venuePlaceholder"
+              accentColor=""
+              [rounded]="true"
+              [control]="courtForm.controls.venue"
+              [errorMap]="errorMaps.venue"
+            ></app-form-field>
+          </div>
+
+          <div class="form-row-two">
+            <app-form-field
+              type="text"
+              [label]="texts.scheduleLabel"
+              [placeholder]="texts.schedulePlaceholder"
+              accentColor=""
+              [rounded]="true"
+              [control]="courtForm.controls.schedule"
+              [errorMap]="errorMaps.schedule"
+            ></app-form-field>
+
+            <app-form-field
+              type="number"
+              [label]="texts.rateLabel"
+              [placeholder]="texts.ratePlaceholder"
+              accentColor=""
+              [rounded]="true"
+              [control]="courtForm.controls.hourlyRate"
+              [errorMap]="errorMaps.hourlyRate"
+            ></app-form-field>
+          </div>
+
+          <div class="card-footer-stack">
+            @if (courtBanner(); as banner) {
+              <app-status-banner
+                [title]="banner.title"
+                [detail]="banner.detail"
+                [icon]="banner.icon"
+                [accentColor]="banner.accentColor"
+                [bgColor]="banner.bgColor"
+                [dismissible]="false"
+              ></app-status-banner>
+            }
+
+            <app-button
+              buttonType="submit"
+              [label]="texts.courtSubmit"
+              [bgColor]="colors.lime"
+              [textColor]="colors.darkText"
+              [fullWidth]="true"
+              [rounded]="true"
+              [glow]="true"
+            ></app-button>
+          </div>
+        </form>
+      </section>
+
+      <section class="admin-card" aria-labelledby="hu16-title">
+        <h2 id="hu16-title" class="section-heading">
+          <i class="pi pi-trophy" aria-hidden="true"></i>
+          <span>{{ texts.tournamentSectionTitle }}</span>
+        </h2>
+
+        <form
+          class="admin-form"
+          [formGroup]="tournamentForm"
+          (ngSubmit)="onPublishTournament()"
+          novalidate
+        >
+          <app-form-field
+            type="text"
+            [label]="texts.tournamentNameLabel"
+            [placeholder]="texts.tournamentNamePlaceholder"
+            accentColor=""
+            [rounded]="true"
+            [control]="tournamentForm.controls.name"
+            [errorMap]="errorMaps.tournamentName"
+          ></app-form-field>
+
+          <div class="form-row-two">
+            <app-form-field
+              type="select"
+              [label]="texts.disciplineLabel"
+              accentColor=""
+              [rounded]="true"
+              [options]="disciplines()"
+              [control]="tournamentForm.controls.discipline"
+            ></app-form-field>
+
+            <app-form-field
+              type="date"
+              [label]="texts.eventDateLabel"
+              [placeholder]="texts.eventDatePlaceholder"
+              dateFormat="dd/mm/yy"
+              [minDate]="tomorrowIso"
+              accentColor=""
+              [rounded]="true"
+              [control]="tournamentForm.controls.eventDate"
+              [errorMap]="errorMaps.eventDate"
+            ></app-form-field>
+          </div>
+
+          <div class="form-row-two">
+            <app-form-field
+              type="text"
+              [label]="texts.prizeLabel"
+              [placeholder]="texts.prizePlaceholder"
+              accentColor=""
+              [rounded]="true"
+              [control]="tournamentForm.controls.prize"
+              [errorMap]="errorMaps.prize"
+            ></app-form-field>
+
+            <app-form-field
+              type="number"
+              [label]="texts.slotsLabel"
+              [placeholder]="texts.slotsPlaceholder"
+              accentColor=""
+              [rounded]="true"
+              [control]="tournamentForm.controls.slots"
+              [errorMap]="errorMaps.slots"
+            ></app-form-field>
+          </div>
+
+          <div class="card-footer-stack">
+            @if (tournamentBanner(); as banner) {
+              <app-status-banner
+                [title]="banner.title"
+                [detail]="banner.detail"
+                [icon]="banner.icon"
+                [accentColor]="banner.accentColor"
+                [bgColor]="banner.bgColor"
+                [dismissible]="false"
+              ></app-status-banner>
+            }
+
+            <app-button
+              buttonType="submit"
+              [label]="texts.tournamentSubmit"
+              [bgColor]="colors.white"
+              [textColor]="colors.darkText"
+              [borderColor]="colors.white"
+              [fullWidth]="true"
+              [rounded]="true"
+            ></app-button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <section
+      class="admin-card admin-map-section"
+      aria-label="Mapa de sedes y canchas"
+    >
+      <div class="map-section-head">
+        <h2 class="section-heading">
+          <i class="pi pi-map-marker" aria-hidden="true"></i>
+          <span>Ubicar sede y cancha en el mapa (Mapbox)</span>
+        </h2>
+        <p class="map-section-subtitle">
+          Selecciona cualquier punto (ciudad, municipio o vereda) para extraer
+          sus coordenadas y abrir el modal con datos de prueba editables.
+        </p>
+      </div>
+
+      <app-mapbox-picker
+        mode="picker"
+        [markers]="venueMarkers()"
+        [selectedPoint]="selectedMapPoint()"
+        (pointSelected)="onMapPointSelected($event)"
+      />
+    </section>
+
+    @if (hasPublishedItems()) {
+      <section class="admin-recent" aria-label="Elementos publicados">
+        <h2 class="recent-title">{{ texts.recentActivityTitle }}</h2>
+        <div class="recent-list">
+          @for (court of adminService.courts(); track court.id) {
+            <div class="recent-item">
+              <span class="recent-tag">Cancha</span>
+              <strong>{{ court.name }}</strong>
+              <span
+                >{{ court.discipline }} · {{ court.venue }} ·
+                {{ court.schedule }}</span
+              >
+            </div>
+          }
+          @for (tournament of adminService.tournaments(); track tournament.id) {
+            <div class="recent-item">
+              <span class="recent-tag tournament">Torneo</span>
+              <strong>{{ tournament.name }}</strong>
+              <span>
+                {{ tournament.discipline }} · {{ tournament.eventDate }} ·
+                {{ tournament.slots }} cupos
+              </span>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  </div>
+
+  <app-confirm-modal
+    [visible]="catalogModalVisible()"
+    [title]="texts.catalogModalTitle"
+    [message]="catalogSummary()"
+    icon="pi pi-list-check"
+    [accentColor]="colors.lime"
+    [confirmLabel]="texts.catalogConfirmLabel"
+    [cancelLabel]="texts.catalogCancelLabel"
+    (visibleChange)="catalogModalVisible.set($event)"
+    (confirmed)="onCatalogConfirm()"
+    (closed)="onCatalogClose()"
+  ></app-confirm-modal>
+
+  <app-venue-court-modal
+    [visible]="mapModalVisible()"
+    [point]="selectedMapPoint()"
+    [disciplines]="modalDisciplines()"
+    [submitting]="mapModalSubmitting()"
+    [errorMessage]="mapModalError()"
+    (visibleChange)="mapModalVisible.set($event)"
+    (saved)="onMapModalSaved($event)"
+    (closed)="onMapModalClosed()"
+  />
+
+  <div class="mobile-bottom-nav">
+    <app-bottom-nav
+      variant="floating"
+      activeRoute="/perfil"
+      [activeColor]="colors.lime"
+      [isAdmin]="true"
+      (routeSelected)="onNavigate($event)"
+    ></app-bottom-nav>
+  </div>
+</div>

@@ -1,0 +1,174 @@
+<div class="res-page">
+  <app-sidebar-nav activeRoute="/reservas" />
+
+  <div class="res-shell">
+    <header class="res-header">
+      <div>
+        <h1 class="res-title">{{ texts.pageTitle }}</h1>
+        <p class="res-subtitle">{{ texts.subtitle }}</p>
+      </div>
+
+      <app-button
+        [label]="texts.newButton"
+        [bgColor]="colors.lime"
+        [textColor]="colors.darkText"
+        [rounded]="true"
+        [compact]="true"
+        (clicked)="goToNewReservation()"
+      ></app-button>
+    </header>
+
+    <section class="res-kpis" aria-label="Resumen de reservas">
+      <article class="kpi-card">
+        <span class="kpi-label">{{ texts.kpiTotal }}</span>
+        <strong class="kpi-value">{{
+          reservationsService.counts().total
+        }}</strong>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">{{ texts.kpiConfirmed }}</span>
+        <strong class="kpi-value confirmed">{{
+          reservationsService.counts().confirmed
+        }}</strong>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">{{ texts.kpiPending }}</span>
+        <strong class="kpi-value pending">{{
+          reservationsService.counts().pending
+        }}</strong>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">{{ texts.kpiCancelled }}</span>
+        <strong class="kpi-value cancelled">{{
+          reservationsService.counts().cancelled
+        }}</strong>
+      </article>
+    </section>
+
+    <div class="res-filters">
+      <app-slot-grid
+        variant="pill"
+        [items]="filters"
+        [columns]="4"
+        [activeBgColor]="colors.lime"
+        [activeTextColor]="colors.darkText"
+        [selectionChange]="reservationsService.activeFilter()"
+        (selectionChangeChange)="onFilterChange($event)"
+      ></app-slot-grid>
+    </div>
+
+    @if (banner(); as activeBanner) {
+      <app-status-banner
+        [title]="activeBanner.title"
+        [detail]="activeBanner.detail"
+        [icon]="activeBanner.icon"
+        [accentColor]="activeBanner.accentColor"
+        [bgColor]="activeBanner.bgColor"
+        (closed)="dismissBanner()"
+      ></app-status-banner>
+    }
+
+    <main class="res-grid" aria-label="Listado de reservas">
+      @for (item of reservationsService.filteredReservations(); track item.id) {
+        <app-media-card
+          variant="reservation"
+          [eyebrow]="(item.code || item.id) + ' · ' + item.discipline"
+          [title]="item.venue"
+          [subtitle]="
+            item.court +
+            ' · ' +
+            item.scheduleLabel +
+            (item.city
+              ? ' · ' +
+                item.city +
+                (item.neighborhood ? ' (' + item.neighborhood + ')' : '')
+              : '')
+          "
+          [highlightText]="reservationsService.formatPriceCop(item.priceCop)"
+          [badgeText]="item.status"
+          [badgeBgColor]="badgeStyle(item).bg"
+          [badgeTextColor]="badgeStyle(item).text"
+          [badgeBorderColor]="badgeStyle(item).border"
+        >
+          @if (reservationsService.showsFooter(item)) {
+            <div card-footer class="res-footer">
+              @if (reservationsService.canCancel(item)) {
+                <span class="hint-ok">{{ texts.cancelEnabledHint }}</span>
+              } @else {
+                <span class="hint-warn">
+                  <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+                  {{ texts.cancelBlockedHint }}
+                </span>
+              }
+
+              <div class="res-actions">
+                @if (reservationsService.canPay(item)) {
+                  <app-button
+                    [label]="
+                      payingId() === item.id ? 'Pagando...' : 'Pagar ahora'
+                    "
+                    [rounded]="true"
+                    [compact]="true"
+                    [disabled]="payingId() === item.id"
+                    [bgColor]="colors.lime"
+                    [textColor]="colors.darkText"
+                    [borderColor]="colors.lime"
+                    (clicked)="payReservation(item)"
+                  ></app-button>
+                }
+
+                <app-button
+                  [label]="texts.cancelButton"
+                  [rounded]="true"
+                  [compact]="true"
+                  [disabled]="!reservationsService.canCancel(item)"
+                  [bgColor]="
+                    reservationsService.canCancel(item)
+                      ? colors.cancelEnabledBg
+                      : colors.cancelDisabledBg
+                  "
+                  [textColor]="
+                    reservationsService.canCancel(item)
+                      ? colors.cancelEnabledText
+                      : colors.cancelDisabledText
+                  "
+                  [borderColor]="
+                    reservationsService.canCancel(item)
+                      ? colors.cancelEnabledBorder
+                      : colors.cancelDisabledBorder
+                  "
+                  (clicked)="requestCancel(item)"
+                ></app-button>
+              </div>
+            </div>
+          }
+        </app-media-card>
+      } @empty {
+        <p class="res-empty">{{ texts.emptyList }}</p>
+      }
+    </main>
+  </div>
+
+  <app-confirm-modal
+    [visible]="cancelModalVisible()"
+    [title]="texts.cancelModalTitle"
+    [message]="texts.cancelModalMessage"
+    icon="pi pi-exclamation-triangle"
+    [accentColor]="colors.dangerAccent"
+    [confirmLabel]="texts.cancelModalConfirm"
+    [cancelLabel]="texts.cancelModalCancel"
+    (visibleChange)="cancelModalVisible.set($event)"
+    (confirmed)="confirmCancel()"
+    (closed)="closeCancelModal()"
+  ></app-confirm-modal>
+
+  <div class="mobile-bottom-nav">
+    <app-bottom-nav
+      variant="floating"
+      activeRoute="/reservas"
+      [activeColor]="colors.lime"
+      [isAdmin]="true"
+      (routeSelected)="onNavigate($event)"
+    ></app-bottom-nav>
+  </div>
+</div>

@@ -1,0 +1,9 @@
+<router-outlet></router-outlet>
+
+@if (booting()) {
+<app-loading-screen
+  [backendReady]="backendReady()"
+  [startupFinished]="startupFinished()"
+  (dismissed)="onLoadingDismissed()"
+></app-loading-screen>
+}
