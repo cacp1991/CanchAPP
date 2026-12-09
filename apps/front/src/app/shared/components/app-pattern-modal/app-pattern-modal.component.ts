@@ -98,12 +98,8 @@ export class AppPatternModal {
       this.banner.set(null);
 
       if (this.mode() === 'login') {
-        const seed =
-          this.initialEmail().trim() ||
-          this.patternService.getRememberedEmail();
-        if (seed) {
-          this.emailControl.setValue(seed);
-        }
+        const seed = this.initialEmail().trim();
+        this.emailControl.reset(seed);
       }
     });
   }
