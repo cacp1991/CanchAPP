@@ -1,11 +1,21 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  OnInit,
+  output,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FormControl,
   FormGroup,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AppButton } from '../../../../shared/components/app-button/app-button.component';
 import { AppFormField } from '../../../../shared/components/app-form-field/app-form-field.component';
 import { AppStatusBanner } from '../../../../shared/components/app-status-banner/app-status-banner.component';
@@ -30,8 +40,10 @@ import { ComponentsPasswordRecoveryService } from './services/components-passwor
   styleUrl: './components-password-recovery.component.css',
   providers: [ComponentsPasswordRecoveryService],
 })
-export class ComponentsPasswordRecoveryComponent {
+export class ComponentsPasswordRecoveryComponent implements OnInit {
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly recoveryService = inject(
     ComponentsPasswordRecoveryService,
   );
@@ -43,8 +55,34 @@ export class ComponentsPasswordRecoveryComponent {
   readonly overlay = input<boolean>(false);
   readonly closed = output<void>();
 
+  readonly resetToken = signal<string>('');
+  readonly currentStep = computed<1 | 2>(() =>
+    this.resetToken().trim().length > 0 ? 2 : 1,
+  );
   readonly step1Banner = signal<RecoveryBannerState | null>(null);
   readonly step2Banner = signal<RecoveryBannerState | null>(null);
+  readonly isSubmitting = signal<boolean>(false);
+
+  ngOnInit(): void {
+    this.route?.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const token = (params.get('token') ?? '').trim();
+        this.resetToken.set(token);
+        if (token) {
+          this.step2Banner.set(null);
+          void this.verifyToken(token);
+        }
+      });
+  }
+
+  private async verifyToken(token: string): Promise<void> {
+    const invalidResult =
+      await this.recoveryService.validateRecoveryToken(token);
+    if (invalidResult) {
+      this.step2Banner.set(invalidResult.banner);
+    }
+  }
 
   readonly requestForm = new FormGroup({
     email: new FormControl<string>('', {
@@ -82,32 +120,54 @@ export class ComponentsPasswordRecoveryComponent {
   );
 
   async onRequestLink(): Promise<void> {
+    if (this.isSubmitting()) return;
     if (this.requestForm.invalid) {
       this.requestForm.markAllAsTouched();
       return;
     }
 
-    const { email } = this.requestForm.getRawValue();
-    const result = await this.recoveryService.requestResetLink(email);
-    this.step1Banner.set(result.banner);
+    this.isSubmitting.set(true);
+    try {
+      const { email } = this.requestForm.getRawValue();
+      const result = await this.recoveryService.requestResetLink(email);
+      this.step1Banner.set(result.banner);
+    } finally {
+      this.isSubmitting.set(false);
+    }
   }
 
   async onSavePassword(): Promise<void> {
+    if (this.isSubmitting()) return;
     if (this.resetForm.invalid) {
       this.resetForm.markAllAsTouched();
       return;
     }
 
-    const { newPassword } = this.resetForm.getRawValue();
-    const result = await this.recoveryService.updatePassword(newPassword);
-    this.step2Banner.set(result.banner);
+    this.isSubmitting.set(true);
+    try {
+      const { newPassword } = this.resetForm.getRawValue();
+      const result = await this.recoveryService.updatePassword(
+        newPassword,
+        Date.now(),
+        this.resetToken(),
+      );
+      this.step2Banner.set(result.banner);
 
-    if (result.ok) {
-      this.resetForm.reset({
-        newPassword: '',
-        confirmPassword: '',
-      });
+      if (result.ok) {
+        this.resetForm.reset({
+          newPassword: '',
+          confirmPassword: '',
+        });
+      }
+    } finally {
+      this.isSubmitting.set(false);
     }
+  }
+
+  goToStep1(): void {
+    this.step2Banner.set(null);
+    this.resetToken.set('');
+    void this.router.navigate(['/auth/recuperar']);
   }
 
   goToLogin(): void {

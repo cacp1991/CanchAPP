@@ -23,8 +23,7 @@ export const RECOVERY_TEXTS = {
   emailPlaceholder: 'correo@ejemplo.com',
   sendLinkButton: 'Enviar enlace',
   neutralTitle: '«Te enviamos un enlace para restablecer tu contraseña»',
-  neutralDetail:
-    'Por seguridad y privacidad, este mensaje es idéntico aunque el correo no exista en la base de datos.',
+  neutralDetail: '',
   step2Heading: 'PASO 2 · CREAR NUEVA CONTRASEÑA',
   newPasswordLabel: 'Nueva contraseña (8 a 16 caracteres alfanuméricos)',
   confirmPasswordLabel: 'Confirmar nueva contraseña',

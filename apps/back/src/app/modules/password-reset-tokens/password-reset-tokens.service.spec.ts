@@ -97,4 +97,172 @@ describe('PasswordResetTokensService', () => {
     repo.delete.mockResolvedValueOnce({ affected: 1 });
     await expect(service.remove('tok-1')).resolves.toBeUndefined();
   });
+
+  it('requests reset link, validates raw token, and resets password with confirmation email', async () => {
+    const userRepo = {
+      findOneBy: vi.fn(),
+      save: vi.fn(async (u: unknown) => u),
+    };
+    const smtpMock = {
+      sendPasswordResetLink: vi.fn<
+        (
+          to: string,
+          fullName: string,
+          resetUrl: string,
+          expiresMinutes?: number,
+        ) => Promise<boolean>
+      >(async () => true),
+      sendPasswordResetConfirmationEmail: vi.fn<
+        (to: string, fullName: string) => Promise<boolean>
+      >(async () => true),
+    };
+    const svc = new PasswordResetTokensService(
+      repo as never,
+      userRepo as never,
+      smtpMock as never,
+    );
+
+    userRepo.findOneBy.mockResolvedValueOnce(null);
+    const missingRes = await svc.requestResetLink({
+      email: 'unknown@canchapp.com',
+    });
+    expect(missingRes.sent).toBe(true);
+    expect(smtpMock.sendPasswordResetLink).not.toHaveBeenCalled();
+
+    userRepo.findOneBy.mockResolvedValueOnce({
+      id: 'u-1',
+      email: 'player@canchapp.com',
+      full_name: 'Jugador Uno',
+    });
+    await svc.requestResetLink({
+      email: 'player@canchapp.com',
+      redirectBaseUrl: 'http://localhost:4200/',
+    });
+    expect(smtpMock.sendPasswordResetLink).toHaveBeenCalledTimes(1);
+    const [, , sentUrl] = smtpMock.sendPasswordResetLink.mock.calls[0];
+    expect(sentUrl).toContain('http://localhost:4200/auth/recuperar?token=');
+    const rawToken = decodeURIComponent(sentUrl.split('token=')[1]);
+
+    const savedToken = repo.save.mock.calls[0][0] as PasswordResetToken;
+    repo.findOneBy.mockResolvedValueOnce(savedToken);
+    const validation = await svc.validateRawToken(rawToken);
+    expect(validation).toEqual({ valid: true });
+
+    repo.findOneBy.mockResolvedValueOnce(savedToken);
+    userRepo.findOneBy.mockResolvedValueOnce({
+      id: 'u-1',
+      email: 'player@canchapp.com',
+      full_name: 'Jugador Uno',
+      password_hash: 'old',
+      failed_login_attempts: 2,
+      locked_until: new Date(),
+    });
+    const resetRes = await svc.resetPasswordWithToken({
+      token: rawToken,
+      newPassword: 'NewPass2026',
+    });
+    expect(resetRes.ok).toBe(true);
+    expect(smtpMock.sendPasswordResetConfirmationEmail).toHaveBeenCalledWith(
+      'player@canchapp.com',
+      'Jugador Uno',
+    );
+
+    // Validation and error branches for requestResetLink, validateRawToken, resetPasswordWithToken
+    await expect(
+      svc.requestResetLink({ email: 'invalid-email' }),
+    ).rejects.toThrow(BadRequestException);
+
+    await expect(service.requestResetLink({ email: 'a@b.co' })).resolves.toEqual(
+      {
+        sent: true,
+        message: 'Te enviamos un enlace para restablecer tu contraseña',
+      },
+    );
+
+    // Env fallback URL
+    userRepo.findOneBy.mockResolvedValueOnce({
+      id: 'u-1',
+      email: 'player@canchapp.com',
+      full_name: 'Jugador Uno',
+    });
+    await svc.requestResetLink({ email: 'player@canchapp.com' });
+
+    expect(await svc.validateRawToken('')).toEqual({
+      valid: false,
+      reason: 'missing',
+    });
+    repo.findOneBy.mockResolvedValueOnce(null);
+    expect(await svc.validateRawToken('unknown')).toEqual({
+      valid: false,
+      reason: 'invalid',
+    });
+    repo.findOneBy.mockResolvedValueOnce({
+      ...savedToken,
+      used_at: new Date(),
+    });
+    expect(await svc.validateRawToken(rawToken)).toEqual({
+      valid: false,
+      reason: 'used',
+    });
+    repo.findOneBy.mockResolvedValueOnce({
+      ...savedToken,
+      used_at: null,
+      expires_at: new Date(Date.now() - 10_000),
+    });
+    expect(await svc.validateRawToken(rawToken)).toEqual({
+      valid: false,
+      reason: 'expired',
+    });
+
+    await expect(
+      svc.resetPasswordWithToken({ token: '', newPassword: 'NewPass2026' }),
+    ).rejects.toThrow(BadRequestException);
+    await expect(
+      svc.resetPasswordWithToken({ token: rawToken, newPassword: 'weak' }),
+    ).rejects.toThrow(BadRequestException);
+
+    repo.findOneBy.mockResolvedValueOnce(null);
+    await expect(
+      svc.resetPasswordWithToken({
+        token: 'missing',
+        newPassword: 'NewPass2026',
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    repo.findOneBy.mockResolvedValueOnce({
+      ...savedToken,
+      used_at: new Date(),
+    });
+    await expect(
+      svc.resetPasswordWithToken({
+        token: rawToken,
+        newPassword: 'NewPass2026',
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    repo.findOneBy.mockResolvedValueOnce({
+      ...savedToken,
+      used_at: null,
+      expires_at: new Date(Date.now() - 10_000),
+    });
+    await expect(
+      svc.resetPasswordWithToken({
+        token: rawToken,
+        newPassword: 'NewPass2026',
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    repo.findOneBy.mockResolvedValueOnce({
+      ...savedToken,
+      used_at: null,
+      expires_at: new Date(Date.now() + 60_000),
+    });
+    userRepo.findOneBy.mockResolvedValueOnce(null);
+    await expect(
+      svc.resetPasswordWithToken({
+        token: rawToken,
+        newPassword: 'NewPass2026',
+      }),
+    ).rejects.toThrow(NotFoundException);
+  });
 });

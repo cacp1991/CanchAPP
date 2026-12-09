@@ -398,6 +398,108 @@ export class SmtpService {
     });
   }
 
+  async sendPasswordResetLink(
+    to: string,
+    fullName: string,
+    resetUrl: string,
+    expiresMinutes = 30,
+  ): Promise<boolean> {
+    const config = resolveSmtpConfig();
+    const subject = 'Restablece tu contraseña en CanchApp';
+    const text = [
+      `Hola ${fullName},`,
+      '',
+      'Recibimos una solicitud para restablecer tu contraseña en CanchApp.',
+      `Abre el siguiente enlace para crear una nueva contraseña (vence en ${expiresMinutes} minutos):`,
+      resetUrl,
+      '',
+      'Si no solicitaste este cambio, puedes ignorar este correo.',
+    ].join('\n');
+
+    const html = `
+      <div style="font-family: Arial, sans-serif; background:#0b0f17; color:#f8fafc; padding:24px; border-radius:12px;">
+        <h2 style="color:#a3e635; margin:0 0 12px;">Recuperar contraseña — CanchApp</h2>
+        <p style="margin:0 0 16px; color:#cbd5e1;">
+          Hola <strong>${fullName}</strong>, recibimos una solicitud para restablecer tu contraseña.
+          Haz clic en el siguiente botón para continuar con el Paso 2:
+        </p>
+        <div style="margin:0 0 18px;">
+          <a href="${resetUrl}" style="display:inline-block; background:#a3e635; color:#0b0f17; font-weight:700; text-decoration:none; padding:12px 22px; border-radius:999px;">
+            Restablecer contraseña
+          </a>
+        </div>
+        <p style="margin:0 0 10px; font-size:13px; color:#94a3b8;">
+          Si el botón no funciona, copia y pega este enlace en tu navegador:
+        </p>
+        <p style="margin:0 0 14px; font-size:12px; word-break:break-all; color:#a3e635;">
+          ${resetUrl}
+        </p>
+        <p style="margin:0; font-size:12px; color:#94a3b8;">
+          Este enlace vence en ${expiresMinutes} minutos y solo puede usarse una vez.
+        </p>
+      </div>
+    `;
+
+    if (!isSmtpConfigured(config)) {
+      if (config.devFallback) {
+        this.logger.warn(
+          `[DEV RECOVERY FALLBACK] Correo: ${to} | Enlace: ${resetUrl}`,
+        );
+        return true;
+      }
+      this.logger.warn(
+        `SMTP no configurado; se omitió el enlace de recuperación para ${to}.`,
+      );
+      return false;
+    }
+
+    try {
+      await this.dispatchEmail(config, { to, subject, text, html });
+      return true;
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      this.logger.warn(
+        `No se pudo enviar el enlace de recuperación a ${to}: ${detail}`,
+      );
+      return false;
+    }
+  }
+
+  async sendPasswordResetConfirmationEmail(
+    to: string,
+    fullName: string,
+  ): Promise<boolean> {
+    const timestamp = new Date().toISOString();
+    return this.sendOptionalEmail({
+      to,
+      context: 'confirmación de cambio de contraseña',
+      unconfiguredContext: 'la confirmación de cambio de contraseña',
+      subject: 'Tu contraseña de CanchApp fue actualizada con éxito',
+      text: [
+        `Hola ${fullName},`,
+        '',
+        'Te confirmamos que el cambio de tu contraseña en CanchApp fue un éxito.',
+        `Fecha UTC: ${timestamp}`,
+        '',
+        'Si no realizaste este cambio, contacta de inmediato al soporte de CanchApp.',
+      ].join('\n'),
+      html: `
+        <div style="font-family: Arial, sans-serif; background:#0b0f17; color:#f8fafc; padding:24px; border-radius:12px;">
+          <h2 style="color:#a3e635; margin:0 0 12px;">Contraseña actualizada con éxito — CanchApp</h2>
+          <p style="margin:0 0 12px; color:#cbd5e1;">
+            Hola <strong>${fullName}</strong>, te confirmamos que tu contraseña de CanchApp fue cambiada correctamente.
+          </p>
+          <p style="margin:0 0 10px; font-size:13px; color:#94a3b8;">
+            Ya puedes iniciar sesión con tu nueva contraseña.
+          </p>
+          <p style="margin:0; font-size:12px; color:#94a3b8;">
+            Fecha UTC: ${timestamp}. Si no realizaste este cambio, contáctanos de inmediato.
+          </p>
+        </div>
+      `,
+    });
+  }
+
   private async sendOptionalEmail(payload: {
     to: string;
     subject: string;

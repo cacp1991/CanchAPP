@@ -89,6 +89,29 @@ describe('CanchappApiService (13 backend APIs)', () => {
       '/api/password-reset-tokens/tok-uuid/consume',
       {},
     );
+
+    service.requestPasswordResetLink({
+      email: 'user@canchapp.com',
+      redirectBaseUrl: 'http://localhost:4200',
+    });
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/password-reset-tokens/request-link',
+      { email: 'user@canchapp.com', redirectBaseUrl: 'http://localhost:4200' },
+    );
+
+    service.validatePasswordResetToken('raw-tok');
+    const validateCall = httpMock.get.mock.calls.at(-1)!;
+    expect(validateCall[0]).toBe('/api/password-reset-tokens/validate');
+    expect(validateCall[1].params.get('token')).toBe('raw-tok');
+
+    service.resetPasswordWithToken({
+      token: 'raw-tok',
+      newPassword: 'CanchApp2026',
+    });
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/password-reset-tokens/reset-password',
+      { token: 'raw-tok', newPassword: 'CanchApp2026' },
+    );
   });
 
   it('calls disciplines, venues, courts, reservations, payments and notifications endpoints', () => {
