@@ -12,6 +12,10 @@ describe('ComponentsExplorerService (HU-07, API connected)', () => {
     getVenues: ReturnType<typeof vi.fn>;
     getCourts: ReturnType<typeof vi.fn>;
     getNotifications: ReturnType<typeof vi.fn>;
+    createUserLocation: ReturnType<typeof vi.fn>;
+    getUserLocations: ReturnType<typeof vi.fn>;
+    bootstrapDemoData: ReturnType<typeof vi.fn>;
+    bootstrapMapPoint: ReturnType<typeof vi.fn>;
   };
   let service: ComponentsExplorerService;
 
@@ -94,6 +98,25 @@ describe('ComponentsExplorerService (HU-07, API connected)', () => {
         ]),
       ),
       getNotifications: vi.fn(() => of([])),
+      createUserLocation: vi.fn(() => of({})),
+      getUserLocations: vi.fn(() =>
+        of([
+          {
+            id: 'loc-1',
+            latitude: 6.209,
+            longitude: -75.568,
+            is_default: true,
+          },
+        ]),
+      ),
+      bootstrapDemoData: vi.fn(() => of({ seeded: true })),
+      bootstrapMapPoint: vi.fn(() =>
+        of({
+          venue: { id: 'v-new', name: 'Club Mapa', city: 'Barbosa' },
+          court: { id: 'c-new', name: 'Cancha 1' },
+          discipline: { id: 'd-1', slug: 'futbol', name: 'Fútbol' },
+        }),
+      ),
     };
 
     const injector = Injector.create({
@@ -166,5 +189,85 @@ describe('ComponentsExplorerService (HU-07, API connected)', () => {
   it('debe formatear distancia, meta y tarifa COP por hora', () => {
     expect(service.formatDistance(1.2)).toBe('1.2 km');
     expect(service.formatPricePerHour(90000)).toContain('90.000/h');
+  });
+
+  it('debe consultar sedes con coordenadas personalizadas y persistir user_location opcionalmente', async () => {
+    await service.loadExplorerData('gps', { lat: 6.438, lng: -75.331 });
+    expect(apiMock.getVenues).toHaveBeenCalledWith({
+      lat: 6.438,
+      lng: -75.331,
+    });
+
+    await service.persistUserLocation('u-1', { lat: 6.438, lng: -75.331 });
+    expect(apiMock.createUserLocation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        user_id: 'u-1',
+        latitude: 6.438,
+        longitude: -75.331,
+        is_default: true,
+      }),
+    );
+
+    await service.generateMoreDemoCenters();
+    expect(apiMock.bootstrapDemoData).toHaveBeenCalledWith({
+      forceMore: true,
+      centersCount: 5,
+    });
+
+    const created = await service.bootstrapPointAndOpenMatches(
+      { lat: 6.438, lng: -75.331 },
+      'u-1',
+    );
+    expect(created?.venue.id).toBe('v-new');
+
+    apiMock.getDisciplines.mockReturnValueOnce(of([])).mockReturnValueOnce(
+      of([
+        {
+          id: 'd-padel',
+          slug: 'padel',
+          name: 'Pádel',
+          icon: '🏓',
+          image_url: 'assets/images/tournament-padel.png',
+          display_order: 1,
+          is_active: true,
+        },
+      ]),
+    );
+    const autoLoaded = await service.loadExplorerData('gps');
+    expect(autoLoaded.disciplines).toHaveLength(1);
+    expect(apiMock.bootstrapDemoData).toHaveBeenCalledWith({
+      forceMore: false,
+    });
+
+    const defaultCoords = await service.loadDefaultUserLocation('u-1');
+    expect(defaultCoords).toEqual({ lat: 6.209, lng: -75.568 });
+
+    const fallbackGeo = await service.resolveBrowserLocation(
+      { lat: 4.667, lng: -74.054 },
+      null,
+    );
+    expect(fallbackGeo.ok).toBe(false);
+    expect(fallbackGeo.coords).toEqual({ lat: 4.667, lng: -74.054 });
+
+    const nominatimFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        address: { town: 'Jamundí', suburb: 'Alfaguara' },
+      }),
+    });
+    const resolvedPlace = await service.resolvePlaceLabel(
+      { lat: 3.226, lng: -76.5173 },
+      [],
+      nominatimFetch as never,
+    );
+    expect(resolvedPlace.city).toBe('Jamundí');
+    expect(resolvedPlace.label).toBe('Jamundí · Alfaguara');
+
+    const localPlace = await service.resolvePlaceLabel(
+      { lat: 6.438, lng: -75.331 },
+      [],
+      undefined,
+    );
+    expect(localPlace.city).toBe('Barbosa');
   });
 });

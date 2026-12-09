@@ -27,12 +27,16 @@ describe('TournamentEnrollmentsService', () => {
     enrollmentRepo = {
       find: vi.fn(),
       findOneBy: vi.fn(),
-      create: vi.fn((d: Partial<TournamentEnrollment>) => d as TournamentEnrollment),
+      create: vi.fn(
+        (d: Partial<TournamentEnrollment>) => d as TournamentEnrollment,
+      ),
       save: vi.fn(async (d: TournamentEnrollment) => d),
-      merge: vi.fn((t: TournamentEnrollment, p: Partial<TournamentEnrollment>) => ({
-        ...t,
-        ...p,
-      })),
+      merge: vi.fn(
+        (t: TournamentEnrollment, p: Partial<TournamentEnrollment>) => ({
+          ...t,
+          ...p,
+        }),
+      ),
       delete: vi.fn(),
     };
     tournamentRepo = {
@@ -64,7 +68,10 @@ describe('TournamentEnrollmentsService', () => {
     expect(tournament.slots_remaining).toBe(0);
     expect(tournament.status).toBe('Cerrado');
 
-    enrollmentRepo.findOneBy.mockResolvedValueOnce({ tournament_id: 't1', user_id: 'u1' });
+    enrollmentRepo.findOneBy.mockResolvedValueOnce({
+      tournament_id: 't1',
+      user_id: 'u1',
+    });
     await expect(
       service.create({ tournament_id: 't1', user_id: 'u1' }),
     ).rejects.toThrow(ConflictException);

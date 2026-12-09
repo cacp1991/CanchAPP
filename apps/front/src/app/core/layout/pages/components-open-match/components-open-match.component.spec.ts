@@ -16,6 +16,8 @@ describe('ComponentsOpenMatchService (HU-13, API connected)', () => {
     getDisciplines: ReturnType<typeof vi.fn>;
     getOpenMatchParticipants: ReturnType<typeof vi.fn>;
     joinOpenMatch: ReturnType<typeof vi.fn>;
+    bootstrapMapPoint: ReturnType<typeof vi.fn>;
+    bootstrapDemoData: ReturnType<typeof vi.fn>;
   };
   let sessionService: SessionService;
   let service: ComponentsOpenMatchService;
@@ -86,6 +88,35 @@ describe('ComponentsOpenMatchService (HU-13, API connected)', () => {
       joinOpenMatch: vi.fn(() =>
         of({ match_id: 'm1-uuid', user_id: 'user-uuid-1', joined_at: '' }),
       ),
+      bootstrapMapPoint: vi.fn(() =>
+        of({
+          venue: {
+            id: 'v-new',
+            name: 'Arena El Hatillo Fútbol #ABC',
+            city: 'Barbosa',
+            neighborhood: 'Vereda El Hatillo',
+            latitude: 6.438,
+            longitude: -75.331,
+          },
+          court: { id: 'c-new', name: 'Cancha Fútbol 1' },
+          discipline: {
+            id: 'd-fut',
+            slug: 'futbol',
+            name: 'Fútbol',
+            icon: '⚽',
+            image_url: 'assets/images/tournament-futbol.png',
+          },
+          openMatch: {
+            id: 'm-new',
+            starts_at: '2026-12-15T19:00:00Z',
+            skill_level: 'Intermedio',
+            max_players: 10,
+            slots_remaining: 5,
+            image_url: null,
+          },
+        }),
+      ),
+      bootstrapDemoData: vi.fn(() => of({ seeded: true })),
     };
 
     sessionService = new SessionService();
@@ -168,5 +199,57 @@ describe('ComponentsOpenMatchService (HU-13, API connected)', () => {
       'Coliseo Salitre · 0 cupos disponibles',
     );
     expect(service.filterMatches([fullMatch], 'voleibol')).toHaveLength(1);
+  });
+
+  it('debe crear y cargar un centro con partido abierto al hacer clic en un punto del mapa', async () => {
+    const initial = await service.loadMatches();
+    expect(initial[0].latitude).toBeDefined();
+    expect(service.formatEyebrow(initial[0])).toContain('Intermedio');
+    expect(service.formatTitle(initial[0])).toContain('Pádel');
+    expect(service.computeCounts(initial).total).toBe(1);
+
+    const res = await service.bootstrapPointIntoOpenMatches(
+      { lat: 6.438, lng: -75.331 },
+      initial,
+    );
+    expect(res.createdItem).not.toBeNull();
+    expect(res.updatedList).toHaveLength(initial.length + 1);
+    expect(res.createdItem?.venue).toContain('Arena El Hatillo');
+
+    apiMock.bootstrapMapPoint.mockReturnValueOnce(
+      throwError(() => new Error('network')),
+    );
+    const failedPoint = await service.bootstrapPointIntoOpenMatches(
+      { lat: 6.438, lng: -75.331 },
+      initial,
+    );
+    expect(failedPoint.createdItem).toBeNull();
+
+    const more = await service.generateMoreMatches();
+    expect(apiMock.bootstrapDemoData).toHaveBeenCalledWith({
+      forceMore: true,
+      centersCount: 5,
+    });
+    expect(more.banner.title).toContain('simulados');
+
+    apiMock.getOpenMatches.mockReturnValueOnce(of([])).mockReturnValueOnce(
+      of([
+        {
+          id: 'm-auto',
+          creator_user_id: 'u1',
+          court_id: 'c1',
+          discipline_id: 'd1',
+          starts_at: '2026-12-10T19:00:00Z',
+          skill_level: 'Intermedio',
+          max_players: 4,
+          slots_remaining: 2,
+          status: 'Abierto',
+          image_url: null,
+          created_at: '',
+        },
+      ]),
+    );
+    const autoSeeded = await service.loadMatches();
+    expect(autoSeeded).toHaveLength(1);
   });
 });

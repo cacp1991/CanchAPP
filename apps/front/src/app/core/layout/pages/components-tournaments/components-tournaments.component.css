@@ -108,6 +108,29 @@
   color: #94a3b8;
 }
 
+.tournament-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.map-focus-btn {
+  padding: 0.4rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid #2d384d;
+  background: #141925;
+  color: #e2e8f0;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.map-focus-btn:hover {
+  border-color: #a3e635;
+  color: #a3e635;
+}
+
 @media (min-width: 640px) {
   .tournaments-main {
     padding: 1.75rem 1.5rem 6.5rem;

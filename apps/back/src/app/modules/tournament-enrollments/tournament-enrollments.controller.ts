@@ -49,11 +49,7 @@ export class TournamentEnrollmentsController {
     @Param('userId', ParseUUIDPipe) userId: string,
     @Body() data: UpdateTournamentEnrollmentDto,
   ): Promise<TournamentEnrollment> {
-    return this.tournamentEnrollmentsService.update(
-      tournamentId,
-      userId,
-      data,
-    );
+    return this.tournamentEnrollmentsService.update(tournamentId, userId, data);
   }
 
   @Delete(':tournamentId/:userId')

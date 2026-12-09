@@ -15,6 +15,8 @@ describe('ComponentsTournamentsService (HU-14, API connected)', () => {
     getDisciplines: ReturnType<typeof vi.fn>;
     getTournamentEnrollments: ReturnType<typeof vi.fn>;
     enrollInTournament: ReturnType<typeof vi.fn>;
+    bootstrapMapPoint: ReturnType<typeof vi.fn>;
+    bootstrapDemoData: ReturnType<typeof vi.fn>;
   };
   let sessionService: SessionService;
   let service: ComponentsTournamentsService;
@@ -76,6 +78,35 @@ describe('ComponentsTournamentsService (HU-14, API connected)', () => {
           enrolled_at: '',
         }),
       ),
+      bootstrapMapPoint: vi.fn(() =>
+        of({
+          venue: {
+            id: 'v-map',
+            name: 'Club Rionegro #Z1',
+            city: 'Rionegro',
+            neighborhood: 'San Antonio',
+            latitude: 6.155,
+            longitude: -75.374,
+          },
+          discipline: {
+            id: 'd-tenis',
+            slug: 'tenis',
+            name: 'Tenis',
+            icon: '🎾',
+            image_url: 'assets/images/tournament-tenis.png',
+          },
+          tournament: {
+            id: 't-new',
+            name: 'Copa Rionegro Tenis Z1',
+            event_date: '2026-12-28',
+            prize_cop: 2500000,
+            max_slots: 16,
+            slots_remaining: 8,
+            image_url: null,
+          },
+        }),
+      ),
+      bootstrapDemoData: vi.fn(() => of({ seeded: true })),
     };
 
     sessionService = new SessionService();
@@ -166,5 +197,57 @@ describe('ComponentsTournamentsService (HU-14, API connected)', () => {
     const result = await service.enroll(closedList, 't2');
     expect(result.updatedList[0].enrolled).toBe(false);
     expect(result.banner.title).toBe('Inscripciones cerradas');
+  });
+
+  it('debe generar torneo al seleccionar un punto del mapa', async () => {
+    const initial = await service.loadTournaments();
+    expect(initial[0].latitude).toBeDefined();
+    expect(service.formatMeta(initial[0])).toContain('Pádel Club Zona T');
+    expect(service.computeCounts(initial).total).toBe(1);
+
+    const res = await service.bootstrapPointIntoTournaments(
+      { lat: 6.155, lng: -75.374 },
+      initial,
+    );
+    expect(res.createdItem).not.toBeNull();
+    expect(res.updatedList).toHaveLength(initial.length + 1);
+    expect(res.createdItem?.venue).toContain('Club Rionegro');
+
+    apiMock.bootstrapMapPoint.mockReturnValueOnce(
+      throwError(() => new Error('network')),
+    );
+    const failed = await service.bootstrapPointIntoTournaments(
+      { lat: 6.155, lng: -75.374 },
+      initial,
+    );
+    expect(failed.createdItem).toBeNull();
+
+    const more = await service.generateMoreTournaments();
+    expect(apiMock.bootstrapDemoData).toHaveBeenCalledWith({
+      forceMore: true,
+      centersCount: 4,
+    });
+    expect(more.banner.title).toContain('simulados');
+
+    apiMock.getTournaments.mockReturnValueOnce(of([])).mockReturnValueOnce(
+      of([
+        {
+          id: 't-auto',
+          created_by_admin_id: 'a1',
+          venue_id: 'v1',
+          discipline_id: 'd1',
+          name: 'Copa Auto',
+          event_date: '2026-12-20',
+          prize_cop: 1500000,
+          max_slots: 16,
+          slots_remaining: 6,
+          status: 'Abierto',
+          image_url: null,
+          created_at: '',
+        },
+      ]),
+    );
+    const autoSeeded = await service.loadTournaments();
+    expect(autoSeeded).toHaveLength(1);
   });
 });

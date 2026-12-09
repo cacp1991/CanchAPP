@@ -112,6 +112,13 @@
   color: #f87171;
 }
 
+.res-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
 @media (max-width: 360px) {
   .res-page {
     padding: 1rem 0.75rem 6rem;

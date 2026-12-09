@@ -74,7 +74,12 @@ describe('AppBiometricModal & AppBiometricModalService', () => {
   it('enrolls biometric passkey, requests email OTP, and activates on confirmation', async () => {
     apiMock.getBiometricRegisterOptions.mockReturnValueOnce(
       of({
-        options: { challenge: 'reg-ch', rp: { name: 'CanchApp' }, user: { id: '1', name: 'a@b.co', displayName: 'Ana' }, pubKeyCredParams: [] },
+        options: {
+          challenge: 'reg-ch',
+          rp: { name: 'CanchApp' },
+          user: { id: '1', name: 'a@b.co', displayName: 'Ana' },
+          pubKeyCredParams: [],
+        },
         user: { id: 'u1', email: 'ana@gmail.com', full_name: 'Ana' },
       }),
     );
@@ -130,7 +135,11 @@ describe('AppBiometricModal & AppBiometricModalService', () => {
       rawId: 'cred-1',
       type: 'public-key',
       clientExtensionResults: {},
-      response: { clientDataJSON: 'cdj', authenticatorData: 'ad', signature: 'sig' },
+      response: {
+        clientDataJSON: 'cdj',
+        authenticatorData: 'ad',
+        signature: 'sig',
+      },
     });
     apiMock.verifyBiometricLogin.mockReturnValueOnce(
       of({
@@ -202,7 +211,8 @@ describe('AppBiometricModal & AppBiometricModalService', () => {
     apiMock.recordBiometricLoginFailure.mockReturnValueOnce(
       of({ failedAttempts: 1, remainingAttempts: 2, blocked: false }),
     );
-    const resCancel = await bioService.authenticateWithBiometrics('ana@gmail.com');
+    const resCancel =
+      await bioService.authenticateWithBiometrics('ana@gmail.com');
     expect(resCancel.banner.detail).toContain('1/3');
 
     webAuthnBrowserMocks.browserSupportsWebAuthn.mockReturnValue(false);
@@ -211,7 +221,8 @@ describe('AppBiometricModal & AppBiometricModalService', () => {
     expect(unsupported.ok).toBe(false);
     expect(unsupported.banner.title).toContain('sin soporte');
 
-    const unsupportedEnroll = await bioService.enrollBiometrics('ana@gmail.com');
+    const unsupportedEnroll =
+      await bioService.enrollBiometrics('ana@gmail.com');
     expect(unsupportedEnroll.ok).toBe(false);
     expect(unsupportedEnroll.banner.title).toContain('sin soporte');
 
@@ -246,7 +257,8 @@ describe('AppBiometricModal & AppBiometricModalService', () => {
     apiMock.recordBiometricLoginFailure.mockReturnValueOnce(
       of({ failedAttempts: 3, remainingAttempts: 0, blocked: true }),
     );
-    const resBlocked = await bioService.authenticateWithBiometrics('ana@gmail.com');
+    const resBlocked =
+      await bioService.authenticateWithBiometrics('ana@gmail.com');
     expect(resBlocked.banner.type).toBe('error');
   });
 });

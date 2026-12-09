@@ -92,7 +92,10 @@ describe('CourtsService', () => {
     } as Court;
     repo.findOneBy.mockResolvedValueOnce(existing).mockResolvedValueOnce(null);
     await expect(
-      service.update('crt-1', { name: 'Cancha Central', hourly_rate_cop: 110000 }),
+      service.update('crt-1', {
+        name: 'Cancha Central',
+        hourly_rate_cop: 110000,
+      }),
     ).resolves.toBeDefined();
 
     repo.findOneBy.mockResolvedValueOnce(null);

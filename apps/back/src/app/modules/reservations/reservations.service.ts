@@ -56,7 +56,8 @@ export class ReservationsService {
       );
     }
 
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     if (data.booking_date < todayIso) {
       throw new BadRequestException(
         'No se permiten reservas en fechas pasadas (CA-10.2)',
@@ -78,8 +79,7 @@ export class ReservationsService {
     }
 
     const code =
-      data.code?.trim() ||
-      `RES-${Math.floor(100000 + Math.random() * 900000)}`;
+      data.code?.trim() || `RES-${Math.floor(100000 + Math.random() * 900000)}`;
 
     const reservation = this.reservationRepository.create({
       ...data,

@@ -14,7 +14,8 @@ const DEFAULT_ORIGINS = ['http://localhost:4200', 'http://127.0.0.1:4200'];
 export function resolveWebAuthnConfig(
   env: NodeJS.ProcessEnv = process.env,
 ): WebAuthnConfig {
-  const rpName = (env.WEBAUTHN_RP_NAME ?? DEFAULT_RP_NAME).trim() || DEFAULT_RP_NAME;
+  const rpName =
+    (env.WEBAUTHN_RP_NAME ?? DEFAULT_RP_NAME).trim() || DEFAULT_RP_NAME;
   const rpID = (env.WEBAUTHN_RP_ID ?? DEFAULT_RP_ID).trim() || DEFAULT_RP_ID;
   const parsedOrigins = (env.WEBAUTHN_ORIGIN ?? '')
     .split(',')

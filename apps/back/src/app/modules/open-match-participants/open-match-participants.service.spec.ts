@@ -27,12 +27,16 @@ describe('OpenMatchParticipantsService', () => {
     participantRepo = {
       find: vi.fn(),
       findOneBy: vi.fn(),
-      create: vi.fn((d: Partial<OpenMatchParticipant>) => d as OpenMatchParticipant),
+      create: vi.fn(
+        (d: Partial<OpenMatchParticipant>) => d as OpenMatchParticipant,
+      ),
       save: vi.fn(async (d: OpenMatchParticipant) => d),
-      merge: vi.fn((t: OpenMatchParticipant, p: Partial<OpenMatchParticipant>) => ({
-        ...t,
-        ...p,
-      })),
+      merge: vi.fn(
+        (t: OpenMatchParticipant, p: Partial<OpenMatchParticipant>) => ({
+          ...t,
+          ...p,
+        }),
+      ),
       delete: vi.fn(),
     };
     matchRepo = {
@@ -60,7 +64,10 @@ describe('OpenMatchParticipantsService', () => {
     expect(match.slots_remaining).toBe(0);
     expect(match.status).toBe('Completo');
 
-    participantRepo.findOneBy.mockResolvedValueOnce({ match_id: 'm1', user_id: 'u2' });
+    participantRepo.findOneBy.mockResolvedValueOnce({
+      match_id: 'm1',
+      user_id: 'u2',
+    });
     await expect(
       service.create({ match_id: 'm1', user_id: 'u2' }),
     ).rejects.toThrow(ConflictException);

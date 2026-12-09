@@ -25,6 +25,7 @@ import type {
   CreateTournamentPayload,
   TournamentRecord,
 } from '../interfaz/panel-admin.interfaz';
+import type { VenueCourtModalSubmitPayload } from '../../../../../shared/components/app-venue-court-modal/interfaz/app-venue-court-modal.interfaz';
 
 /**
  * Servicio de negocio del Panel de Administración del Club (HU-15 y HU-16)
@@ -143,6 +144,79 @@ export class PanelAdminService {
         slots: t.max_slots,
       })),
     );
+  }
+
+  /** Registra una sede + cancha atómicamente desde un punto del mapa (POST /api/venues/with-court). */
+  async registerCourtFromMap(
+    payload: VenueCourtModalSubmitPayload,
+  ): Promise<AdminActionResult<CourtRecord>> {
+    const user = this.sessionService.currentUser();
+    if (!user) {
+      return this.errorResult(
+        'Inicia sesión como administrador para guardar la sede y cancha desde el mapa.',
+      );
+    }
+
+    const discipline = this.findDiscipline(payload.disciplineId);
+    if (!discipline) {
+      return this.errorResult(
+        'Selecciona una disciplina válida del catálogo antes de guardar.',
+      );
+    }
+
+    try {
+      const response = await firstValueFrom(
+        this.api.createVenueWithCourt({
+          admin_user_id: user.id,
+          venue_name: payload.venueName,
+          neighborhood: payload.neighborhood,
+          city: payload.city,
+          department: payload.department || null,
+          territory_type: payload.territoryType,
+          address: payload.address,
+          latitude: payload.latitude,
+          longitude: payload.longitude,
+          is_mock_data: payload.isMockData,
+          discipline_id: discipline.id,
+          court_name: payload.courtName,
+          open_time: payload.openTime,
+          close_time: payload.closeTime,
+          hourly_rate_cop: payload.hourlyRateCop,
+        }),
+      );
+
+      this.venues.update((list) => {
+        const exists = list.some((v) => v.id === response.venue.id);
+        return exists ? list : [...list, response.venue];
+      });
+
+      const created: CourtRecord = {
+        id: response.court.id,
+        name: response.court.name,
+        discipline: discipline.name,
+        venue: response.venue.name,
+        schedule: `${response.court.open_time.slice(0, 5)} - ${response.court.close_time.slice(0, 5)}`,
+        hourlyRate: Number(response.court.hourly_rate_cop),
+      };
+      this.courts.update((list) => [...list, created]);
+
+      return {
+        ok: true,
+        data: created,
+        banner: {
+          title: PANEL_ADMIN_TEXTS.courtSuccess,
+          detail: `${response.venue.name} · ${response.venue.city} (${response.venue.neighborhood})`,
+          accentColor: PANEL_ADMIN_COLORS.successAccent,
+          bgColor: PANEL_ADMIN_COLORS.successBg,
+          icon: 'pi pi-check-circle',
+        },
+      };
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 409) {
+        return this.errorResult(PANEL_ADMIN_TEXTS.courtDuplicateError, true);
+      }
+      return this.errorResult(this.extractHttpError(error));
+    }
   }
 
   /** Retorna el día siguiente en formato YYYY-MM-DD para bloquear fechas no futuras */

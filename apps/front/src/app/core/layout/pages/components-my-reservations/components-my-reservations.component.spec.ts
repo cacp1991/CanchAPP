@@ -14,6 +14,9 @@ describe('ComponentsMyReservationsService (HU-11, API connected)', () => {
     getVenues: ReturnType<typeof vi.fn>;
     getDisciplines: ReturnType<typeof vi.fn>;
     cancelReservation: ReturnType<typeof vi.fn>;
+    getPayments: ReturnType<typeof vi.fn>;
+    createPayment: ReturnType<typeof vi.fn>;
+    markPaymentAsPaid: ReturnType<typeof vi.fn>;
   };
   let sessionService: SessionService;
   let service: ComponentsMyReservationsService;
@@ -101,9 +104,21 @@ describe('ComponentsMyReservationsService (HU-11, API connected)', () => {
           },
         ]),
       ),
-      cancelReservation: vi.fn((id: string) =>
-        of({ id, status: 'Cancelada' }),
+      cancelReservation: vi.fn((id: string) => of({ id, status: 'Cancelada' })),
+      getPayments: vi.fn(() =>
+        of([
+          {
+            id: 'pay-pending-1',
+            reservation_id: 'res-far-uuid',
+            amount_cop: 120000,
+            status: 'Pendiente',
+          },
+        ]),
       ),
+      createPayment: vi.fn((payload: Record<string, unknown>) =>
+        of({ id: 'pay-created-1', ...payload }),
+      ),
+      markPaymentAsPaid: vi.fn((id: string) => of({ id, status: 'Pagado' })),
     };
 
     sessionService = new SessionService();
@@ -157,7 +172,9 @@ describe('ComponentsMyReservationsService (HU-11, API connected)', () => {
 
     const rejected = await service.cancelReservation('res-soon-uuid');
     expect(rejected.ok).toBe(false);
-    expect(rejected.banner.title).toBe(MY_RESERVATIONS_TEXTS.cancelBlockedTitle);
+    expect(rejected.banner.title).toBe(
+      MY_RESERVATIONS_TEXTS.cancelBlockedTitle,
+    );
   });
 
   it('should filter reservations by status and compute counts', async () => {
@@ -171,5 +188,21 @@ describe('ComponentsMyReservationsService (HU-11, API connected)', () => {
 
     service.activeFilter.set('Confirmada');
     expect(service.filteredReservations()).toHaveLength(1);
+  });
+
+  it('should pay a pending reservation and update its status to Confirmada', async () => {
+    await service.loadReservations();
+    const pending = service.reservations().find((r) => r.id === 'res-far-uuid');
+    expect(pending && service.canPay(pending)).toBe(true);
+    expect(pending?.city).toBe('Bogotá');
+
+    const res = await service.payReservation('res-far-uuid');
+    expect(res.ok).toBe(true);
+    expect(apiMock.markPaymentAsPaid).toHaveBeenCalledWith(
+      'pay-pending-1',
+      expect.stringMatching(/^WEB-/),
+    );
+    expect(service.counts().confirmed).toBe(2);
+    expect(service.counts().pending).toBe(0);
   });
 });

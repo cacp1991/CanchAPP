@@ -112,7 +112,9 @@ describe('WebAuthnService & webauthn.config', () => {
       ),
     ).rejects.toThrow(BadRequestException);
 
-    mocks.verifyRegistrationResponse.mockRejectedValueOnce(new Error('bad att'));
+    mocks.verifyRegistrationResponse.mockRejectedValueOnce(
+      new Error('bad att'),
+    );
     await expect(
       service.verifyRegistration(
         {
@@ -162,7 +164,9 @@ describe('WebAuthnService & webauthn.config', () => {
     );
     expect(okAuth).toEqual({ verified: true, newCounter: 2 });
 
-    mocks.verifyAuthenticationResponse.mockRejectedValueOnce(new Error('bad sig'));
+    mocks.verifyAuthenticationResponse.mockRejectedValueOnce(
+      new Error('bad sig'),
+    );
     await expect(
       service.verifyAuthentication(
         {

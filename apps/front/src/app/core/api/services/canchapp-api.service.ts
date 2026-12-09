@@ -3,6 +3,8 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL, API_ENDPOINTS } from '../consts/api.const';
 import type {
+  ApiBootstrapPointPayload,
+  ApiBootstrapPointResponse,
   ApiCourt,
   ApiCreateBiometricDevicePayload,
   ApiCreateCourtPayload,
@@ -11,8 +13,13 @@ import type {
   ApiCreateReservationPayload,
   ApiCreateTournamentEnrollmentPayload,
   ApiCreateTournamentPayload,
+  ApiCreateUserLocationPayload,
   ApiCreateUserPayload,
   ApiCreateVenuePayload,
+  ApiCreateVenueWithCourtPayload,
+  ApiCreateVenueWithCourtResponse,
+  ApiDemoSeedRequest,
+  ApiDemoSeedResult,
   ApiDiscipline,
   ApiGoogleCodeRequestPayload,
   ApiGoogleCodeRequestResponse,
@@ -23,6 +30,7 @@ import type {
   ApiGoogleOAuthProfile,
   ApiJoinOpenMatchPayload,
   ApiLoginPayload,
+  ApiMapConfig,
   ApiNotification,
   ApiOpenMatch,
   ApiOpenMatchParticipant,
@@ -41,8 +49,10 @@ import type {
   ApiUpdateUserPayload,
   ApiUser,
   ApiUserBiometricDevice,
+  ApiUserLocation,
   ApiUserRole,
   ApiVenue,
+  ApiVenueMapItem,
   ApiVerifyBiometricPatternPayload,
   ApiWebAuthnConfirmEmailResponse,
   ApiWebAuthnFailResponse,
@@ -135,10 +145,7 @@ export class CanchappApiService {
   }
 
   updateUser(id: string, payload: ApiUpdateUserPayload): Observable<ApiUser> {
-    return this.http.put<ApiUser>(
-      this.url(API_ENDPOINTS.users, id),
-      payload,
-    );
+    return this.http.put<ApiUser>(this.url(API_ENDPOINTS.users, id), payload);
   }
 
   // --- 2. Biometric devices ---
@@ -283,19 +290,113 @@ export class CanchappApiService {
     city?: string;
     lat?: number;
     lng?: number;
+    radiusKm?: number;
+    neLat?: number;
+    neLng?: number;
+    swLat?: number;
+    swLng?: number;
   }): Observable<ApiVenue[]> {
-    let params = new HttpParams();
-    if (filters?.q) params = params.set('q', filters.q);
-    if (filters?.city) params = params.set('city', filters.city);
-    if (filters?.lat !== undefined) params = params.set('lat', filters.lat);
-    if (filters?.lng !== undefined) params = params.set('lng', filters.lng);
+    const params = this.buildVenueParams(filters);
     return this.http.get<ApiVenue[]>(this.url(API_ENDPOINTS.venues), {
       params,
     });
   }
 
+  getVenuesForMap(filters?: {
+    q?: string;
+    city?: string;
+    lat?: number;
+    lng?: number;
+    radiusKm?: number;
+    neLat?: number;
+    neLng?: number;
+    swLat?: number;
+    swLng?: number;
+  }): Observable<ApiVenueMapItem[]> {
+    const params = this.buildVenueParams(filters);
+    return this.http.get<ApiVenueMapItem[]>(
+      this.url(API_ENDPOINTS.venues, 'map'),
+      { params },
+    );
+  }
+
+  getMapConfig(): Observable<ApiMapConfig> {
+    return this.http.get<ApiMapConfig>(
+      this.url(API_ENDPOINTS.venues, 'map-config'),
+    );
+  }
+
   createVenue(payload: ApiCreateVenuePayload): Observable<ApiVenue> {
     return this.http.post<ApiVenue>(this.url(API_ENDPOINTS.venues), payload);
+  }
+
+  createVenueWithCourt(
+    payload: ApiCreateVenueWithCourtPayload,
+  ): Observable<ApiCreateVenueWithCourtResponse> {
+    return this.http.post<ApiCreateVenueWithCourtResponse>(
+      this.url(API_ENDPOINTS.venues, 'with-court'),
+      payload,
+    );
+  }
+
+  // --- 5b. User locations ---
+  getUserLocations(userId?: string): Observable<ApiUserLocation[]> {
+    let params = new HttpParams();
+    if (userId) params = params.set('userId', userId);
+    return this.http.get<ApiUserLocation[]>(
+      this.url(API_ENDPOINTS.userLocations),
+      { params },
+    );
+  }
+
+  createUserLocation(
+    payload: ApiCreateUserLocationPayload,
+  ): Observable<ApiUserLocation> {
+    return this.http.post<ApiUserLocation>(
+      this.url(API_ENDPOINTS.userLocations),
+      payload,
+    );
+  }
+
+  setDefaultUserLocation(id: string): Observable<ApiUserLocation> {
+    return this.http.patch<ApiUserLocation>(
+      this.url(API_ENDPOINTS.userLocations, `${id}/default`),
+      {},
+    );
+  }
+
+  deleteUserLocation(id: string): Observable<void> {
+    return this.http.delete<void>(this.url(API_ENDPOINTS.userLocations, id));
+  }
+
+  private buildVenueParams(filters?: {
+    q?: string;
+    city?: string;
+    lat?: number;
+    lng?: number;
+    radiusKm?: number;
+    neLat?: number;
+    neLng?: number;
+    swLat?: number;
+    swLng?: number;
+  }): HttpParams {
+    let params = new HttpParams();
+    if (filters?.q) params = params.set('q', filters.q);
+    if (filters?.city) params = params.set('city', filters.city);
+    if (filters?.lat !== undefined) params = params.set('lat', filters.lat);
+    if (filters?.lng !== undefined) params = params.set('lng', filters.lng);
+    if (filters?.radiusKm !== undefined) {
+      params = params.set('radiusKm', filters.radiusKm);
+    }
+    if (filters?.neLat !== undefined)
+      params = params.set('neLat', filters.neLat);
+    if (filters?.neLng !== undefined)
+      params = params.set('neLng', filters.neLng);
+    if (filters?.swLat !== undefined)
+      params = params.set('swLat', filters.swLat);
+    if (filters?.swLng !== undefined)
+      params = params.set('swLng', filters.swLng);
+    return params;
   }
 
   // --- 6. Courts ---
@@ -512,6 +613,25 @@ export class CanchappApiService {
         API_ENDPOINTS.tournamentEnrollments,
         `${tournamentId}/${userId}`,
       ),
+    );
+  }
+
+  // --- 14. Demo seed (Faker catalog & map point bootstrap) ---
+  bootstrapDemoData(
+    payload: ApiDemoSeedRequest = {},
+  ): Observable<ApiDemoSeedResult> {
+    return this.http.post<ApiDemoSeedResult>(
+      this.url(API_ENDPOINTS.demoSeed, 'bootstrap'),
+      payload,
+    );
+  }
+
+  bootstrapMapPoint(
+    payload: ApiBootstrapPointPayload,
+  ): Observable<ApiBootstrapPointResponse> {
+    return this.http.post<ApiBootstrapPointResponse>(
+      this.url(API_ENDPOINTS.demoSeed, 'point'),
+      payload,
     );
   }
 }

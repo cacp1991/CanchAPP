@@ -25,9 +25,15 @@ export class AppConfirmModal {
   readonly title = input<string>('');
   readonly message = input<string>('');
   readonly icon = input<string>(APP_CONFIRM_MODAL_DEFAULTS['icon']);
-  readonly accentColor = input<string>(APP_CONFIRM_MODAL_DEFAULTS['accentColor']);
-  readonly confirmLabel = input<string>(APP_CONFIRM_MODAL_DEFAULTS['confirmLabel']);
-  readonly cancelLabel = input<string>(APP_CONFIRM_MODAL_DEFAULTS['cancelLabel']);
+  readonly accentColor = input<string>(
+    APP_CONFIRM_MODAL_DEFAULTS['accentColor'],
+  );
+  readonly confirmLabel = input<string>(
+    APP_CONFIRM_MODAL_DEFAULTS['confirmLabel'],
+  );
+  readonly cancelLabel = input<string>(
+    APP_CONFIRM_MODAL_DEFAULTS['cancelLabel'],
+  );
 
   readonly confirmed = output<boolean>();
   readonly closed = output<boolean>();
@@ -35,11 +41,11 @@ export class AppConfirmModal {
   readonly styles = computed(() =>
     this.modalService.resolveStyles({
       accentColor: this.accentColor(),
-    })
+    }),
   );
 
   readonly isCritical = computed(() =>
-    this.modalService.isCritical({ accentColor: this.accentColor() })
+    this.modalService.isCritical({ accentColor: this.accentColor() }),
   );
 
   confirm(): void {

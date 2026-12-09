@@ -45,7 +45,10 @@ export const APP_BIOMETRIC_MODAL_TEXTS = {
   fallbackButton: 'Validar con código por correo (SMTP)',
 } as const;
 
-export const APP_BIOMETRIC_MODAL_ERRORS: Record<string, Record<string, string>> = {
+export const APP_BIOMETRIC_MODAL_ERRORS: Record<
+  string,
+  Record<string, string>
+> = {
   email: {
     required: 'Ingresa tu correo electrónico',
     email: 'Ingresa un correo electrónico válido',

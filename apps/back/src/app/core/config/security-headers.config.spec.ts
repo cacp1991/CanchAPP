@@ -64,7 +64,9 @@ describe('Backend Security Headers & OAuth COOP verification', () => {
     expect(trusted.headers.get('access-control-allow-origin')).toBe(
       'http://localhost:4200',
     );
-    expect(trusted.headers.get('access-control-allow-credentials')).toBe('true');
+    expect(trusted.headers.get('access-control-allow-credentials')).toBe(
+      'true',
+    );
 
     const untrusted = await fetch(`${baseUrl}/api`, {
       method: 'GET',
@@ -78,4 +80,3 @@ describe('Backend Security Headers & OAuth COOP verification', () => {
     );
   });
 });
-

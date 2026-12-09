@@ -18,4 +18,3 @@ export function applySecurityHeaders(
   res.setHeader(COOP_HEADER, COOP_OAUTH_POPUP_POLICY);
   next();
 }
-

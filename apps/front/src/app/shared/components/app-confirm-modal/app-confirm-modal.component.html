@@ -14,10 +14,22 @@
     >
       <div class="modal-header">
         @if (icon()) {
-          <i class="modal-icon" [class]="icon()" [style.color]="styles().accentColor" aria-hidden="true"></i>
+          <i
+            class="modal-icon"
+            [class]="icon()"
+            [style.color]="styles().accentColor"
+            aria-hidden="true"
+          ></i>
         }
         <h3 class="modal-title">{{ title() }}</h3>
-        <button type="button" class="modal-close" (click)="cancel()" aria-label="Cerrar">&times;</button>
+        <button
+          type="button"
+          class="modal-close"
+          (click)="cancel()"
+          aria-label="Cerrar"
+        >
+          &times;
+        </button>
       </div>
 
       <div class="modal-body">
@@ -25,7 +37,9 @@
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="btn-cancel" (click)="cancel()">{{ cancelLabel() }}</button>
+        <button type="button" class="btn-cancel" (click)="cancel()">
+          {{ cancelLabel() }}
+        </button>
         <button
           type="button"
           class="btn-confirm"

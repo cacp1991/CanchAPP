@@ -1,11 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import {
-  computed,
-  inject,
-  Injectable,
-  OnDestroy,
-  signal,
-} from '@angular/core';
+import { computed, inject, Injectable, OnDestroy, signal } from '@angular/core';
 import type {
   AbstractControl,
   ValidationErrors,
@@ -18,11 +12,7 @@ import type {
   ApiUser,
 } from '../../../../../core/api/interfaz/api.interfaz';
 import { CanchappApiService } from '../../../../../core/api/services/canchapp-api.service';
-import {
-  AUTH_COLORS,
-  AUTH_LIMITS,
-  AUTH_MESSAGES,
-} from '../consts/auth.const';
+import { AUTH_COLORS, AUTH_LIMITS, AUTH_MESSAGES } from '../consts/auth.const';
 import type {
   AuthBannerState,
   AuthOperationResult,
@@ -612,7 +602,10 @@ export class AuthService implements OnDestroy {
       }
 
       this.biometricAttempts.set(verified.failed_attempts);
-      if (!verified.enabled || verified.failed_attempts >= AUTH_LIMITS.maxBiometricAttempts) {
+      if (
+        !verified.enabled ||
+        verified.failed_attempts >= AUTH_LIMITS.maxBiometricAttempts
+      ) {
         return {
           ok: false,
           banner: {

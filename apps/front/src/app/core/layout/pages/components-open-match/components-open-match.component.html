@@ -18,7 +18,30 @@
             <p class="page-subtitle">{{ texts.pageSubtitle }}</p>
           </div>
         </div>
+
+        <app-button
+          [label]="simulating() ? 'Generando...' : 'Simular centros y partidos'"
+          [rounded]="true"
+          [compact]="true"
+          [disabled]="simulating()"
+          [bgColor]="colors.lime"
+          [textColor]="colors.darkText"
+          [borderColor]="colors.lime"
+          (clicked)="onSimulateMore()"
+        />
       </header>
+
+      <section class="map-panel" aria-label="Mapa de partidos abiertos">
+        <app-mapbox-picker
+          mode="picker"
+          [center]="mapCenter()"
+          [markers]="matchMarkers()"
+          [selectedPoint]="selectedMapPoint()"
+          height="290px"
+          (pointSelected)="onMapPointSelected($event)"
+          (markerSelected)="onMapMarkerSelected($event)"
+        />
+      </section>
 
       <section class="desktop-toolbar" aria-label="Resumen y filtros">
         <div class="kpi-strip">
@@ -73,7 +96,7 @@
               [subtitle]="formatSubtitle(item)"
               [imageUrl]="item.imageUrl"
             >
-              <div card-footer>
+              <div card-footer class="match-card-actions">
                 <app-button
                   [label]="getButtonLabel(item)"
                   [rounded]="true"
@@ -102,6 +125,22 @@
                   "
                   (clicked)="onJoinMatch(item)"
                 />
+                @if (item.latitude !== undefined) {
+                  <button
+                    type="button"
+                    class="map-focus-btn"
+                    (click)="focusMatchOnMap(item)"
+                  >
+                    Ver en mapa
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="map-focus-btn"
+                  (click)="reserveMatchCourt(item)"
+                >
+                  Reservar
+                </button>
               </div>
             </app-media-card>
           }

@@ -11,7 +11,9 @@ function makeRepoMock() {
   return {
     find: vi.fn(),
     findOneBy: vi.fn(),
-    create: vi.fn((data: Partial<PasswordResetToken>) => data as PasswordResetToken),
+    create: vi.fn(
+      (data: Partial<PasswordResetToken>) => data as PasswordResetToken,
+    ),
     save: vi.fn(async (data: PasswordResetToken) => ({
       ...data,
       id: data.id || 'tok-1',
@@ -49,7 +51,10 @@ describe('PasswordResetTokensService', () => {
     ).rejects.toThrow(ConflictException);
 
     repo.findOneBy.mockResolvedValueOnce(null);
-    const created = await service.create({ user_id: 'u1', token_hash: 'hash-1' });
+    const created = await service.create({
+      user_id: 'u1',
+      token_hash: 'hash-1',
+    });
     expect(created.expires_at.getTime()).toBeGreaterThan(Date.now());
   });
 

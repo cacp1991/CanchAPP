@@ -97,9 +97,12 @@ export class WebAuthnService {
     const { credential } = verification.registrationInfo;
     return {
       credentialId: credential.id,
-      publicKeyBase64Url: Buffer.from(credential.publicKey).toString('base64url'),
+      publicKeyBase64Url: Buffer.from(credential.publicKey).toString(
+        'base64url',
+      ),
       counter: credential.counter,
-      transports: response.response.transports ?? credential.transports ?? ['internal'],
+      transports: response.response.transports ??
+        credential.transports ?? ['internal'],
     };
   }
 

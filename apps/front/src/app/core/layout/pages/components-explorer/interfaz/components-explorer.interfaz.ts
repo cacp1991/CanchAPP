@@ -9,6 +9,7 @@ export type ExplorerGpsMode = 'gps' | 'north';
 export interface ExplorerClubItem {
   id: string;
   courtId: string;
+  venueId?: string;
   disciplineId: ExplorerDisciplineId;
   disciplineLabel: string;
   distanceKm: number;
@@ -17,6 +18,9 @@ export interface ExplorerClubItem {
   courtLabel: string;
   neighborhood: string;
   city: string;
+  territoryType?: string;
+  latitude?: number;
+  longitude?: number;
   priceCop: number;
 }
 

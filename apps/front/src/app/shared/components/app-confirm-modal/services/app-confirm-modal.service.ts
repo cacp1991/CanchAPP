@@ -14,14 +14,17 @@ export class AppConfirmModalService {
   /** Resuelve los estilos del modal según los inputs */
   resolveStyles(inputs: Partial<AppConfirmModalInputs>) {
     return {
-      accentColor: inputs['accentColor'] ?? APP_CONFIRM_MODAL_DEFAULTS['accentColor'],
+      accentColor:
+        inputs['accentColor'] ?? APP_CONFIRM_MODAL_DEFAULTS['accentColor'],
     };
   }
 
   /** Obtiene el preset de texto según el tipo de modal */
   getPreset(severity: string) {
     return (
-      APP_CONFIRM_MODAL_PRESETS[severity as keyof typeof APP_CONFIRM_MODAL_PRESETS] ?? {
+      APP_CONFIRM_MODAL_PRESETS[
+        severity as keyof typeof APP_CONFIRM_MODAL_PRESETS
+      ] ?? {
         title: '',
         confirmLabel: APP_CONFIRM_MODAL_DEFAULTS['confirmLabel'],
         cancelLabel: APP_CONFIRM_MODAL_DEFAULTS['cancelLabel'],

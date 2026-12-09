@@ -102,7 +102,9 @@ describe('ComponentsPasswordRecoveryService (HU-05, API connected)', () => {
     );
     expect(updated.ok).toBe(true);
     expect(updated.banner.title).toBe(RECOVERY_TEXTS.updatedTitle);
-    expect(apiMock.consumePasswordResetToken).toHaveBeenCalledWith('tok-uuid-1');
+    expect(apiMock.consumePasswordResetToken).toHaveBeenCalledWith(
+      'tok-uuid-1',
+    );
     expect(apiMock.updateUser).toHaveBeenCalledWith('u-uuid-1', {
       password: 'CanchApp2026',
     });

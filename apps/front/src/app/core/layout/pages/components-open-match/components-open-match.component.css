@@ -86,6 +86,29 @@
   color: #94a3b8;
 }
 
+.match-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.map-focus-btn {
+  padding: 0.42rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid #2d384d;
+  background: #141925;
+  color: #e2e8f0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.map-focus-btn:hover {
+  border-color: #a3e635;
+  color: #a3e635;
+}
+
 @media (min-width: 640px) {
   .matches-main {
     padding: 1.75rem 1.5rem 6.5rem;

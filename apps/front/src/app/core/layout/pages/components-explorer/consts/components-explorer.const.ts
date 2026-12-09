@@ -24,8 +24,7 @@ export const EXPLORER_TEXTS = {
   emptyClubsDetail:
     'No encontramos clubes disponibles para tu búsqueda o disciplina seleccionada.',
   notifEmptyTitle: 'Sin notificaciones pendientes',
-  notifEmptyDetail:
-    'No tienes alertas nuevas sin leer en este momento.',
+  notifEmptyDetail: 'No tienes alertas nuevas sin leer en este momento.',
   notifGuestDetail:
     'Inicia sesión para consultar tus notificaciones y recordatorios.',
   notifActionLabel: 'Ver reservas',
