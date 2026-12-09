@@ -305,4 +305,63 @@ describe('SmtpService & smtp.config', () => {
 
     fetchSpy.mockRestore();
   });
+
+  it('sends password reset link and confirmation emails across configured, fallback, and error states', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+    // Configured via Brevo
+    process.env.BREVO_API_KEY = 'xkeysib-test';
+    fetchSpy.mockResolvedValueOnce(
+      new Response('{"messageId":"3"}', { status: 201 }),
+    );
+    await expect(
+      service.sendPasswordResetLink(
+        'player@gmail.com',
+        'Ana',
+        'http://localhost:4200/auth/recuperar?token=abc',
+        30,
+      ),
+    ).resolves.toBe(true);
+
+    fetchSpy.mockResolvedValueOnce(
+      new Response('{"messageId":"4"}', { status: 201 }),
+    );
+    await expect(
+      service.sendPasswordResetConfirmationEmail('player@gmail.com', 'Ana'),
+    ).resolves.toBe(true);
+
+    // Error on dispatch
+    fetchSpy.mockRejectedValueOnce(new Error('network error'));
+    await expect(
+      service.sendPasswordResetLink(
+        'player@gmail.com',
+        'Ana',
+        'http://localhost:4200/auth/recuperar?token=abc',
+      ),
+    ).resolves.toBe(false);
+
+    // Unconfigured without devFallback vs with devFallback
+    delete process.env.BREVO_API_KEY;
+    delete process.env.SMTP_USER;
+    delete process.env.SMTP_PASS;
+    delete process.env.SMTP_DEV_FALLBACK;
+    await expect(
+      service.sendPasswordResetLink(
+        'player@gmail.com',
+        'Ana',
+        'http://localhost:4200/auth/recuperar?token=abc',
+      ),
+    ).resolves.toBe(false);
+
+    process.env.SMTP_DEV_FALLBACK = 'true';
+    await expect(
+      service.sendPasswordResetLink(
+        'player@gmail.com',
+        'Ana',
+        'http://localhost:4200/auth/recuperar?token=abc',
+      ),
+    ).resolves.toBe(true);
+
+    fetchSpy.mockRestore();
+  });
 });

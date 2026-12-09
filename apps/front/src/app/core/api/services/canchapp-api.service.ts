@@ -41,8 +41,12 @@ import type {
   ApiPaymentStatus,
   ApiRegisterBiometricPatternPayload,
   ApiRegisterBiometricPatternResponse,
+  ApiRequestPasswordResetPayload,
+  ApiRequestPasswordResetResponse,
   ApiReservation,
   ApiReservationStatus,
+  ApiResetPasswordPayload,
+  ApiResetPasswordResponse,
   ApiTournament,
   ApiTournamentEnrollment,
   ApiTournamentStatus,
@@ -51,6 +55,7 @@ import type {
   ApiUserBiometricDevice,
   ApiUserLocation,
   ApiUserRole,
+  ApiValidatePasswordResetTokenResponse,
   ApiVenue,
   ApiVenueMapItem,
   ApiVerifyBiometricPatternPayload,
@@ -278,6 +283,34 @@ export class CanchappApiService {
     return this.http.patch<ApiPasswordResetToken>(
       this.url(API_ENDPOINTS.passwordResetTokens, `${id}/consume`),
       {},
+    );
+  }
+
+  requestPasswordResetLink(
+    payload: ApiRequestPasswordResetPayload,
+  ): Observable<ApiRequestPasswordResetResponse> {
+    return this.http.post<ApiRequestPasswordResetResponse>(
+      this.url(API_ENDPOINTS.passwordResetTokens, 'request-link'),
+      payload,
+    );
+  }
+
+  validatePasswordResetToken(
+    token: string,
+  ): Observable<ApiValidatePasswordResetTokenResponse> {
+    const params = new HttpParams().set('token', token);
+    return this.http.get<ApiValidatePasswordResetTokenResponse>(
+      this.url(API_ENDPOINTS.passwordResetTokens, 'validate'),
+      { params },
+    );
+  }
+
+  resetPasswordWithToken(
+    payload: ApiResetPasswordPayload,
+  ): Observable<ApiResetPasswordResponse> {
+    return this.http.post<ApiResetPasswordResponse>(
+      this.url(API_ENDPOINTS.passwordResetTokens, 'reset-password'),
+      payload,
     );
   }
 

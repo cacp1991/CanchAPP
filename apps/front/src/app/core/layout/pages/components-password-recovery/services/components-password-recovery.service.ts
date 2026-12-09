@@ -57,42 +57,31 @@ export class ComponentsPasswordRecoveryService {
     };
   }
 
-  /** Paso 1: busca el usuario en BD, genera token real de 30 minutos y retorna mensaje neutro (CA-05.3, CA-05.5) */
+  /** Paso 1: solicita enlace real de recuperación por correo y retorna mensaje neutro (CA-05.3, CA-05.5) */
   async requestResetLink(
     email: string,
     now: number = Date.now(),
   ): Promise<RecoveryActionResult> {
     const normalizedEmail = email.trim().toLowerCase();
     const expiresAt = now + RECOVERY_TOKEN_TTL_MINUTES * 60 * 1000;
-    const tokenHash = `rec-${now.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-
-    let tokenId: string | null = null;
-    let userId: string | null = null;
+    const redirectBaseUrl =
+      typeof window !== 'undefined' ? window.location.origin : undefined;
 
     try {
-      const users = await firstValueFrom(
-        this.api.getUsers({ email: normalizedEmail }),
+      await firstValueFrom(
+        this.api.requestPasswordResetLink({
+          email: normalizedEmail,
+          redirectBaseUrl,
+        }),
       );
-      const targetUser = users[0];
-      if (targetUser) {
-        userId = targetUser.id;
-        const created = await firstValueFrom(
-          this.api.createPasswordResetToken({
-            user_id: targetUser.id,
-            token_hash: tokenHash,
-            expires_at: new Date(expiresAt).toISOString(),
-          }),
-        );
-        tokenId = created.id;
-      }
     } catch {
       // Por seguridad (CA-05.3) se mantiene siempre el mensaje neutro
     }
 
     this.activeToken.set({
-      id: tokenId,
-      userId,
-      token: tokenHash,
+      id: null,
+      userId: null,
+      token: '',
       email: normalizedEmail,
       issuedAt: now,
       expiresAt,
@@ -110,6 +99,23 @@ export class ComponentsPasswordRecoveryService {
     };
   }
 
+  /** Valida si el token recibido en el enlace del correo sigue vigente */
+  async validateRecoveryToken(
+    token: string,
+  ): Promise<RecoveryActionResult | null> {
+    try {
+      const res = await firstValueFrom(
+        this.api.validatePasswordResetToken(token),
+      );
+      if (!res.valid) {
+        return this.buildExpiredTokenResult();
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
   /** Verifica vigencia del token de 30 minutos (CA-05.5) */
   isTokenValid(now: number = Date.now()): boolean {
     const token = this.activeToken();
@@ -117,10 +123,11 @@ export class ComponentsPasswordRecoveryService {
     return now <= token.expiresAt;
   }
 
-  /** Paso 2: consume el token en BD y actualiza la contraseña del usuario (CA-05.4, CA-05.5, CA-05.6) */
+  /** Paso 2: valida el token del enlace, actualiza la contraseña y envía confirmación por correo (CA-05.4, CA-05.5, CA-05.6) */
   async updatePassword(
     newPassword: string,
     now: number = Date.now(),
+    tokenOverride?: string,
   ): Promise<RecoveryActionResult> {
     if (!this.isTokenValid(now)) {
       return this.buildExpiredTokenResult();
@@ -139,30 +146,32 @@ export class ComponentsPasswordRecoveryService {
       };
     }
 
-    const currentToken = this.activeToken();
-    if (currentToken?.id && currentToken.userId) {
-      try {
-        await firstValueFrom(
-          this.api.consumePasswordResetToken(currentToken.id),
-        );
-        await firstValueFrom(
-          this.api.updateUser(currentToken.userId, { password: newPassword }),
-        );
-      } catch (error) {
-        if (error instanceof HttpErrorResponse && error.status === 400) {
-          return this.buildExpiredTokenResult();
-        }
-        return {
-          ok: false,
-          banner: {
-            title: 'No fue posible actualizar la contraseña',
-            detail: 'Verifica tu conexión o solicita un nuevo enlace.',
-            accentColor: RECOVERY_COLORS.errorAccent,
-            bgColor: RECOVERY_COLORS.errorBg,
-            icon: 'pi pi-times-circle',
-          },
-        };
+    const rawToken = (tokenOverride ?? this.activeToken()?.token ?? '').trim();
+    if (!rawToken) {
+      return this.buildExpiredTokenResult();
+    }
+
+    try {
+      await firstValueFrom(
+        this.api.resetPasswordWithToken({
+          token: rawToken,
+          newPassword,
+        }),
+      );
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 400) {
+        return this.buildExpiredTokenResult();
       }
+      return {
+        ok: false,
+        banner: {
+          title: 'No fue posible actualizar la contraseña',
+          detail: 'Verifica tu conexión o solicita un nuevo enlace.',
+          accentColor: RECOVERY_COLORS.errorAccent,
+          bgColor: RECOVERY_COLORS.errorBg,
+          icon: 'pi pi-times-circle',
+        },
+      };
     }
 
     this.activeToken.set(null);
@@ -171,7 +180,8 @@ export class ComponentsPasswordRecoveryService {
       ok: true,
       banner: {
         title: RECOVERY_TEXTS.updatedTitle,
-        detail: '',
+        detail:
+          'Te enviamos un mensaje de confirmación a tu correo electrónico.',
         accentColor: RECOVERY_COLORS.successAccent,
         bgColor: RECOVERY_COLORS.successBg,
         icon: 'pi pi-check-circle',

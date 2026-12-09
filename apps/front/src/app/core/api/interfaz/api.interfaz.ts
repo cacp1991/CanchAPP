@@ -216,6 +216,31 @@ export interface ApiCreatePasswordResetTokenPayload {
   expires_at?: string;
 }
 
+export interface ApiRequestPasswordResetPayload {
+  email: string;
+  redirectBaseUrl?: string;
+}
+
+export interface ApiRequestPasswordResetResponse {
+  sent: boolean;
+  message: string;
+}
+
+export interface ApiValidatePasswordResetTokenResponse {
+  valid: boolean;
+  reason?: 'missing' | 'invalid' | 'used' | 'expired';
+}
+
+export interface ApiResetPasswordPayload {
+  token: string;
+  newPassword: string;
+}
+
+export interface ApiResetPasswordResponse {
+  ok: boolean;
+  message: string;
+}
+
 export interface ApiDiscipline {
   id: string;
   slug: string;
