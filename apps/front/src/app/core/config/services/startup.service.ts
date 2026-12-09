@@ -1,0 +1,72 @@
+import { inject, Injectable } from '@angular/core';
+import { API_BASE_URL } from '../../api/consts/api.const';
+import { STARTUP_CONFIG } from '../consts/startup.const';
+
+/**
+ * Despierta el backend antes de activar las rutas de la aplicación.
+ *
+ * Usa `fetch` nativo (no `HttpClient`) para que el propio health check no
+ * dependa de interceptores ni de la inicialización de otros servicios. La
+ * promesa se cachea: el guard de rutas y la pantalla de carga comparten el
+ * mismo chequeo y no duplican peticiones.
+ */
+@Injectable({ providedIn: 'root' })
+export class StartupService {
+  private readonly apiBaseUrl = inject(API_BASE_URL);
+  private readyPromise: Promise<boolean> | null = null;
+
+  /** URL absoluta o relativa del endpoint de salud. */
+  get healthUrl(): string {
+    return `${this.apiBaseUrl.replace(/\/+$/, '')}/${STARTUP_CONFIG.healthPath}`;
+  }
+
+  /**
+   * Resuelve `true` cuando el backend responde 2xx.
+   * Resuelve `false` si se agota `maxWaitMs` sin respuesta.
+   */
+  whenReady(): Promise<boolean> {
+    this.readyPromise ??= this.waitForBackend();
+    return this.readyPromise;
+  }
+
+  private async waitForBackend(): Promise<boolean> {
+    if (typeof fetch !== 'function') {
+      return true;
+    }
+
+    const deadline = Date.now() + STARTUP_CONFIG.maxWaitMs;
+
+    while (Date.now() < deadline) {
+      if (await this.ping()) {
+        return true;
+      }
+      await this.sleep(STARTUP_CONFIG.retryIntervalMs);
+    }
+
+    return false;
+  }
+
+  private async ping(): Promise<boolean> {
+    const controller = new AbortController();
+    const timeout = setTimeout(
+      () => controller.abort(),
+      STARTUP_CONFIG.requestTimeoutMs,
+    );
+
+    try {
+      const response = await fetch(this.healthUrl, {
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      return response.ok;
+    } catch {
+      return false;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  private sleep(delayMs: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+}

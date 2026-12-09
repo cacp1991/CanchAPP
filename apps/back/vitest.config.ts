@@ -21,7 +21,7 @@ export default defineConfig({
         branches: 80,
         statements: 80,
       },
-      reporter: ['text', 'json', 'html'],
+      reporter: ['text', 'json', 'json-summary', 'html'],
       reportsDirectory: 'coverage/back',
     },
   },

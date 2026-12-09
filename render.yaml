@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: canchapp-api
+    runtime: node
+    plan: free
+    region: oregon
+    branch: stg
+    rootDir: .
+    autoDeploy: true
+    buildCommand: npm ci --include=dev && npx nx build back
+    startCommand: node dist/apps/back/main.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_DATABASE
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: WEBAUTHN_RP_NAME
+        value: CanchApp
+      - key: WEBAUTHN_RP_ID
+        sync: false
+      - key: WEBAUTHN_ORIGIN
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false

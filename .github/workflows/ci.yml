@@ -40,7 +40,7 @@ jobs:
 
       - run: npm ci
 
-      - run: npx nx run-many -t test --projects=front,back
+      - run: npm run coverage:test
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -77,8 +77,8 @@ jobs:
 
           REPORT_FOUND=0
 
-          # Buscar reportes de cobertura generados por vitest/istanbul
-          for REPORT in $(find coverage-download -name "coverage-final.json" 2>/dev/null); do
+          # Buscar resúmenes de cobertura generados por vitest/istanbul
+          for REPORT in $(find coverage-download -name "coverage-summary.json" 2>/dev/null); do
             REPORT_FOUND=1
             LINES=$(node -e "const c=require('${REPORT}'); console.log(Number(c.total.lines.pct))")
             echo "Coverage report: ${REPORT} -> lines: ${LINES}%"

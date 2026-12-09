@@ -6,7 +6,7 @@
   [disabled]="disabled()"
   [fluid]="fullWidth()"
   [rounded]="rounded()"
-  [style]="styles()"
+  [buttonProps]="{ style: styles() }"
   [styleClass]="(glow() ? 'btn-glow ' : '') + (compact() ? 'btn-compact' : '')"
   (onClick)="handleClick($event)"
 >

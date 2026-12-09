@@ -11,12 +11,18 @@ import { APP_BUTTON_DEFAULTS } from '../consts/app-button.const';
 export class AppButtonService {
   /** Calcula los estilos en línea a partir de los inputs del componente */
   computeStyles(inputs: Partial<AppButtonInputs>) {
-    return {
+    const styles: Record<string, string> = {
       backgroundColor: inputs.bgColor ?? APP_BUTTON_DEFAULTS.bgColor,
       color: inputs.textColor ?? APP_BUTTON_DEFAULTS.textColor,
-      borderColor: inputs.borderColor || inputs.bgColor || undefined,
-      width: inputs.fullWidth ? '100%' : undefined,
+      borderColor:
+        inputs.borderColor || inputs.bgColor || APP_BUTTON_DEFAULTS.bgColor,
     };
+
+    if (inputs.fullWidth) {
+      styles['width'] = '100%';
+    }
+
+    return styles;
   }
 
   /** Indica si el botón debe mostrarse en estado de carga */

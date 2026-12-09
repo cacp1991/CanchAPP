@@ -3,7 +3,25 @@ import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppController } from '../../app.controller';
 import { AppService } from '../../app.service';
-import { buildCorsOptions } from './cors.config';
+import { buildCorsOptions, isOriginAllowed } from './cors.config';
+
+describe('isOriginAllowed', () => {
+  it('matches exact origins and strips trailing slashes from the configuration', () => {
+    const allowed = ['https://canchapp.vercel.app/'];
+
+    expect(isOriginAllowed('https://canchapp.vercel.app', allowed)).toBe(true);
+    expect(isOriginAllowed('https://otra.vercel.app', allowed)).toBe(false);
+  });
+
+  it('matches wildcard patterns for preview deployments', () => {
+    const allowed = ['https://canchapp-*.vercel.app'];
+
+    expect(
+      isOriginAllowed('https://canchapp-git-stg-equipo.vercel.app', allowed),
+    ).toBe(true);
+    expect(isOriginAllowed('https://otra-app.vercel.app', allowed)).toBe(false);
+  });
+});
 
 describe('Backend CORS verification', () => {
   let app: INestApplication;
