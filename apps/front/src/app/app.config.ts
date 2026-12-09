@@ -2,10 +2,7 @@ import { provideHttpClient, withFetch } from '@angular/common/http';
 import {
   ApplicationConfig,
   inject,
-<<<<<<< HEAD
-=======
   NgZone,
->>>>>>> 24221978b2faa19c8a8cebb84f3099166efb504e
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
