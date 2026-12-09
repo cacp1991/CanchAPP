@@ -14,7 +14,9 @@ function makeRepoMock() {
   return {
     find: vi.fn(async () => [] as UserBiometricDevice[]),
     findOneBy: vi.fn(),
-    create: vi.fn((data: Partial<UserBiometricDevice>) => data as UserBiometricDevice),
+    create: vi.fn(
+      (data: Partial<UserBiometricDevice>) => data as UserBiometricDevice,
+    ),
     save: vi.fn(async (data: UserBiometricDevice) => ({
       ...data,
       id: data.id || 'bio-1',
@@ -150,7 +152,9 @@ describe('UserBiometricDevicesService', () => {
 
   it('updates and removes device', async () => {
     repo.findOneBy.mockResolvedValue({ id: 'bio-1' } as UserBiometricDevice);
-    await expect(service.update('bio-1', { enabled: false })).resolves.toBeDefined();
+    await expect(
+      service.update('bio-1', { enabled: false }),
+    ).resolves.toBeDefined();
 
     repo.findOneBy.mockResolvedValueOnce(null);
     await expect(service.findOne('missing')).rejects.toThrow(NotFoundException);
@@ -281,7 +285,9 @@ describe('UserBiometricDevicesService', () => {
     repo.find.mockResolvedValue([activeDevice]);
     await service.generateWebAuthnLoginOptions({ email: 'carlos@gmail.com' });
 
-    webAuthnMock.verifyAuthentication.mockRejectedValueOnce(new Error('bad sig'));
+    webAuthnMock.verifyAuthentication.mockRejectedValueOnce(
+      new Error('bad sig'),
+    );
     repo.findOneBy.mockResolvedValueOnce(activeDevice);
 
     await expect(
@@ -455,7 +461,10 @@ describe('UserBiometricDevicesService', () => {
     repo.findOneBy.mockResolvedValueOnce(null);
 
     await expect(
-      service.registerBiometricPattern({ user_id: 'u-pat-1', pattern: '1-2-3' }),
+      service.registerBiometricPattern({
+        user_id: 'u-pat-1',
+        pattern: '1-2-3',
+      }),
     ).rejects.toThrow(BadRequestException);
     await expect(
       service.registerBiometricPattern({

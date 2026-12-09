@@ -10,8 +10,18 @@ import { AppBottomNav } from '../../../../shared/components/app-bottom-nav/app-b
 import { AppButton } from '../../../../shared/components/app-button/app-button.component';
 import { AppConfirmModal } from '../../../../shared/components/app-confirm-modal/app-confirm-modal.component';
 import { AppFormField } from '../../../../shared/components/app-form-field/app-form-field.component';
+import { AppMapboxPicker } from '../../../../shared/components/app-mapbox-picker/app-mapbox-picker.component';
+import type {
+  MapCoordinates,
+  MapVenueMarker,
+} from '../../../../shared/components/app-mapbox-picker/interfaz/app-mapbox-picker.interfaz';
 import { AppSidebarNav } from '../../../../shared/components/app-sidebar-nav/app-sidebar-nav.component';
 import { AppStatusBanner } from '../../../../shared/components/app-status-banner/app-status-banner.component';
+import { AppVenueCourtModal } from '../../../../shared/components/app-venue-court-modal/app-venue-court-modal.component';
+import type {
+  VenueCourtModalSubmitPayload,
+  VenueModalDisciplineOption,
+} from '../../../../shared/components/app-venue-court-modal/interfaz/app-venue-court-modal.interfaz';
 import {
   PANEL_ADMIN_COLORS,
   PANEL_ADMIN_ERROR_MAPS,
@@ -38,6 +48,8 @@ import { PanelAdminService } from './services/panel-admin.service';
     AppStatusBanner,
     AppConfirmModal,
     AppBottomNav,
+    AppMapboxPicker,
+    AppVenueCourtModal,
   ],
   templateUrl: './panel-admin.component.html',
   styleUrl: './panel-admin.component.css',
@@ -66,6 +78,28 @@ export class PanelAdminComponent {
   readonly courtBanner = signal<AdminBannerState | null>(null);
   readonly tournamentBanner = signal<AdminBannerState | null>(null);
   readonly catalogModalVisible = signal<boolean>(false);
+  readonly selectedMapPoint = signal<MapCoordinates | null>(null);
+  readonly mapModalVisible = signal<boolean>(false);
+  readonly mapModalSubmitting = signal<boolean>(false);
+  readonly mapModalError = signal<string>('');
+
+  readonly modalDisciplines = computed<VenueModalDisciplineOption[]>(() =>
+    this.adminService.disciplines().map((d) => ({
+      id: d.id,
+      name: d.name,
+    })),
+  );
+
+  readonly venueMarkers = computed<MapVenueMarker[]>(() =>
+    this.adminService.venues().map((v) => ({
+      id: v.id,
+      title: v.name,
+      subtitle: `${v.city} · ${v.neighborhood}`,
+      territoryLabel: v.territory_type ?? 'urbano',
+      lat: Number(v.latitude),
+      lng: Number(v.longitude),
+    })),
+  );
 
   readonly hasPublishedItems = computed(
     () =>
@@ -216,6 +250,33 @@ export class PanelAdminComponent {
 
   openCatalogModal(): void {
     this.catalogModalVisible.set(true);
+  }
+
+  onMapPointSelected(coords: MapCoordinates): void {
+    this.selectedMapPoint.set(coords);
+    this.mapModalError.set('');
+    this.mapModalVisible.set(true);
+  }
+
+  async onMapModalSaved(payload: VenueCourtModalSubmitPayload): Promise<void> {
+    this.mapModalSubmitting.set(true);
+    this.mapModalError.set('');
+    try {
+      const result = await this.adminService.registerCourtFromMap(payload);
+      if (result.ok) {
+        this.courtBanner.set(result.banner);
+        this.mapModalVisible.set(false);
+      } else {
+        this.mapModalError.set(result.banner.title);
+      }
+    } finally {
+      this.mapModalSubmitting.set(false);
+    }
+  }
+
+  onMapModalClosed(): void {
+    this.mapModalVisible.set(false);
+    this.mapModalError.set('');
   }
 
   onCatalogConfirm(): void {

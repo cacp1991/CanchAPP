@@ -1,8 +1,10 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { API_BASE_URL, API_ENDPOINTS } from '../consts/api.const';
 import type {
+  ApiBootstrapPointPayload,
+  ApiBootstrapPointResponse,
   ApiCourt,
   ApiCreateBiometricDevicePayload,
   ApiCreateCourtPayload,
@@ -11,8 +13,13 @@ import type {
   ApiCreateReservationPayload,
   ApiCreateTournamentEnrollmentPayload,
   ApiCreateTournamentPayload,
+  ApiCreateUserLocationPayload,
   ApiCreateUserPayload,
   ApiCreateVenuePayload,
+  ApiCreateVenueWithCourtPayload,
+  ApiCreateVenueWithCourtResponse,
+  ApiDemoSeedRequest,
+  ApiDemoSeedResult,
   ApiDiscipline,
   ApiGoogleCodeRequestPayload,
   ApiGoogleCodeRequestResponse,
@@ -23,6 +30,7 @@ import type {
   ApiGoogleOAuthProfile,
   ApiJoinOpenMatchPayload,
   ApiLoginPayload,
+  ApiMapConfig,
   ApiNotification,
   ApiOpenMatch,
   ApiOpenMatchParticipant,
@@ -33,16 +41,23 @@ import type {
   ApiPaymentStatus,
   ApiRegisterBiometricPatternPayload,
   ApiRegisterBiometricPatternResponse,
+  ApiRequestPasswordResetPayload,
+  ApiRequestPasswordResetResponse,
   ApiReservation,
   ApiReservationStatus,
+  ApiResetPasswordPayload,
+  ApiResetPasswordResponse,
   ApiTournament,
   ApiTournamentEnrollment,
   ApiTournamentStatus,
   ApiUpdateUserPayload,
   ApiUser,
   ApiUserBiometricDevice,
+  ApiUserLocation,
   ApiUserRole,
+  ApiValidatePasswordResetTokenResponse,
   ApiVenue,
+  ApiVenueMapItem,
   ApiVerifyBiometricPatternPayload,
   ApiWebAuthnConfirmEmailResponse,
   ApiWebAuthnFailResponse,
@@ -57,6 +72,12 @@ import type {
 /**
  * Cliente HTTP unificado para consumir los 13 módulos del backend NestJS + TypeORM.
  */
+/** Elimina de la vista cualquier sufijo técnico a partir de `#` en nombres de clubes. */
+export function formatClubDisplayName(name: string): string {
+  const hashIndex = name.indexOf('#');
+  return (hashIndex === -1 ? name : name.slice(0, hashIndex)).trim();
+}
+
 @Injectable({ providedIn: 'root' })
 export class CanchappApiService {
   private readonly http = inject(HttpClient);
@@ -135,10 +156,7 @@ export class CanchappApiService {
   }
 
   updateUser(id: string, payload: ApiUpdateUserPayload): Observable<ApiUser> {
-    return this.http.put<ApiUser>(
-      this.url(API_ENDPOINTS.users, id),
-      payload,
-    );
+    return this.http.put<ApiUser>(this.url(API_ENDPOINTS.users, id), payload);
   }
 
   // --- 2. Biometric devices ---
@@ -268,6 +286,34 @@ export class CanchappApiService {
     );
   }
 
+  requestPasswordResetLink(
+    payload: ApiRequestPasswordResetPayload,
+  ): Observable<ApiRequestPasswordResetResponse> {
+    return this.http.post<ApiRequestPasswordResetResponse>(
+      this.url(API_ENDPOINTS.passwordResetTokens, 'request-link'),
+      payload,
+    );
+  }
+
+  validatePasswordResetToken(
+    token: string,
+  ): Observable<ApiValidatePasswordResetTokenResponse> {
+    const params = new HttpParams().set('token', token);
+    return this.http.get<ApiValidatePasswordResetTokenResponse>(
+      this.url(API_ENDPOINTS.passwordResetTokens, 'validate'),
+      { params },
+    );
+  }
+
+  resetPasswordWithToken(
+    payload: ApiResetPasswordPayload,
+  ): Observable<ApiResetPasswordResponse> {
+    return this.http.post<ApiResetPasswordResponse>(
+      this.url(API_ENDPOINTS.passwordResetTokens, 'reset-password'),
+      payload,
+    );
+  }
+
   // --- 4. Disciplines ---
   getDisciplines(active?: boolean): Observable<ApiDiscipline[]> {
     let params = new HttpParams();
@@ -283,19 +329,136 @@ export class CanchappApiService {
     city?: string;
     lat?: number;
     lng?: number;
+    radiusKm?: number;
+    neLat?: number;
+    neLng?: number;
+    swLat?: number;
+    swLng?: number;
   }): Observable<ApiVenue[]> {
+    const params = this.buildVenueParams(filters);
+    return this.http
+      .get<ApiVenue[]>(this.url(API_ENDPOINTS.venues), {
+        params,
+      })
+      .pipe(
+        map((venues) =>
+          venues.map((v) => ({ ...v, name: formatClubDisplayName(v.name) })),
+        ),
+      );
+  }
+
+  getVenuesForMap(filters?: {
+    q?: string;
+    city?: string;
+    lat?: number;
+    lng?: number;
+    radiusKm?: number;
+    neLat?: number;
+    neLng?: number;
+    swLat?: number;
+    swLng?: number;
+  }): Observable<ApiVenueMapItem[]> {
+    const params = this.buildVenueParams(filters);
+    return this.http
+      .get<ApiVenueMapItem[]>(this.url(API_ENDPOINTS.venues, 'map'), {
+        params,
+      })
+      .pipe(
+        map((venues) =>
+          venues.map((v) => ({ ...v, name: formatClubDisplayName(v.name) })),
+        ),
+      );
+  }
+
+  getMapConfig(): Observable<ApiMapConfig> {
+    return this.http.get<ApiMapConfig>(
+      this.url(API_ENDPOINTS.venues, 'map-config'),
+    );
+  }
+
+  createVenue(payload: ApiCreateVenuePayload): Observable<ApiVenue> {
+    return this.http
+      .post<ApiVenue>(this.url(API_ENDPOINTS.venues), payload)
+      .pipe(map((v) => ({ ...v, name: formatClubDisplayName(v.name) })));
+  }
+
+  createVenueWithCourt(
+    payload: ApiCreateVenueWithCourtPayload,
+  ): Observable<ApiCreateVenueWithCourtResponse> {
+    return this.http
+      .post<ApiCreateVenueWithCourtResponse>(
+        this.url(API_ENDPOINTS.venues, 'with-court'),
+        payload,
+      )
+      .pipe(
+        map((res) => ({
+          ...res,
+          venue: {
+            ...res.venue,
+            name: formatClubDisplayName(res.venue.name),
+          },
+        })),
+      );
+  }
+
+  // --- 5b. User locations ---
+  getUserLocations(userId?: string): Observable<ApiUserLocation[]> {
+    let params = new HttpParams();
+    if (userId) params = params.set('userId', userId);
+    return this.http.get<ApiUserLocation[]>(
+      this.url(API_ENDPOINTS.userLocations),
+      { params },
+    );
+  }
+
+  createUserLocation(
+    payload: ApiCreateUserLocationPayload,
+  ): Observable<ApiUserLocation> {
+    return this.http.post<ApiUserLocation>(
+      this.url(API_ENDPOINTS.userLocations),
+      payload,
+    );
+  }
+
+  setDefaultUserLocation(id: string): Observable<ApiUserLocation> {
+    return this.http.patch<ApiUserLocation>(
+      this.url(API_ENDPOINTS.userLocations, `${id}/default`),
+      {},
+    );
+  }
+
+  deleteUserLocation(id: string): Observable<void> {
+    return this.http.delete<void>(this.url(API_ENDPOINTS.userLocations, id));
+  }
+
+  private buildVenueParams(filters?: {
+    q?: string;
+    city?: string;
+    lat?: number;
+    lng?: number;
+    radiusKm?: number;
+    neLat?: number;
+    neLng?: number;
+    swLat?: number;
+    swLng?: number;
+  }): HttpParams {
     let params = new HttpParams();
     if (filters?.q) params = params.set('q', filters.q);
     if (filters?.city) params = params.set('city', filters.city);
     if (filters?.lat !== undefined) params = params.set('lat', filters.lat);
     if (filters?.lng !== undefined) params = params.set('lng', filters.lng);
-    return this.http.get<ApiVenue[]>(this.url(API_ENDPOINTS.venues), {
-      params,
-    });
-  }
-
-  createVenue(payload: ApiCreateVenuePayload): Observable<ApiVenue> {
-    return this.http.post<ApiVenue>(this.url(API_ENDPOINTS.venues), payload);
+    if (filters?.radiusKm !== undefined) {
+      params = params.set('radiusKm', filters.radiusKm);
+    }
+    if (filters?.neLat !== undefined)
+      params = params.set('neLat', filters.neLat);
+    if (filters?.neLng !== undefined)
+      params = params.set('neLng', filters.neLng);
+    if (filters?.swLat !== undefined)
+      params = params.set('swLat', filters.swLat);
+    if (filters?.swLng !== undefined)
+      params = params.set('swLng', filters.swLng);
+    return params;
   }
 
   // --- 6. Courts ---
@@ -513,5 +676,34 @@ export class CanchappApiService {
         `${tournamentId}/${userId}`,
       ),
     );
+  }
+
+  // --- 14. Demo seed (Faker catalog & map point bootstrap) ---
+  bootstrapDemoData(
+    payload: ApiDemoSeedRequest = {},
+  ): Observable<ApiDemoSeedResult> {
+    return this.http.post<ApiDemoSeedResult>(
+      this.url(API_ENDPOINTS.demoSeed, 'bootstrap'),
+      payload,
+    );
+  }
+
+  bootstrapMapPoint(
+    payload: ApiBootstrapPointPayload,
+  ): Observable<ApiBootstrapPointResponse> {
+    return this.http
+      .post<ApiBootstrapPointResponse>(
+        this.url(API_ENDPOINTS.demoSeed, 'point'),
+        payload,
+      )
+      .pipe(
+        map((res) => ({
+          ...res,
+          venue: {
+            ...res.venue,
+            name: formatClubDisplayName(res.venue.name),
+          },
+        })),
+      );
   }
 }

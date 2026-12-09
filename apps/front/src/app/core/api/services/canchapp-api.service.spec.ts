@@ -1,10 +1,13 @@
 import '@angular/compiler';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injector, runInInjectionContext } from '@angular/core';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { API_BASE_URL } from '../consts/api.const';
-import { CanchappApiService } from './canchapp-api.service';
+import {
+  CanchappApiService,
+  formatClubDisplayName,
+} from './canchapp-api.service';
 
 describe('CanchappApiService (13 backend APIs)', () => {
   let httpMock: {
@@ -85,6 +88,29 @@ describe('CanchappApiService (13 backend APIs)', () => {
     expect(httpMock.patch).toHaveBeenCalledWith(
       '/api/password-reset-tokens/tok-uuid/consume',
       {},
+    );
+
+    service.requestPasswordResetLink({
+      email: 'user@canchapp.com',
+      redirectBaseUrl: 'http://localhost:4200',
+    });
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/password-reset-tokens/request-link',
+      { email: 'user@canchapp.com', redirectBaseUrl: 'http://localhost:4200' },
+    );
+
+    service.validatePasswordResetToken('raw-tok');
+    const validateCall = httpMock.get.mock.calls.at(-1)!;
+    expect(validateCall[0]).toBe('/api/password-reset-tokens/validate');
+    expect(validateCall[1].params.get('token')).toBe('raw-tok');
+
+    service.resetPasswordWithToken({
+      token: 'raw-tok',
+      newPassword: 'CanchApp2026',
+    });
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/password-reset-tokens/reset-password',
+      { token: 'raw-tok', newPassword: 'CanchApp2026' },
     );
   });
 
@@ -307,5 +333,121 @@ describe('CanchappApiService (13 backend APIs)', () => {
       expect.objectContaining({ name: 'Copa Padel' }),
     );
     expect(httpMock.get).toHaveBeenCalled();
+  });
+
+  it('calls map venues, compound venue-court, and user-locations endpoints', () => {
+    service.getVenuesForMap({
+      lat: 4.66,
+      lng: -74.05,
+      radiusKm: 15,
+      neLat: 4.8,
+      neLng: -73.9,
+      swLat: 4.5,
+      swLng: -74.2,
+    });
+    expect(httpMock.get).toHaveBeenCalledWith(
+      '/api/venues/map',
+      expect.objectContaining({ params: expect.any(HttpParams) }),
+    );
+
+    service.getMapConfig();
+    expect(httpMock.get).toHaveBeenCalledWith('/api/venues/map-config');
+
+    service.createVenueWithCourt({
+      admin_user_id: 'u-1',
+      venue_name: 'Complejo Rural #101',
+      neighborhood: 'Vereda El Hatillo',
+      city: 'Barbosa',
+      department: 'Antioquia',
+      territory_type: 'vereda',
+      address: 'Km 4',
+      latitude: 6.438,
+      longitude: -75.331,
+      is_mock_data: true,
+      discipline_id: 'd-1',
+      court_name: 'Cancha 1',
+      open_time: '07:00',
+      close_time: '22:00',
+      hourly_rate_cop: 95000,
+    });
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/venues/with-court',
+      expect.objectContaining({ venue_name: 'Complejo Rural #101' }),
+    );
+
+    service.getUserLocations('u-1');
+    service.getUserLocations();
+    service.createUserLocation({
+      user_id: 'u-1',
+      label: 'Vereda El Hatillo',
+      territory_type: 'vereda',
+      city: 'Barbosa',
+      latitude: 6.438,
+      longitude: -75.331,
+      is_default: true,
+    });
+    service.setDefaultUserLocation('loc-1');
+    service.deleteUserLocation('loc-1');
+
+    expect(httpMock.post).toHaveBeenCalledWith(
+      '/api/user-locations',
+      expect.objectContaining({ label: 'Vereda El Hatillo' }),
+    );
+    expect(httpMock.patch).toHaveBeenCalledWith(
+      '/api/user-locations/loc-1/default',
+      {},
+    );
+    expect(httpMock.delete).toHaveBeenCalledWith('/api/user-locations/loc-1');
+
+    service.bootstrapDemoData({ forceMore: true, centersCount: 4 });
+    expect(httpMock.post).toHaveBeenCalledWith('/api/demo-seed/bootstrap', {
+      forceMore: true,
+      centersCount: 4,
+    });
+
+    service.bootstrapMapPoint({ lat: 6.438, lng: -75.331 });
+    expect(httpMock.post).toHaveBeenCalledWith('/api/demo-seed/point', {
+      lat: 6.438,
+      lng: -75.331,
+    });
+  });
+
+  it('strips # suffix from club display names in visual responses', async () => {
+    expect(
+      formatClubDisplayName('Arena Sport Ciudad Jardín Vóley Playa #IORE'),
+    ).toBe('Arena Sport Ciudad Jardín Vóley Playa');
+    expect(formatClubDisplayName('Club Norte')).toBe('Club Norte');
+
+    httpMock.get.mockReturnValueOnce(
+      of([
+        {
+          id: 'v-1',
+          name: 'Arena Sport Ciudad Jardín Vóley Playa #IORE',
+        },
+      ]),
+    );
+    const venues = await firstValueFrom(service.getVenues());
+    expect(venues[0].name).toBe('Arena Sport Ciudad Jardín Vóley Playa');
+
+    httpMock.get.mockReturnValueOnce(
+      of([
+        {
+          id: 'v-2',
+          name: 'Parque Deportivo Alfaguara #Z7YM',
+        },
+      ]),
+    );
+    const mapVenues = await firstValueFrom(service.getVenuesForMap());
+    expect(mapVenues[0].name).toBe('Parque Deportivo Alfaguara');
+
+    httpMock.post.mockReturnValueOnce(
+      of({
+        venue: { id: 'v-3', name: 'Club Atlético #QQVM' },
+      }),
+    );
+    const pointRes = await firstValueFrom(
+      service.bootstrapMapPoint({ lat: 3.3, lng: -76.5 }),
+    );
+    expect(pointRes.venue.name).toBe('Club Atlético');
   });
 });

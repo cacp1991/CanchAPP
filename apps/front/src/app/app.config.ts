@@ -2,10 +2,17 @@ import { provideHttpClient, withFetch } from '@angular/common/http';
 import {
   ApplicationConfig,
   inject,
+<<<<<<< HEAD
+=======
+  NgZone,
+>>>>>>> 24221978b2faa19c8a8cebb84f3099166efb504e
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { CanchappApiService } from './core/api/services/canchapp-api.service';
+import { SessionService } from './core/auth/session.service';
 import { providePrimeNG } from 'primeng/config';
 import { definePreset } from '@primeuix/themes';
 import type { Preset } from '@primeuix/themes/types';
@@ -136,6 +143,64 @@ export const appConfig: ApplicationConfig = {
     },
     provideRouter(appRoutes),
     provideHttpClient(withFetch()),
+    provideAppInitializer(async () => {
+      const api = inject(CanchappApiService);
+      const sessionService = inject(SessionService);
+      const router = inject(Router);
+      const ngZone = inject(NgZone);
+
+      sessionService.setOnSessionExpired(() => {
+        ngZone.run(() => {
+          void router.navigate(['/auth'], {
+            queryParams: { reason: 'inactivity' },
+          });
+        });
+      });
+
+      if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+        let lastEventTs = 0;
+        const onUserActivity = () => {
+          const now = Date.now();
+          if (now - lastEventTs < 5000) return;
+          lastEventTs = now;
+          sessionService.recordActivity(now);
+        };
+        const events: Array<keyof WindowEventMap> = [
+          'mousemove',
+          'mousedown',
+          'keydown',
+          'scroll',
+          'touchstart',
+          'click',
+          'pointerdown',
+        ];
+        ngZone.runOutsideAngular(() => {
+          for (const eventName of events) {
+            window.addEventListener(eventName, onUserActivity, {
+              passive: true,
+            });
+          }
+          document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+              sessionService.checkInactivity();
+            }
+          });
+        });
+      }
+
+      sessionService.checkInactivity();
+
+      try {
+        const cfg = await firstValueFrom(api.getMapConfig());
+        if (cfg.mapbox_access_token) {
+          (
+            globalThis as { __CANCHAPP_MAPBOX_TOKEN__?: string }
+          ).__CANCHAPP_MAPBOX_TOKEN__ = cfg.mapbox_access_token;
+        }
+      } catch {
+        // Mantiene el modo fallback local si el backend aún no está disponible
+      }
+    }),
     providePrimeNG({
       theme: {
         preset: CanchAppPreset,

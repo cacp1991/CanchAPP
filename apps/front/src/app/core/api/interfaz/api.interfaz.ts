@@ -8,19 +8,11 @@ import type {
 export type ApiUserRole = 'deportista' | 'admin';
 export type ApiAuthProvider = 'email' | 'google';
 export type ApiReservationStatus =
-  | 'Confirmada'
-  | 'Pendiente de pago'
-  | 'Cancelada';
+  'Confirmada' | 'Pendiente de pago' | 'Cancelada';
 export type ApiPaymentStatus =
-  | 'Pendiente'
-  | 'Pagado'
-  | 'Vencido'
-  | 'Reembolsado';
+  'Pendiente' | 'Pagado' | 'Vencido' | 'Reembolsado';
 export type ApiNotificationCategory =
-  | 'reserva_confirmada'
-  | 'pago_pendiente'
-  | 'promocion'
-  | 'recordatorio_torneo';
+  'reserva_confirmada' | 'pago_pendiente' | 'promocion' | 'recordatorio_torneo';
 export type ApiNotificationSeverity = 'success' | 'warning' | 'info';
 export type ApiOpenMatchSkillLevel = 'Recreativo' | 'Intermedio' | 'Avanzado';
 export type ApiOpenMatchStatus = 'Abierto' | 'Completo' | 'Cancelado';
@@ -45,9 +37,12 @@ export interface ApiLoginPayload {
   password: string;
 }
 
+export type ApiEmailCodePurpose = 'login' | 'register';
+
 export interface ApiGoogleCodeRequestPayload {
   email: string;
   full_name?: string;
+  purpose?: ApiEmailCodePurpose;
 }
 
 export interface ApiGoogleCodeRequestResponse {
@@ -62,6 +57,10 @@ export interface ApiGoogleCodeVerifyPayload {
   email: string;
   code: string;
   full_name?: string;
+  purpose?: ApiEmailCodePurpose;
+  password?: string;
+  role?: ApiUserRole;
+  google_sub?: string;
 }
 
 export interface ApiGoogleCodeVerifyResponse {
@@ -217,6 +216,31 @@ export interface ApiCreatePasswordResetTokenPayload {
   expires_at?: string;
 }
 
+export interface ApiRequestPasswordResetPayload {
+  email: string;
+  redirectBaseUrl?: string;
+}
+
+export interface ApiRequestPasswordResetResponse {
+  sent: boolean;
+  message: string;
+}
+
+export interface ApiValidatePasswordResetTokenResponse {
+  valid: boolean;
+  reason?: 'missing' | 'invalid' | 'used' | 'expired';
+}
+
+export interface ApiResetPasswordPayload {
+  token: string;
+  newPassword: string;
+}
+
+export interface ApiResetPasswordResponse {
+  ok: boolean;
+  message: string;
+}
+
 export interface ApiDiscipline {
   id: string;
   slug: string;
@@ -227,16 +251,22 @@ export interface ApiDiscipline {
   is_active: boolean;
 }
 
+export type ApiTerritoryType =
+  'ciudad' | 'municipio' | 'vereda' | 'corregimiento' | 'urbano';
+
 export interface ApiVenue {
   id: string;
   admin_user_id: string;
   name: string;
   neighborhood: string;
   city: string;
+  department?: string | null;
+  territory_type?: ApiTerritoryType | string;
   address: string;
   latitude: number | string;
   longitude: number | string;
   distance_km?: number;
+  is_mock_data?: boolean;
   created_at: string;
 }
 
@@ -245,9 +275,79 @@ export interface ApiCreateVenuePayload {
   name: string;
   neighborhood: string;
   city: string;
+  department?: string | null;
+  territory_type?: ApiTerritoryType | string;
   address: string;
   latitude: number;
   longitude: number;
+  is_mock_data?: boolean;
+}
+
+export interface ApiVenueMapCourt {
+  id: string;
+  name: string;
+  discipline_id: string;
+  hourly_rate_cop: number;
+  open_time: string;
+  close_time: string;
+}
+
+export interface ApiVenueMapItem extends ApiVenue {
+  courts_count: number;
+  min_hourly_rate_cop: number | null;
+  courts: ApiVenueMapCourt[];
+}
+
+export interface ApiMapConfig {
+  mapbox_access_token: string;
+  configured: boolean;
+}
+
+export interface ApiCreateVenueWithCourtPayload {
+  admin_user_id: string;
+  venue_name: string;
+  neighborhood: string;
+  city: string;
+  department?: string | null;
+  territory_type?: ApiTerritoryType | string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  is_mock_data?: boolean;
+  discipline_id: string;
+  court_name: string;
+  open_time: string;
+  close_time: string;
+  hourly_rate_cop: number;
+}
+
+export interface ApiCreateVenueWithCourtResponse {
+  venue: ApiVenue;
+  court: ApiCourt;
+}
+
+export interface ApiUserLocation {
+  id: string;
+  user_id: string;
+  label: string;
+  territory_type: ApiTerritoryType | string;
+  city: string;
+  neighborhood: string | null;
+  latitude: number | string;
+  longitude: number | string;
+  is_default: boolean;
+  created_at: string;
+}
+
+export interface ApiCreateUserLocationPayload {
+  user_id: string;
+  label: string;
+  territory_type?: ApiTerritoryType | string;
+  city: string;
+  neighborhood?: string | null;
+  latitude: number;
+  longitude: number;
+  is_default?: boolean;
 }
 
 export interface ApiCourt {
@@ -394,4 +494,38 @@ export interface ApiCreateTournamentEnrollmentPayload {
   tournament_id: string;
   user_id: string;
   team_name?: string | null;
+}
+
+export interface ApiDemoSeedRequest {
+  forceMore?: boolean;
+  centersCount?: number;
+}
+
+export interface ApiDemoSeedResult {
+  seeded: boolean;
+  disciplines: number;
+  venues: number;
+  courts: number;
+  openMatches: number;
+  tournaments: number;
+  reservations: number;
+}
+
+export interface ApiBootstrapPointPayload {
+  lat: number;
+  lng: number;
+  discipline_slug?: string;
+  user_id?: string;
+  city?: string;
+  neighborhood?: string;
+  territory_type?: string;
+}
+
+export interface ApiBootstrapPointResponse {
+  venue: ApiVenue;
+  court: ApiCourt;
+  discipline: ApiDiscipline;
+  openMatch: ApiOpenMatch;
+  tournament: ApiTournament;
+  reservation: ApiReservation;
 }

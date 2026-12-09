@@ -12,7 +12,10 @@ function makeRepoMock() {
       ...data,
       id: data.id || 'not-1',
     })),
-    merge: vi.fn((t: Notification, p: Partial<Notification>) => ({ ...t, ...p })),
+    merge: vi.fn((t: Notification, p: Partial<Notification>) => ({
+      ...t,
+      ...p,
+    })),
     delete: vi.fn(),
   };
 }
@@ -58,7 +61,9 @@ describe('NotificationsService', () => {
     const read = await service.markAsRead('not-1');
     expect(read.is_read).toBe(true);
 
-    await expect(service.update('not-1', { title: 'Actualizado' })).resolves.toBeDefined();
+    await expect(
+      service.update('not-1', { title: 'Actualizado' }),
+    ).resolves.toBeDefined();
 
     repo.findOneBy.mockResolvedValueOnce(null);
     await expect(service.findOne('missing')).rejects.toThrow(NotFoundException);

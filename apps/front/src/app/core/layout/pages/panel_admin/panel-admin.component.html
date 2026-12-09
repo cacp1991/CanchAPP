@@ -222,6 +222,29 @@
       </section>
     </main>
 
+    <section
+      class="admin-card admin-map-section"
+      aria-label="Mapa de sedes y canchas"
+    >
+      <div class="map-section-head">
+        <h2 class="section-heading">
+          <i class="pi pi-map-marker" aria-hidden="true"></i>
+          <span>Ubicar sede y cancha en el mapa (Mapbox)</span>
+        </h2>
+        <p class="map-section-subtitle">
+          Selecciona cualquier punto (ciudad, municipio o vereda) para extraer
+          sus coordenadas y abrir el modal con datos de prueba editables.
+        </p>
+      </div>
+
+      <app-mapbox-picker
+        mode="picker"
+        [markers]="venueMarkers()"
+        [selectedPoint]="selectedMapPoint()"
+        (pointSelected)="onMapPointSelected($event)"
+      />
+    </section>
+
     @if (hasPublishedItems()) {
       <section class="admin-recent" aria-label="Elementos publicados">
         <h2 class="recent-title">{{ texts.recentActivityTitle }}</h2>
@@ -263,6 +286,17 @@
     (confirmed)="onCatalogConfirm()"
     (closed)="onCatalogClose()"
   ></app-confirm-modal>
+
+  <app-venue-court-modal
+    [visible]="mapModalVisible()"
+    [point]="selectedMapPoint()"
+    [disciplines]="modalDisciplines()"
+    [submitting]="mapModalSubmitting()"
+    [errorMessage]="mapModalError()"
+    (visibleChange)="mapModalVisible.set($event)"
+    (saved)="onMapModalSaved($event)"
+    (closed)="onMapModalClosed()"
+  />
 
   <div class="mobile-bottom-nav">
     <app-bottom-nav

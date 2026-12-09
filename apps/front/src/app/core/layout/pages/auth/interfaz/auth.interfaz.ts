@@ -6,6 +6,8 @@ export type AuthTab = 'login' | 'register';
 
 export type GoogleAuthStep = 'email' | 'code';
 
+export type GoogleOtpMode = 'login' | 'register-form' | 'register-smtp';
+
 export type UserRole = 'deportista' | 'admin';
 
 export type AuthBannerType = 'error' | 'success' | 'warning' | 'info';

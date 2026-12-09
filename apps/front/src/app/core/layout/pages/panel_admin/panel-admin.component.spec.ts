@@ -18,6 +18,7 @@ describe('PanelAdminService & Admin rules (HU-15, HU-16, API connected)', () => 
     getCourts: ReturnType<typeof vi.fn>;
     getTournaments: ReturnType<typeof vi.fn>;
     createVenue: ReturnType<typeof vi.fn>;
+    createVenueWithCourt: ReturnType<typeof vi.fn>;
     createCourt: ReturnType<typeof vi.fn>;
     createTournament: ReturnType<typeof vi.fn>;
   };
@@ -66,6 +67,35 @@ describe('PanelAdminService & Admin rules (HU-15, HU-16, API connected)', () => 
       getCourts: vi.fn(() => of([])),
       getTournaments: vi.fn(() => of([])),
       createVenue: vi.fn(),
+      createVenueWithCourt: vi.fn(() =>
+        of({
+          venue: {
+            id: 'v-map-1',
+            admin_user_id: 'admin-uuid',
+            name: 'Arena El Hatillo #101',
+            neighborhood: 'Vereda El Hatillo',
+            city: 'Barbosa',
+            department: 'Antioquia',
+            territory_type: 'vereda',
+            address: 'Km 4',
+            latitude: 6.438,
+            longitude: -75.331,
+            is_mock_data: true,
+            created_at: '',
+          },
+          court: {
+            id: 'c-map-1',
+            venue_id: 'v-map-1',
+            discipline_id: 'd-futbol',
+            name: 'Cancha Fútbol 7 El Hatillo 1',
+            open_time: '07:00',
+            close_time: '22:00',
+            hourly_rate_cop: 85000,
+            is_active: true,
+            created_at: '',
+          },
+        }),
+      ),
       createCourt: vi.fn(() =>
         of({
           id: 'court-uuid-1',
@@ -164,7 +194,9 @@ describe('PanelAdminService & Admin rules (HU-15, HU-16, API connected)', () => 
       PANEL_ADMIN_LIMITS.minSlots,
       PANEL_ADMIN_LIMITS.maxSlots,
     );
-    expect(slotsValidator(new FormControl('1'))).toEqual({ integerRange: true });
+    expect(slotsValidator(new FormControl('1'))).toEqual({
+      integerRange: true,
+    });
     expect(slotsValidator(new FormControl('65'))).toEqual({
       integerRange: true,
     });
@@ -188,5 +220,31 @@ describe('PanelAdminService & Admin rules (HU-15, HU-16, API connected)', () => 
     expect(result.banner.title).toBe(PANEL_ADMIN_TEXTS.tournamentSuccess);
     expect(service.tournaments()).toHaveLength(1);
     expect(service.getCatalogSummary()).toContain('Copa Fin de Año CanchApp');
+  });
+
+  it('should register venue and court atomically from map modal payload', async () => {
+    await service.loadCatalog();
+    const res = await service.registerCourtFromMap({
+      point: { lat: 6.438, lng: -75.331 },
+      venueName: 'Arena El Hatillo #101',
+      territoryType: 'vereda',
+      department: 'Antioquia',
+      city: 'Barbosa',
+      neighborhood: 'Vereda El Hatillo',
+      address: 'Km 4',
+      latitude: 6.438,
+      longitude: -75.331,
+      disciplineId: 'd-futbol',
+      courtName: 'Cancha Fútbol 7 El Hatillo 1',
+      openTime: '07:00',
+      closeTime: '22:00',
+      hourlyRateCop: 85000,
+      isMockData: true,
+    });
+
+    expect(res.ok).toBe(true);
+    expect(apiMock.createVenueWithCourt).toHaveBeenCalled();
+    expect(service.venues().some((v) => v.id === 'v-map-1')).toBe(true);
+    expect(service.courts().some((c) => c.id === 'c-map-1')).toBe(true);
   });
 });

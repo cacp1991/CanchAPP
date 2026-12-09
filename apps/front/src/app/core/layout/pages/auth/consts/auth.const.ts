@@ -60,23 +60,23 @@ export const AUTH_ERROR_MAPS = {
   fullName: {
     required: 'Este campo es obligatorio',
     pattern:
-      '• El nombre admite solo letras y espacios, entre 3 y 60 caracteres. (CA-01.2)',
+      '• El nombre admite solo letras y espacios, entre 3 y 60 caracteres.',
   },
   email: {
     required: 'Este campo es obligatorio',
-    email: '• Ingresa un correo electrónico válido (CA-01.3)',
-    pattern: '• Ingresa un correo electrónico válido (CA-01.3)',
+    email: '• Ingresa un correo electrónico válido',
+    pattern: '• Ingresa un correo electrónico válido',
     duplicateEmail:
-      '• Este correo ya está registrado. Inicia sesión o recupera tu contraseña (CA-01.6)',
+      '• Este correo ya está registrado. Inicia sesión o recupera tu contraseña',
   },
   password: {
     required: 'Este campo es obligatorio',
     pattern:
-      '• La contraseña debe tener entre 8 y 16 caracteres, con letras y números (CA-01.4)',
+      '• La contraseña debe tener entre 8 y 16 caracteres, con letras y números',
   },
   confirmPassword: {
     required: 'Este campo es obligatorio',
-    passwordMismatch: '• Las contraseñas no coinciden (CA-01.5)',
+    passwordMismatch: '• Las contraseñas no coinciden',
   },
   googleCode: {
     required: 'Este campo es obligatorio',
@@ -85,9 +85,9 @@ export const AUTH_ERROR_MAPS = {
 } as const;
 
 export const AUTH_MESSAGES = {
-  registerSuccessTitle: '¡Cuenta creada con éxito! (CA-01.7)',
+  registerSuccessTitle: 'Registrado exitosamente',
   registerSuccessDetail:
-    'Revisa tu correo de bienvenida. Inicia sesión con tu correo y contraseña.',
+    'Tu cuenta fue verificada y guardada en la base de datos. Ya puedes iniciar sesión.',
   googlePrefillSuccessTitle: 'Datos cargados desde Google',
   googlePrefillSuccessDetail:
     'Nombre y correo completados. Ingresa tu contraseña para finalizar el registro.',
@@ -103,6 +103,7 @@ export const AUTH_MESSAGES = {
   googleMissingEmailDetail:
     'Escribe un correo electrónico válido para enviar el código de verificación.',
   googleCodeSentTitle: 'Código de verificación enviado',
+  googleNotRegisteredTitle: 'Debes registrarte primero',
   googleCodeInvalidTitle: 'No se pudo verificar el código',
   googleSmtpErrorTitle: 'No fue posible enviar el código',
   googleOAuthErrorTitle: 'No se pudo autenticar con Google',
@@ -136,19 +137,27 @@ export const AUTH_LABELS = {
   registerBiometricPlaceholder: 'Registrar datos biométricos',
   roleLabel: 'Tipo de cuenta',
   forgotPassword: '¿Olvidaste tu contraseña?',
-  simulateError: 'Probar error (CA-02.4)',
+  simulateError: 'Probar error',
   loginButton: 'Ingresar',
   registerButton: 'Registrarse',
   biometricButton: 'Ingreso rápido con biometría',
   guestLink: 'Explorar sin cuenta',
-  registerHeader: 'Crea tu cuenta deportiva (HU-01)',
+  registerHeader: 'Crea tu cuenta deportiva',
   viewValidations: 'Validar campos',
-  requiredBannerTitle: 'CA-01.1: Este campo es obligatorio',
+  requiredBannerTitle: 'Este campo es obligatorio',
   duplicateEmailHint:
-    '• Este correo ya está registrado. Inicia sesión o recupera tu contraseña (CA-01.6)',
+    '• Este correo ya está registrado. Inicia sesión o recupera tu contraseña',
   googleOverlayTitle: 'Continuar con Google',
   googleOverlaySubtitle:
-    'Enviaremos un código de 6 dígitos a tu correo por SMTP para validar tu acceso sin duplicados.',
+    'Enviaremos un código de 6 dígitos a tu correo para registrarte o iniciar sesión sin duplicados.',
+  registerOtpOverlayTitle: 'Verifica tu registro',
+  registerOtpOverlaySubtitle:
+    'Ingresa el código de 6 dígitos enviado a tu correo electrónico para completar tu registro.',
+  loginOtpOverlayTitle: 'Iniciar sesión con código por correo',
+  loginOtpOverlaySubtitle:
+    'Ingresa tu correo registrado para recibir un código de 6 dígitos y acceder a CanchApp.',
+  registerOtpConfirmButton: 'OK — Confirmar registro',
+  loginOtpConfirmButton: 'OK — Ingresar a explorar',
   googleEmailLabel: 'Correo de Google',
   googleNameLabel: 'Nombre completo (opcional)',
   googleNamePlaceholder: 'Ej. Laura Gómez',

@@ -11,10 +11,7 @@ import { Tournament } from '../../tournaments/entities/tournament.entity';
 import { User } from '../../users/entities/user.entity';
 
 export type NotificationCategory =
-  | 'reserva_confirmada'
-  | 'pago_pendiente'
-  | 'promocion'
-  | 'recordatorio_torneo';
+  'reserva_confirmada' | 'pago_pendiente' | 'promocion' | 'recordatorio_torneo';
 
 export type NotificationSeverity = 'success' | 'warning' | 'info';
 

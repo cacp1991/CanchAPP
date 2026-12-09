@@ -92,6 +92,10 @@ export class ComponentsMyReservationsService {
         discipline: discipline?.name ?? 'Deporte',
         venue: venue?.name ?? 'Sede',
         court: court?.name ?? 'Cancha',
+        city: venue?.city,
+        neighborhood: venue?.neighborhood,
+        latitude: venue ? Number(venue.latitude) : undefined,
+        longitude: venue ? Number(venue.longitude) : undefined,
         scheduleLabel: `${res.booking_date} a las ${startHhmm}`,
         priceCop: Number(res.total_cop),
         status: res.status,
@@ -100,6 +104,83 @@ export class ComponentsMyReservationsService {
     });
 
     this.reservations.set(mapped);
+  }
+
+  /** Indica si la reserva está pendiente de pago y puede pagarse en línea. */
+  canPay(item: ReservationItem): boolean {
+    return item.status === 'Pendiente de pago';
+  }
+
+  /** Completa el pago de una reserva pendiente y actualiza su estado a Confirmada. */
+  async payReservation(id: string): Promise<{
+    ok: boolean;
+    banner: ReservationBannerState;
+  }> {
+    const target = this.reservations().find((item) => item.id === id);
+    if (!target || !this.canPay(target)) {
+      return {
+        ok: false,
+        banner: {
+          title: 'Esta reserva no tiene un pago pendiente',
+          detail: 'Solo se pueden pagar reservas en estado Pendiente de pago.',
+          accentColor: MY_RESERVATIONS_COLORS.warningAccent,
+          bgColor: MY_RESERVATIONS_COLORS.warningBg,
+          icon: 'pi pi-exclamation-triangle',
+        },
+      };
+    }
+
+    try {
+      const pendingPayments = await firstValueFrom(
+        this.api.getPayments({ reservationId: id, status: 'Pendiente' }),
+      );
+      const payment =
+        pendingPayments[0] ??
+        (await firstValueFrom(
+          this.api.createPayment({
+            reservation_id: id,
+            amount_cop: target.priceCop,
+            status: 'Pendiente',
+            method: 'PSE',
+          }),
+        ));
+
+      await firstValueFrom(
+        this.api.markPaymentAsPaid(payment.id, `WEB-${Date.now()}`),
+      );
+
+      this.reservations.update((list) =>
+        list.map((item) =>
+          item.id === id ? { ...item, status: 'Confirmada' } : item,
+        ),
+      );
+
+      return {
+        ok: true,
+        banner: {
+          title: `Reserva confirmada (${target.code ?? target.id})`,
+          detail: 'Pago aprobado y notificación generada en tu cuenta.',
+          accentColor: MY_RESERVATIONS_COLORS.successAccent,
+          bgColor: MY_RESERVATIONS_COLORS.successBg,
+          icon: 'pi pi-check-circle',
+        },
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        banner: {
+          title: 'No se pudo procesar el pago',
+          detail:
+            error instanceof HttpErrorResponse &&
+            typeof error.error?.message === 'string'
+              ? error.error.message
+              : 'Intenta nuevamente en unos segundos.',
+          accentColor: MY_RESERVATIONS_COLORS.warningAccent,
+          bgColor: MY_RESERVATIONS_COLORS.warningBg,
+          icon: 'pi pi-exclamation-triangle',
+        },
+      };
+    }
   }
 
   /** Indica si la reserva cumple la regla temporal >= 120 min (CA-11.3) */

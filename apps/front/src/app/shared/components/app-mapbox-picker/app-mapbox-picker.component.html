@@ -1,0 +1,149 @@
+<div class="mapbox-picker-shell">
+  <div class="picker-toolbar">
+    <div class="toolbar-left">
+      <span
+        class="engine-badge"
+        [class.live]="mapboxActive() || leafletActive()"
+        hidden
+      >
+        <i class="pi pi-map" aria-hidden="true"></i>
+        {{ activeEngineBadge() }}
+      </span>
+      <span class="toolbar-hint">
+        {{ mode() === 'picker' ? texts.pickerHint : texts.viewerHint }}
+      </span>
+    </div>
+
+    <div class="toolbar-actions">
+      <div class="style-switcher" role="group" aria-label="Estilo del mapa">
+        <button
+          type="button"
+          class="style-btn"
+          [class.active]="activeStyle() === 'satellite'"
+          (click)="setMapStyle('satellite')"
+        >
+          Satélite
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="map-search-row">
+    <div class="map-search-box">
+      <i class="pi pi-search" aria-hidden="true"></i>
+      <input
+        type="text"
+        class="map-search-input"
+        [value]="searchQuery()"
+        [placeholder]="texts.searchPlaceholder"
+        (input)="onSearchInput($event)"
+        (keydown.enter)="$event.preventDefault(); runSearch()"
+      />
+      <button
+        type="button"
+        class="map-search-btn"
+        [disabled]="searching()"
+        (click)="runSearch()"
+      >
+        {{ searching() ? texts.searchingLabel : texts.searchCta }}
+      </button>
+    </div>
+
+    @if (searchResults().length > 0) {
+      <div
+        class="map-search-results"
+        role="listbox"
+        aria-label="Resultados de búsqueda"
+      >
+        @for (item of searchResults(); track item.id) {
+          <button
+            type="button"
+            class="search-result-item"
+            (click)="selectSearchResult(item)"
+          >
+            <span class="result-badge" [class.venue]="item.kind === 'venue'">
+              {{ item.kind === 'venue' ? 'Cancha' : 'Lugar' }}
+            </span>
+            <span class="result-texts">
+              <strong>{{ item.label }}</strong>
+              <small>{{ item.subtitle }}</small>
+            </span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="presets-bar" aria-label="Zonas rápidas en el mapa">
+    <span class="presets-label">{{ texts.presetsLabel }}</span>
+    <div class="presets-chips">
+      @for (preset of presets; track preset.id) {
+        <button
+          type="button"
+          class="preset-chip"
+          (click)="jumpToPreset(preset)"
+        >
+          {{ preset.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="map-viewport" [style.height]="height()">
+    <div #mapContainer class="mapbox-live-canvas"></div>
+
+    @if (!mapboxActive() && !leafletActive()) {
+      <div
+        class="fallback-canvas"
+        role="application"
+        aria-label="Mapa interactivo de canchas"
+        tabindex="0"
+        (click)="onCanvasClick($event)"
+        (keydown.enter)="jumpToPreset(presets[0])"
+      >
+        <div class="grid-overlay" aria-hidden="true"></div>
+        <div class="center-crosshair" aria-hidden="true">
+          <span class="center-coords">
+            Centro: {{ activeCenter().lat.toFixed(4) }},
+            {{ activeCenter().lng.toFixed(4) }}
+          </span>
+        </div>
+
+        @for (item of projectedMarkers(); track item.marker.id) {
+          <button
+            type="button"
+            class="canvas-marker"
+            [style.left.%]="item.leftPct"
+            [style.top.%]="item.topPct"
+            [title]="item.marker.title"
+            (click)="onMarkerClick(item.marker, $event)"
+          >
+            <span class="marker-dot"></span>
+            <span class="marker-tag">{{ item.marker.title }}</span>
+          </button>
+        }
+
+        @if (projectedSelectedPin(); as pin) {
+          <div
+            class="selected-pin"
+            [style.left.%]="pin.leftPct"
+            [style.top.%]="pin.topPct"
+            aria-label="Punto seleccionado en el mapa"
+          >
+            <i class="pi pi-map-marker" aria-hidden="true"></i>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="picker-footer">
+    <span class="coords-readout">
+      <strong>{{ texts.selectedPrefix }}</strong>
+      {{ formattedSelectedPoint() }}
+    </span>
+    @if (statusMessage()) {
+      <span class="status-note">{{ statusMessage() }}</span>
+    }
+  </div>
+</div>

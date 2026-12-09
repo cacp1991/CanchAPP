@@ -54,7 +54,7 @@ export class OpenMatchesService {
     const slots = data.slots_remaining ?? data.max_players - 1;
     if (slots < 0 || slots > data.max_players) {
       throw new BadRequestException(
-        'Los cupos disponibles deben estar entre 0 y max_players (CA-13.4)',
+        'Los cupos disponibles deben estar entre 0 y max_players',
       );
     }
 
@@ -77,9 +77,7 @@ export class OpenMatchesService {
     const nextMax = data.max_players ?? existing.max_players;
     const nextSlots = data.slots_remaining ?? existing.slots_remaining;
     if (nextMax < 2 || nextSlots < 0 || nextSlots > nextMax) {
-      throw new BadRequestException(
-        'Cupos o máximo de jugadores inválidos (CA-13.4)',
-      );
+      throw new BadRequestException('Cupos o máximo de jugadores inválidos');
     }
 
     const patch: Partial<OpenMatch> = {

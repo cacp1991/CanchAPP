@@ -12,16 +12,18 @@ import { Court } from '../../courts/entities/court.entity';
 import { User } from '../../users/entities/user.entity';
 
 export type ReservationStatus =
-  | 'Confirmada'
-  | 'Pendiente de pago'
-  | 'Cancelada';
+  'Confirmada' | 'Pendiente de pago' | 'Cancelada';
 
 @Entity('reservations')
 @Unique('UQ_reservations_code', ['code'])
-@Index('UQ_reservations_active_slot', ['court_id', 'booking_date', 'start_time'], {
-  unique: true,
-  where: `"status" <> 'Cancelada'`,
-})
+@Index(
+  'UQ_reservations_active_slot',
+  ['court_id', 'booking_date', 'start_time'],
+  {
+    unique: true,
+    where: `"status" <> 'Cancelada'`,
+  },
+)
 export class Reservation {
   @PrimaryGeneratedColumn('uuid')
   id!: string;

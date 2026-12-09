@@ -1,7 +1,16 @@
-import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
 import type { Transporter } from 'nodemailer';
-import { isSmtpConfigured, resolveSmtpConfig, SmtpConfig } from './smtp.config';
+import {
+  isSmtpConfigured,
+  parseSenderAddress,
+  resolveSmtpConfig,
+  SmtpConfig,
+} from './smtp.config';
 
 export interface SmtpStatusSnapshot {
   configured: boolean;
@@ -17,7 +26,7 @@ export interface SmtpConnectionVerification {
 }
 
 export interface OtpDeliveryResult {
-  deliveredVia: 'smtp' | 'resend' | 'dev_fallback';
+  deliveredVia: 'brevo' | 'resend' | 'smtp' | 'dev_fallback';
   devCode?: string;
 }
 
@@ -98,52 +107,33 @@ export class SmtpService {
     fullName: string,
     provider: 'email' | 'google',
   ): Promise<boolean> {
-    const config = resolveSmtpConfig();
-    if (!isSmtpConfigured(config)) {
-      this.logger.warn(
-        `SMTP no configurado; se omitió el correo de bienvenida para ${to}.`,
-      );
-      return false;
-    }
-
-    const transporter = this.createTransporter(config);
     const channelLabel =
       provider === 'google'
         ? 'Google (OAuth 2.0 / verificación por correo)'
         : 'correo electrónico y contraseña';
-    const subject = '¡Bienvenido a CanchApp!';
-    const text = [
-      `Hola ${fullName},`,
-      '',
-      `Tu cuenta en CanchApp fue registrada exitosamente mediante ${channelLabel}.`,
-      'Ya puedes explorar sedes, reservar canchas, unirte a partidos abiertos y participar en torneos.',
-    ].join('\n');
-    const html = `
-      <div style="font-family: Arial, sans-serif; background:#0b0f17; color:#f8fafc; padding:24px; border-radius:12px;">
-        <h2 style="color:#a3e635; margin:0 0 12px;">¡Bienvenido a CanchApp, ${fullName}!</h2>
-        <p style="margin:0 0 12px; color:#cbd5e1;">
-          Tu registro mediante <strong>${channelLabel}</strong> se completó correctamente.
-        </p>
-        <p style="margin:0; font-size:13px; color:#94a3b8;">
-          Reserva. Juega. Repite.
-        </p>
-      </div>
-    `;
-
-    try {
-      await transporter.sendMail({
-        from: config.from,
-        to,
-        subject,
-        text,
-        html,
-      });
-      return true;
-    } catch (error) {
-      const detail = error instanceof Error ? error.message : String(error);
-      this.logger.warn(`No se pudo enviar bienvenida a ${to}: ${detail}`);
-      return false;
-    }
+    return this.sendOptionalEmail({
+      to,
+      context: 'bienvenida',
+      unconfiguredContext: 'el correo de bienvenida',
+      subject: '¡Bienvenido a CanchApp!',
+      text: [
+        `Hola ${fullName},`,
+        '',
+        `Tu cuenta en CanchApp fue registrada exitosamente mediante ${channelLabel}.`,
+        'Ya puedes explorar sedes, reservar canchas, unirte a partidos abiertos y participar en torneos.',
+      ].join('\n'),
+      html: `
+        <div style="font-family: Arial, sans-serif; background:#0b0f17; color:#f8fafc; padding:24px; border-radius:12px;">
+          <h2 style="color:#a3e635; margin:0 0 12px;">¡Bienvenido a CanchApp, ${fullName}!</h2>
+          <p style="margin:0 0 12px; color:#cbd5e1;">
+            Tu registro mediante <strong>${channelLabel}</strong> se completó correctamente.
+          </p>
+          <p style="margin:0; font-size:13px; color:#94a3b8;">
+            Reserva. Juega. Repite.
+          </p>
+        </div>
+      `,
+    });
   }
 
   async sendLoginAlertEmail(
@@ -151,51 +141,32 @@ export class SmtpService {
     fullName: string,
     method: 'email' | 'google',
   ): Promise<boolean> {
-    const config = resolveSmtpConfig();
-    if (!isSmtpConfigured(config)) {
-      this.logger.warn(
-        `SMTP no configurado; se omitió el aviso de inicio de sesión para ${to}.`,
-      );
-      return false;
-    }
-
-    const transporter = this.createTransporter(config);
     const channelLabel =
       method === 'google'
         ? 'Google (OAuth 2.0 / código SMTP)'
         : 'correo y contraseña';
     const timestamp = new Date().toISOString();
-    const subject = 'Nuevo inicio de sesión en CanchApp';
-    const text = [
-      `Hola ${fullName},`,
-      '',
-      `Se registró un inicio de sesión en tu cuenta de CanchApp mediante ${channelLabel} (${timestamp}).`,
-      'Si no fuiste tú, te recomendamos cambiar tu contraseña.',
-    ].join('\n');
-    const html = `
-      <div style="font-family: Arial, sans-serif; background:#0b0f17; color:#f8fafc; padding:24px; border-radius:12px;">
-        <h2 style="color:#a3e635; margin:0 0 12px;">Aviso de inicio de sesión — CanchApp</h2>
-        <p style="margin:0 0 10px; color:#cbd5e1;">
-          Hola <strong>${fullName}</strong>, registramos un acceso a tu cuenta mediante <strong>${channelLabel}</strong>.
-        </p>
-        <p style="margin:0; font-size:12px; color:#94a3b8;">Fecha UTC: ${timestamp}</p>
-      </div>
-    `;
-
-    try {
-      await transporter.sendMail({
-        from: config.from,
-        to,
-        subject,
-        text,
-        html,
-      });
-      return true;
-    } catch (error) {
-      const detail = error instanceof Error ? error.message : String(error);
-      this.logger.warn(`No se pudo enviar aviso de login a ${to}: ${detail}`);
-      return false;
-    }
+    return this.sendOptionalEmail({
+      to,
+      context: 'aviso de login',
+      unconfiguredContext: 'el aviso de inicio de sesión',
+      subject: 'Nuevo inicio de sesión en CanchApp',
+      text: [
+        `Hola ${fullName},`,
+        '',
+        `Se registró un inicio de sesión en tu cuenta de CanchApp mediante ${channelLabel} (${timestamp}).`,
+        'Si no fuiste tú, te recomendamos cambiar tu contraseña.',
+      ].join('\n'),
+      html: `
+        <div style="font-family: Arial, sans-serif; background:#0b0f17; color:#f8fafc; padding:24px; border-radius:12px;">
+          <h2 style="color:#a3e635; margin:0 0 12px;">Aviso de inicio de sesión — CanchApp</h2>
+          <p style="margin:0 0 10px; color:#cbd5e1;">
+            Hola <strong>${fullName}</strong>, registramos un acceso a tu cuenta mediante <strong>${channelLabel}</strong>.
+          </p>
+          <p style="margin:0; font-size:12px; color:#94a3b8;">Fecha UTC: ${timestamp}</p>
+        </div>
+      `,
+    });
   }
 
   async sendBiometricActivationCode(
@@ -253,53 +224,62 @@ export class SmtpService {
     failureMessage: string;
   }): Promise<OtpDeliveryResult> {
     const config = resolveSmtpConfig();
-
-    if (config.resendApiKey) {
-      try {
-        await this.sendViaResend(config, {
-          to: payload.to,
-          subject: payload.subject,
-          text: payload.text,
-          html: payload.html,
-        });
-        return { deliveredVia: 'resend' };
-      } catch (error) {
-        const detail = error instanceof Error ? error.message : String(error);
-        this.logger.warn(`Resend HTTPS falló para ${payload.to}: ${detail}`);
-        if (config.devFallback) {
-          return this.logAndReturnDevFallback(payload.to, payload.code, payload.context);
-        }
-        throw new ServiceUnavailableException(payload.failureMessage);
-      }
-    }
-
     if (!isSmtpConfigured(config)) {
       if (config.devFallback) {
-        return this.logAndReturnDevFallback(payload.to, payload.code, payload.context);
+        return this.logAndReturnDevFallback(
+          payload.to,
+          payload.code,
+          payload.context,
+        );
       }
       throw new ServiceUnavailableException(payload.unconfiguredMessage);
     }
 
-    const transporter = this.createTransporter(config);
     try {
-      await transporter.sendMail({
-        from: config.from,
+      const deliveredVia = await this.dispatchEmail(config, {
         to: payload.to,
         subject: payload.subject,
         text: payload.text,
         html: payload.html,
       });
-      return { deliveredVia: 'smtp' };
+      return { deliveredVia };
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
       this.logger.error(
-        `Error enviando ${payload.context} por SMTP a ${payload.to}: ${detail}`,
+        `Error enviando ${payload.context} a ${payload.to}: ${detail}`,
       );
       if (config.devFallback) {
-        return this.logAndReturnDevFallback(payload.to, payload.code, payload.context);
+        return this.logAndReturnDevFallback(
+          payload.to,
+          payload.code,
+          payload.context,
+        );
       }
       throw new ServiceUnavailableException(payload.failureMessage);
     }
+  }
+
+  private async dispatchEmail(
+    config: SmtpConfig,
+    payload: { to: string; subject: string; text: string; html: string },
+  ): Promise<'brevo' | 'resend' | 'smtp'> {
+    if (config.brevoApiKey) {
+      await this.sendViaBrevo(config, payload);
+      return 'brevo';
+    }
+    if (config.resendApiKey) {
+      await this.sendViaResend(config, payload);
+      return 'resend';
+    }
+    const transporter = this.createTransporter(config);
+    await transporter.sendMail({
+      from: config.from,
+      to: payload.to,
+      subject: payload.subject,
+      text: payload.text,
+      html: payload.html,
+    });
+    return 'smtp';
   }
 
   private logAndReturnDevFallback(
@@ -311,6 +291,31 @@ export class SmtpService {
       `[DEV OTP FALLBACK] (${context}) Correo: ${to} | Código: ${code}`,
     );
     return { deliveredVia: 'dev_fallback', devCode: code };
+  }
+
+  private async sendViaBrevo(
+    config: SmtpConfig,
+    payload: { to: string; subject: string; text: string; html: string },
+  ): Promise<void> {
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': config.brevoApiKey,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender: parseSenderAddress(config.from, config.user),
+        to: [{ email: payload.to }],
+        subject: payload.subject,
+        textContent: payload.text,
+        htmlContent: payload.html,
+      }),
+    });
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      throw new Error(`Brevo HTTP ${res.status} ${body}`.trim());
+    }
   }
 
   private async sendViaResend(
@@ -393,25 +398,126 @@ export class SmtpService {
     });
   }
 
+  async sendPasswordResetLink(
+    to: string,
+    fullName: string,
+    resetUrl: string,
+    expiresMinutes = 30,
+  ): Promise<boolean> {
+    const config = resolveSmtpConfig();
+    const subject = 'Restablece tu contraseña en CanchApp';
+    const text = [
+      `Hola ${fullName},`,
+      '',
+      'Recibimos una solicitud para restablecer tu contraseña en CanchApp.',
+      `Abre el siguiente enlace para crear una nueva contraseña (vence en ${expiresMinutes} minutos):`,
+      resetUrl,
+      '',
+      'Si no solicitaste este cambio, puedes ignorar este correo.',
+    ].join('\n');
+
+    const html = `
+      <div style="font-family: Arial, sans-serif; background:#0b0f17; color:#f8fafc; padding:24px; border-radius:12px;">
+        <h2 style="color:#a3e635; margin:0 0 12px;">Recuperar contraseña — CanchApp</h2>
+        <p style="margin:0 0 16px; color:#cbd5e1;">
+          Hola <strong>${fullName}</strong>, recibimos una solicitud para restablecer tu contraseña.
+          Haz clic en el siguiente botón para continuar con el Paso 2:
+        </p>
+        <div style="margin:0 0 18px;">
+          <a href="${resetUrl}" style="display:inline-block; background:#a3e635; color:#0b0f17; font-weight:700; text-decoration:none; padding:12px 22px; border-radius:999px;">
+            Restablecer contraseña
+          </a>
+        </div>
+        <p style="margin:0 0 10px; font-size:13px; color:#94a3b8;">
+          Si el botón no funciona, copia y pega este enlace en tu navegador:
+        </p>
+        <p style="margin:0 0 14px; font-size:12px; word-break:break-all; color:#a3e635;">
+          ${resetUrl}
+        </p>
+        <p style="margin:0; font-size:12px; color:#94a3b8;">
+          Este enlace vence en ${expiresMinutes} minutos y solo puede usarse una vez.
+        </p>
+      </div>
+    `;
+
+    if (!isSmtpConfigured(config)) {
+      if (config.devFallback) {
+        this.logger.warn(
+          `[DEV RECOVERY FALLBACK] Correo: ${to} | Enlace: ${resetUrl}`,
+        );
+        return true;
+      }
+      this.logger.warn(
+        `SMTP no configurado; se omitió el enlace de recuperación para ${to}.`,
+      );
+      return false;
+    }
+
+    try {
+      await this.dispatchEmail(config, { to, subject, text, html });
+      return true;
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      this.logger.warn(
+        `No se pudo enviar el enlace de recuperación a ${to}: ${detail}`,
+      );
+      return false;
+    }
+  }
+
+  async sendPasswordResetConfirmationEmail(
+    to: string,
+    fullName: string,
+  ): Promise<boolean> {
+    const timestamp = new Date().toISOString();
+    return this.sendOptionalEmail({
+      to,
+      context: 'confirmación de cambio de contraseña',
+      unconfiguredContext: 'la confirmación de cambio de contraseña',
+      subject: 'Tu contraseña de CanchApp fue actualizada con éxito',
+      text: [
+        `Hola ${fullName},`,
+        '',
+        'Te confirmamos que el cambio de tu contraseña en CanchApp fue un éxito.',
+        `Fecha UTC: ${timestamp}`,
+        '',
+        'Si no realizaste este cambio, contacta de inmediato al soporte de CanchApp.',
+      ].join('\n'),
+      html: `
+        <div style="font-family: Arial, sans-serif; background:#0b0f17; color:#f8fafc; padding:24px; border-radius:12px;">
+          <h2 style="color:#a3e635; margin:0 0 12px;">Contraseña actualizada con éxito — CanchApp</h2>
+          <p style="margin:0 0 12px; color:#cbd5e1;">
+            Hola <strong>${fullName}</strong>, te confirmamos que tu contraseña de CanchApp fue cambiada correctamente.
+          </p>
+          <p style="margin:0 0 10px; font-size:13px; color:#94a3b8;">
+            Ya puedes iniciar sesión con tu nueva contraseña.
+          </p>
+          <p style="margin:0; font-size:12px; color:#94a3b8;">
+            Fecha UTC: ${timestamp}. Si no realizaste este cambio, contáctanos de inmediato.
+          </p>
+        </div>
+      `,
+    });
+  }
+
   private async sendOptionalEmail(payload: {
     to: string;
     subject: string;
     text: string;
     html: string;
     context: string;
+    unconfiguredContext?: string;
   }): Promise<boolean> {
     const config = resolveSmtpConfig();
     if (!isSmtpConfigured(config)) {
       this.logger.warn(
-        `SMTP no configurado; se omitió ${payload.context} para ${payload.to}.`,
+        `SMTP no configurado; se omitió ${payload.unconfiguredContext ?? payload.context} para ${payload.to}.`,
       );
       return false;
     }
 
-    const transporter = this.createTransporter(config);
     try {
-      await transporter.sendMail({
-        from: config.from,
+      await this.dispatchEmail(config, {
         to: payload.to,
         subject: payload.subject,
         text: payload.text,

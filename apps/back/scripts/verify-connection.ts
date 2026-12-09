@@ -11,7 +11,9 @@ async function main() {
 
   try {
     await client.connect();
-    const result = await client.query('SELECT NOW() as now, version() as version');
+    const result = await client.query(
+      'SELECT NOW() as now, version() as version',
+    );
     console.log('✅ Conexión exitosa a PostgreSQL');
     console.log('   Servidor:', result.rows[0].version.split(' ')[0]);
     console.log('   Base de datos:', process.env.DB_DATABASE);
@@ -21,7 +23,10 @@ async function main() {
     await client.end();
   } catch (error: unknown) {
     console.error('❌ Error conectando a la base de datos:');
-    console.error('   ', error instanceof Error ? error.message : String(error));
+    console.error(
+      '   ',
+      error instanceof Error ? error.message : String(error),
+    );
     process.exit(1);
   }
 }

@@ -10,6 +10,14 @@
           <button
             type="button"
             class="nav-pill chip-btn"
+            [disabled]="simulating()"
+            (click)="onSimulateCenters()"
+          >
+            {{ simulating() ? 'Simulando...' : 'Simular centros' }}
+          </button>
+          <button
+            type="button"
+            class="nav-pill chip-btn"
             (click)="navigateTo('/partidos')"
           >
             {{ texts.matchesPill }}
@@ -51,37 +59,51 @@
           [bgColor]="alert.bgColor"
           [actionLabel]="alert.actionLabel || ''"
           [dismissible]="true"
-          (actionClicked)="navigateTo('/reservas')"
+          (actionClicked)="onBannerAction()"
           (closed)="dismissBanner()"
         />
       }
 
       <section class="search-gps-row col" aria-label="Búsqueda y ubicación">
-        <app-form-field
-          label=""
-          type="text"
-          icon="pi pi-search"
-          [rounded]="true"
-          [placeholder]="texts.searchPlaceholder"
-          [control]="searchControl"
-        />
-
         <div class="gps-card surface">
           <div class="gps-pin">
             <i class="pi pi-map-marker"></i>
           </div>
           <div class="grow col">
             <strong class="gps-title">
-              {{
-                gpsMode() === 'gps' ? texts.gpsActiveTitle : texts.gpsAltTitle
-              }}
+              @if (activeLocationLabel()) {
+                Ubicación: {{ activeLocationLabel() }}
+              } @else {
+                {{
+                  gpsMode() === 'gps' ? texts.gpsActiveTitle : texts.gpsAltTitle
+                }}
+              }
             </strong>
             <span class="muted">{{ texts.gpsSubtitle }}</span>
           </div>
-          <button type="button" class="gps-change" (click)="openGpsModal()">
-            {{ texts.gpsChangeCta }}
-          </button>
+          <div class="gps-actions">
+            <button
+              type="button"
+              class="gps-locate"
+              [disabled]="locatingGps()"
+              (click)="useBrowserLocation()"
+            >
+              <i class="pi pi-compass" aria-hidden="true"></i>
+              {{ locatingGps() ? 'Ubicando...' : 'Mi ubicación' }}
+            </button>
+          </div>
         </div>
+
+        <app-mapbox-picker
+          mode="viewer"
+          [center]="activeCoords()"
+          [markers]="mapMarkers()"
+          [selectedPoint]="customCoords()"
+          height="280px"
+          (locationResolved)="onMapLocationUpdated($event)"
+          (pointSelected)="onMapLocationUpdated($event)"
+          (markerSelected)="onMapMarkerSelected($event)"
+        />
       </section>
 
       <section aria-label="Clubes disponibles">
@@ -115,15 +137,24 @@
                   <p class="muted">{{ getClubPrice(club) }}</p>
                 </div>
 
-                <app-button
-                  [label]="texts.reserveCta"
-                  [rounded]="true"
-                  [compact]="true"
-                  [bgColor]="colors.lime"
-                  [textColor]="colors.darkText"
-                  [borderColor]="colors.lime"
-                  (clicked)="reserveClub(club)"
-                />
+                <div class="row-wrap">
+                  <button
+                    type="button"
+                    class="nav-pill chip-btn"
+                    (click)="openClubMatches(club)"
+                  >
+                    Partidos
+                  </button>
+                  <app-button
+                    [label]="texts.reserveCta"
+                    [rounded]="true"
+                    [compact]="true"
+                    [bgColor]="colors.lime"
+                    [textColor]="colors.darkText"
+                    [borderColor]="colors.lime"
+                    (clicked)="reserveClub(club)"
+                  />
+                </div>
               </article>
             }
           </div>

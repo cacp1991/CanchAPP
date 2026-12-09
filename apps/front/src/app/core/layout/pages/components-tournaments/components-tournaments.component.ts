@@ -1,7 +1,20 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { Router } from '@angular/router';
+import { SessionService } from '../../../../core/auth/session.service';
 import { AppBottomNav } from '../../../../shared/components/app-bottom-nav/app-bottom-nav.component';
 import { AppButton } from '../../../../shared/components/app-button/app-button.component';
+import { AppMapboxPicker } from '../../../../shared/components/app-mapbox-picker/app-mapbox-picker.component';
+import type {
+  MapCoordinates,
+  MapVenueMarker,
+} from '../../../../shared/components/app-mapbox-picker/interfaz/app-mapbox-picker.interfaz';
 import { AppMediaCard } from '../../../../shared/components/app-media-card/app-media-card.component';
 import { AppSidebarNav } from '../../../../shared/components/app-sidebar-nav/app-sidebar-nav.component';
 import { AppSlotGrid } from '../../../../shared/components/app-slot-grid/app-slot-grid.component';
@@ -29,6 +42,7 @@ import { ComponentsTournamentsService } from './services/components-tournaments.
     AppStatusBanner,
     AppSlotGrid,
     AppBottomNav,
+    AppMapboxPicker,
   ],
   providers: [ComponentsTournamentsService],
   templateUrl: './components-tournaments.component.html',
@@ -37,6 +51,7 @@ import { ComponentsTournamentsService } from './services/components-tournaments.
 export class ComponentsTournaments {
   private readonly service = inject(ComponentsTournamentsService);
   private readonly router = inject(Router);
+  private readonly sessionService = inject(SessionService);
 
   protected readonly texts = TOURNAMENTS_TEXTS;
   protected readonly colors = TOURNAMENTS_COLORS;
@@ -49,22 +64,75 @@ export class ComponentsTournaments {
   readonly tournaments = signal<TournamentItem[]>([]);
   readonly activeFilter = signal<TournamentFilter>('all');
   readonly banner = signal<TournamentBannerState | null>(null);
+  readonly mapCenter = signal<MapCoordinates>({ lat: 4.667, lng: -74.054 });
+  readonly selectedMapPoint = signal<MapCoordinates | null>(null);
+  readonly simulating = signal<boolean>(false);
 
   readonly filteredTournaments = computed(() =>
     this.service.filterTournaments(this.tournaments(), this.activeFilter()),
   );
+
+  readonly tournamentMarkers = computed<MapVenueMarker[]>(() => {
+    const seen = new Set<string>();
+    const list: MapVenueMarker[] = [];
+    for (const item of this.filteredTournaments()) {
+      if (item.latitude === undefined || item.longitude === undefined) {
+        continue;
+      }
+      const key = item.venueId ?? item.id;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      list.push({
+        id: key,
+        title: item.title,
+        subtitle: `${item.venue} · ${item.dateLabel}`,
+        territoryLabel: item.city,
+        lat: item.latitude,
+        lng: item.longitude,
+      });
+    }
+    return list;
+  });
 
   readonly counts = computed(() =>
     this.service.computeCounts(this.tournaments()),
   );
 
   constructor() {
+    let lastUserId: string | null | undefined = undefined;
+    effect(() => {
+      const userId = this.sessionService.currentUser()?.id ?? null;
+      if (lastUserId === userId) return;
+      const isInitial = lastUserId === undefined;
+      lastUserId = userId;
+      if (!isInitial) {
+        untracked(() => {
+          void this.loadTournaments();
+        });
+      }
+    });
     void this.loadTournaments();
   }
 
   async loadTournaments(): Promise<void> {
     try {
-      this.tournaments.set(await this.service.loadTournaments());
+      const loaded = await this.service.loadTournaments();
+      this.tournaments.set(loaded);
+      const firstWithGeo = loaded.find(
+        (t) => t.latitude !== undefined && t.longitude !== undefined,
+      );
+      if (
+        firstWithGeo &&
+        firstWithGeo.latitude !== undefined &&
+        firstWithGeo.longitude !== undefined
+      ) {
+        const coords = {
+          lat: firstWithGeo.latitude,
+          lng: firstWithGeo.longitude,
+        };
+        this.mapCenter.set(coords);
+        this.selectedMapPoint.set(coords);
+      }
     } catch {
       this.tournaments.set([]);
     }
@@ -101,6 +169,42 @@ export class ComponentsTournaments {
     const result = await this.service.enroll(this.tournaments(), item.id);
     this.tournaments.set(result.updatedList);
     this.banner.set(result.banner);
+  }
+
+  async onMapPointSelected(coords: MapCoordinates): Promise<void> {
+    this.selectedMapPoint.set(coords);
+    this.mapCenter.set(coords);
+    this.simulating.set(true);
+    try {
+      const res = await this.service.bootstrapPointIntoTournaments(
+        coords,
+        this.tournaments(),
+      );
+      this.tournaments.set(res.updatedList);
+      this.banner.set(res.banner);
+    } finally {
+      this.simulating.set(false);
+    }
+  }
+
+  onMapMarkerSelected(marker: MapVenueMarker): void {
+    const coords = { lat: marker.lat, lng: marker.lng };
+    this.mapCenter.set(coords);
+    this.selectedMapPoint.set(coords);
+    this.banner.set({
+      title: marker.title,
+      detail: marker.subtitle ?? 'Sede del torneo en el mapa.',
+      icon: 'pi-map-marker',
+      accentColor: this.colors.lime,
+      bgColor: this.colors.successBg,
+    });
+  }
+
+  focusTournamentOnMap(item: TournamentItem): void {
+    if (item.latitude === undefined || item.longitude === undefined) return;
+    const coords = { lat: item.latitude, lng: item.longitude };
+    this.mapCenter.set(coords);
+    this.selectedMapPoint.set(coords);
   }
 
   dismissBanner(): void {

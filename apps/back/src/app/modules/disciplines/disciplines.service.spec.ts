@@ -44,12 +44,24 @@ describe('DisciplinesService', () => {
 
     repo.findOneBy.mockResolvedValueOnce({ id: 'dup-slug' });
     await expect(
-      service.create({ slug: 'tenis', name: 'Tenis', icon: 'i', image_url: 'u' }),
+      service.create({
+        slug: 'tenis',
+        name: 'Tenis',
+        icon: 'i',
+        image_url: 'u',
+      }),
     ).rejects.toThrow(ConflictException);
 
-    repo.findOneBy.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'dup-name' });
+    repo.findOneBy
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ id: 'dup-name' });
     await expect(
-      service.create({ slug: 'tenis', name: 'Tenis', icon: 'i', image_url: 'u' }),
+      service.create({
+        slug: 'tenis',
+        name: 'Tenis',
+        icon: 'i',
+        image_url: 'u',
+      }),
     ).rejects.toThrow(ConflictException);
 
     repo.findOneBy.mockResolvedValue(null);

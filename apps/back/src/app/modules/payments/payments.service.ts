@@ -2,9 +2,12 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Repository } from 'typeorm';
+import { Notification } from '../notifications/entities/notification.entity';
+import { Reservation } from '../reservations/entities/reservation.entity';
 import { CreatePaymentDto } from './dto/create-payment.dto';
 import { UpdatePaymentDto } from './dto/update-payment.dto';
 import { Payment, PaymentStatus } from './entities/payment.entity';
@@ -19,6 +22,12 @@ export class PaymentsService {
   constructor(
     @InjectRepository(Payment)
     private readonly paymentRepository: Repository<Payment>,
+    @Optional()
+    @InjectRepository(Reservation)
+    private readonly reservationRepository?: Repository<Reservation>,
+    @Optional()
+    @InjectRepository(Notification)
+    private readonly notificationRepository?: Repository<Notification>,
   ) {}
 
   findAll(filters?: PaymentFilterOptions): Promise<Payment[]> {
@@ -87,7 +96,33 @@ export class PaymentsService {
     if (externalRef) {
       payment.external_ref = externalRef;
     }
-    return this.paymentRepository.save(payment);
+    const savedPayment = await this.paymentRepository.save(payment);
+
+    if (this.reservationRepository) {
+      const reservation = await this.reservationRepository.findOneBy({
+        id: savedPayment.reservation_id,
+      });
+      if (reservation && reservation.status !== 'Cancelada') {
+        reservation.status = 'Confirmada';
+        await this.reservationRepository.save(reservation);
+
+        if (this.notificationRepository) {
+          const notif = this.notificationRepository.create({
+            user_id: reservation.user_id,
+            category: 'reserva_confirmada',
+            severity: 'success',
+            title: 'Reserva confirmada',
+            detail: `Tu pago de la reserva ${reservation.code} fue aprobado.`,
+            reservation_id: reservation.id,
+            tournament_id: null,
+            is_read: false,
+          });
+          await this.notificationRepository.save(notif);
+        }
+      }
+    }
+
+    return savedPayment;
   }
 
   async remove(id: string): Promise<void> {

@@ -3,9 +3,7 @@
  */
 
 export type ReservationStatus =
-  | 'Confirmada'
-  | 'Pendiente de pago'
-  | 'Cancelada';
+  'Confirmada' | 'Pendiente de pago' | 'Cancelada';
 
 export type ReservationFilter = 'all' | ReservationStatus;
 
@@ -15,6 +13,10 @@ export interface ReservationItem {
   discipline: string;
   venue: string;
   court: string;
+  city?: string;
+  neighborhood?: string;
+  latitude?: number;
+  longitude?: number;
   scheduleLabel: string;
   priceCop: number;
   status: ReservationStatus;

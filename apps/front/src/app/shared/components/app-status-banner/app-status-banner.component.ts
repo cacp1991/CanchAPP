@@ -60,6 +60,14 @@ export class AppStatusBanner {
     this.bannerService.formatTimestamp({ timestamp: this.timestamp() }),
   );
 
+  readonly displayTitle = computed(() =>
+    this.bannerService.stripParentheses(this.title()),
+  );
+
+  readonly displayDetail = computed(() =>
+    this.bannerService.stripParentheses(this.detail()),
+  );
+
   close(): void {
     this.onClose.set(true);
     this.closed.emit();

@@ -20,7 +20,9 @@
           <i class="pi pi-shield pat-icon" aria-hidden="true"></i>
           <div>
             <h2 class="pat-title">
-              {{ mode() === 'register' ? texts.registerTitle : texts.loginTitle }}
+              {{
+                mode() === 'register' ? texts.registerTitle : texts.loginTitle
+              }}
             </h2>
             <p class="pat-subtitle">
               {{
@@ -58,7 +60,7 @@
           icon="pi pi-envelope"
           [placeholder]="texts.emailPlaceholder"
           [rounded]="true"
-          autocomplete="email"
+          autocomplete="off"
           [control]="emailControl"
           [errorMap]="emailErrors"
         />
@@ -71,7 +73,9 @@
       >
         <svg
           class="pat-lines"
-          [attr.viewBox]="'0 0 ' + config.viewBoxSize + ' ' + config.viewBoxSize"
+          [attr.viewBox]="
+            '0 0 ' + config.viewBoxSize + ' ' + config.viewBoxSize
+          "
           aria-hidden="true"
         >
           @if (polylinePoints()) {

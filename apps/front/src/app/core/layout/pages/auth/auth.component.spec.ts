@@ -10,11 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CanchappApiService } from '../../../../core/api/services/canchapp-api.service';
 import { SessionService } from '../../../../core/auth/session.service';
 import { AuthComponent } from './auth.component';
-import {
-  AUTH_LIMITS,
-  AUTH_MESSAGES,
-  AUTH_PATTERNS,
-} from './consts/auth.const';
+import { AUTH_LIMITS, AUTH_MESSAGES, AUTH_PATTERNS } from './consts/auth.const';
 import { AuthService } from './services/auth.service';
 import { GoogleIdentityService } from './services/google-identity.service';
 
@@ -204,7 +200,9 @@ describe('AuthService & Auth rules (connected to API)', () => {
   it('should request and verify 6-digit Google OTP code via SMTP endpoints', async () => {
     const missingEmail = await service.requestGoogleCode('   ');
     expect(missingEmail.ok).toBe(false);
-    expect(missingEmail.banner.title).toBe(AUTH_MESSAGES.googleMissingEmailTitle);
+    expect(missingEmail.banner.title).toBe(
+      AUTH_MESSAGES.googleMissingEmailTitle,
+    );
 
     apiMock.requestGoogleCode.mockReturnValueOnce(
       throwError(
@@ -240,9 +238,14 @@ describe('AuthService & Auth rules (connected to API)', () => {
           }),
       ),
     );
-    const invalidCode = await service.verifyGoogleCode('ana@gmail.com', '000000');
+    const invalidCode = await service.verifyGoogleCode(
+      'ana@gmail.com',
+      '000000',
+    );
     expect(invalidCode.ok).toBe(false);
-    expect(invalidCode.banner.detail).toBe('Código de verificación incorrecto.');
+    expect(invalidCode.banner.detail).toBe(
+      'Código de verificación incorrecto.',
+    );
 
     apiMock.verifyGoogleCode.mockReturnValueOnce(
       of({
@@ -447,7 +450,10 @@ describe('AuthService & Auth rules (connected to API)', () => {
       of({ id: 'dev-1', enabled: false, failed_attempts: 3 }),
     );
 
-    const third = await service.handleBiometricAttempt(false, 'bio@canchapp.co');
+    const third = await service.handleBiometricAttempt(
+      false,
+      'bio@canchapp.co',
+    );
     expect(third.ok).toBe(false);
     expect(service.isBiometricBlocked()).toBe(true);
     expect(third.banner.title).toBe(AUTH_MESSAGES.biometricBlockedTitle);
@@ -570,19 +576,43 @@ describe('AuthService & Auth rules (connected to API)', () => {
     );
     expect(component.registerForm.valid).toBe(true);
 
-    apiMock.createUser.mockReturnValueOnce(
+    apiMock.requestGoogleCode.mockReturnValueOnce(
       of({
-        id: 'created-user-1',
-        full_name: 'Nuevo Deportista',
+        sent: true,
         email: 'nuevo.deportista@gmail.com',
-        password_hash: 'hashed',
-        role: 'deportista',
-        auth_provider: 'email',
-        google_sub: 'sub-prefill-99',
-        failed_login_attempts: 0,
-        locked_until: null,
-        created_at: '',
-        updated_at: '',
+        expiresInMinutes: 10,
+        message: 'Código enviado',
+      }),
+    );
+
+    await component.onRegisterSubmit();
+
+    expect(apiMock.requestGoogleCode).toHaveBeenCalledWith({
+      email: 'nuevo.deportista@gmail.com',
+      full_name: 'Nuevo Deportista',
+      purpose: 'register',
+    });
+    expect(component.showGoogleOverlay()).toBe(true);
+    expect(component.googleStep()).toBe('code');
+    expect(component.googleOtpMode()).toBe('register-form');
+    expect(apiMock.verifyGoogleCode).not.toHaveBeenCalled();
+
+    apiMock.verifyGoogleCode.mockReturnValueOnce(
+      of({
+        isNewUser: true,
+        user: {
+          id: 'created-user-1',
+          full_name: 'Nuevo Deportista',
+          email: 'nuevo.deportista@gmail.com',
+          password_hash: null,
+          role: 'deportista',
+          auth_provider: 'email',
+          google_sub: 'sub-prefill-99',
+          failed_login_attempts: 0,
+          locked_until: null,
+          created_at: '',
+          updated_at: '',
+        },
       }),
     );
     apiMock.registerBiometricPattern.mockReturnValueOnce(
@@ -596,20 +626,23 @@ describe('AuthService & Auth rules (connected to API)', () => {
       }),
     );
 
-    await component.onRegisterSubmit();
+    component.googleCodeControl.setValue('654321');
+    await component.onVerifyGoogleCode();
 
-    expect(apiMock.createUser).toHaveBeenCalledWith(
-      expect.objectContaining({
-        full_name: 'Nuevo Deportista',
-        email: 'nuevo.deportista@gmail.com',
-        password: 'ClaveSegura1',
-        google_sub: 'sub-prefill-99',
-      }),
-    );
+    expect(apiMock.verifyGoogleCode).toHaveBeenCalledWith({
+      email: 'nuevo.deportista@gmail.com',
+      code: '654321',
+      full_name: 'Nuevo Deportista',
+      purpose: 'register',
+      password: 'ClaveSegura1',
+      role: 'deportista',
+      google_sub: 'sub-prefill-99',
+    });
     expect(apiMock.registerBiometricPattern).toHaveBeenCalledWith({
       user_id: 'created-user-1',
       pattern: '1-2-5-8',
     });
+    expect(component.showGoogleOverlay()).toBe(false);
     expect(component.activeTab()).toBe('login');
     expect(component.loginForm.controls.email.value).toBe(
       'nuevo.deportista@gmail.com',
@@ -709,7 +742,25 @@ describe('AuthService & Auth rules (connected to API)', () => {
     expect(component.showGoogleOverlay()).toBe(true);
 
     component.resetGoogleStepToEmail();
+    component.googleEmailControl.reset('');
     await component.onRequestGoogleCode();
+
+    apiMock.requestGoogleCode.mockReturnValueOnce(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 404,
+            error: { message: 'Debes registrarte primero' },
+          }),
+      ),
+    );
+    component.googleEmailControl.setValue('no.existe@gmail.com');
+    await component.onRequestGoogleCode();
+    expect(component.googleStep()).toBe('email');
+    expect(component.googleBanner()?.title).toBe(
+      AUTH_MESSAGES.googleNotRegisteredTitle,
+    );
+
     component.googleEmailControl.setValue('carlos@canchapp.co');
     await component.onRequestGoogleCode();
     expect(component.googleStep()).toBe('code');
@@ -718,6 +769,14 @@ describe('AuthService & Auth rules (connected to API)', () => {
     component.googleCodeControl.setValue('123456');
     await component.onVerifyGoogleCode();
     expect(component.showGoogleOverlay()).toBe(false);
+
+    component.onTabChange('register');
+    component.registerForm.controls.fullName.setValue('Laura Gómez');
+    component.registerForm.controls.email.setValue('laura.smtp@gmail.com');
+    component.openGoogleOverlay();
+    expect(component.googleEmailControl.value).toBe('laura.smtp@gmail.com');
+    expect(component.googleNameControl.value).toBe('Laura Gómez');
+    component.closeGoogleOverlay();
 
     component.onTabChange('login');
     await component.handleGoogleOAuthCredential('jwt.login.flow');
@@ -732,5 +791,104 @@ describe('AuthService & Auth rules (connected to API)', () => {
     await component.onModalCancel();
     component.closeOverlays();
     expect(component.showBiometricOverlay()).toBe(false);
+  });
+
+  it('intercepts DOM submit events via FormGroup on SMTP request and verify modals without full page reload', async () => {
+    vi.useRealTimers();
+    const routerMock = { navigateByUrl: vi.fn() };
+    const sessionMock = { login: vi.fn(), logout: vi.fn() };
+    const verifiedUser = {
+      id: 'u-dom-1',
+      full_name: 'Carlos Dom',
+      email: 'carlos@canchapp.co',
+      password_hash: null,
+      role: 'deportista' as const,
+      auth_provider: 'email' as const,
+      google_sub: null,
+      failed_login_attempts: 0,
+      locked_until: null,
+      created_at: '',
+      updated_at: '',
+    };
+
+    apiMock.getGoogleOAuthConfig.mockReturnValue(
+      of({ enabled: false, clientId: null }),
+    );
+    apiMock.requestGoogleCode.mockReturnValue(
+      of({
+        sent: true,
+        email: 'carlos@canchapp.co',
+        expiresInMinutes: 10,
+        message: 'Código enviado',
+      }),
+    );
+    apiMock.verifyGoogleCode.mockReturnValue(
+      of({ user: verifiedUser, isNewUser: false }),
+    );
+
+    await TestBed.configureTestingModule({
+      imports: [AuthComponent],
+      providers: [
+        { provide: CanchappApiService, useValue: apiMock },
+        { provide: Router, useValue: routerMock },
+        { provide: SessionService, useValue: sessionMock },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(AuthComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.openGoogleOverlay();
+    component.googleEmailControl.setValue('carlos@canchapp.co');
+    fixture.detectChanges();
+
+    const requestForm = (fixture.nativeElement as HTMLElement).querySelector(
+      '.google-otp-card form',
+    ) as HTMLFormElement | null;
+    expect(requestForm).not.toBeNull();
+
+    const submitRequestEvent = new Event('submit', {
+      bubbles: true,
+      cancelable: true,
+    });
+    requestForm?.dispatchEvent(submitRequestEvent);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    expect(submitRequestEvent.defaultPrevented).toBe(true);
+    expect(apiMock.requestGoogleCode).toHaveBeenCalledWith({
+      email: 'carlos@canchapp.co',
+      full_name: undefined,
+      purpose: 'login',
+    });
+    expect(component.googleStep()).toBe('code');
+
+    component.googleCodeControl.setValue('654321');
+    fixture.detectChanges();
+
+    const verifyForm = (fixture.nativeElement as HTMLElement).querySelector(
+      '.google-otp-card form',
+    ) as HTMLFormElement | null;
+    expect(verifyForm).not.toBeNull();
+
+    const submitVerifyEvent = new Event('submit', {
+      bubbles: true,
+      cancelable: true,
+    });
+    verifyForm?.dispatchEvent(submitVerifyEvent);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    expect(submitVerifyEvent.defaultPrevented).toBe(true);
+    expect(apiMock.verifyGoogleCode).toHaveBeenCalledWith({
+      email: 'carlos@canchapp.co',
+      code: '654321',
+      full_name: undefined,
+      purpose: 'login',
+    });
+    expect(component.showGoogleOverlay()).toBe(false);
+    expect(sessionMock.login).toHaveBeenCalled();
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/explorar');
   });
 });

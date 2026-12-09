@@ -11,9 +11,16 @@ import {
   Query,
 } from '@nestjs/common';
 import { CreatePasswordResetTokenDto } from './dto/create-password-reset-token.dto';
+import { RequestPasswordResetDto } from './dto/request-password-reset.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { UpdatePasswordResetTokenDto } from './dto/update-password-reset-token.dto';
 import { PasswordResetToken } from './entities/password-reset-token.entity';
-import { PasswordResetTokensService } from './password-reset-tokens.service';
+import {
+  PasswordResetTokensService,
+  RequestResetLinkResult,
+  ResetPasswordResult,
+  ValidateResetTokenResult,
+} from './password-reset-tokens.service';
 
 @Controller('password-reset-tokens')
 export class PasswordResetTokensController {
@@ -24,6 +31,25 @@ export class PasswordResetTokensController {
   @Get()
   findAll(@Query('userId') userId?: string): Promise<PasswordResetToken[]> {
     return this.passwordResetTokensService.findAll(userId);
+  }
+
+  @Get('validate')
+  validateToken(
+    @Query('token') token?: string,
+  ): Promise<ValidateResetTokenResult> {
+    return this.passwordResetTokensService.validateRawToken(token);
+  }
+
+  @Post('request-link')
+  requestLink(
+    @Body() data: RequestPasswordResetDto,
+  ): Promise<RequestResetLinkResult> {
+    return this.passwordResetTokensService.requestResetLink(data);
+  }
+
+  @Post('reset-password')
+  resetPassword(@Body() data: ResetPasswordDto): Promise<ResetPasswordResult> {
+    return this.passwordResetTokensService.resetPasswordWithToken(data);
   }
 
   @Get(':id')

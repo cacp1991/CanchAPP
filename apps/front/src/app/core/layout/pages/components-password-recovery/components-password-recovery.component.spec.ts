@@ -1,7 +1,8 @@
 import '@angular/compiler';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CanchappApiService } from '../../../../core/api/services/canchapp-api.service';
 import {
@@ -13,19 +14,19 @@ import { ComponentsPasswordRecoveryService } from './services/components-passwor
 
 describe('ComponentsPasswordRecoveryService (HU-05, API connected)', () => {
   let apiMock: {
-    getUsers: ReturnType<typeof vi.fn>;
-    createPasswordResetToken: ReturnType<typeof vi.fn>;
-    consumePasswordResetToken: ReturnType<typeof vi.fn>;
-    updateUser: ReturnType<typeof vi.fn>;
+    requestPasswordResetLink: ReturnType<typeof vi.fn>;
+    validatePasswordResetToken: ReturnType<typeof vi.fn>;
+    resetPasswordWithToken: ReturnType<typeof vi.fn>;
   };
   let service: ComponentsPasswordRecoveryService;
 
   beforeEach(() => {
     apiMock = {
-      getUsers: vi.fn(() => of([{ id: 'u-uuid-1' }])),
-      createPasswordResetToken: vi.fn(() => of({ id: 'tok-uuid-1' })),
-      consumePasswordResetToken: vi.fn(() => of({ id: 'tok-uuid-1' })),
-      updateUser: vi.fn(() => of({ id: 'u-uuid-1' })),
+      requestPasswordResetLink: vi.fn(() =>
+        of({ sent: true, message: 'ok' }),
+      ),
+      validatePasswordResetToken: vi.fn(() => of({ valid: true })),
+      resetPasswordWithToken: vi.fn(() => of({ ok: true, message: 'ok' })),
     };
     const injector = Injector.create({
       providers: [{ provide: CanchappApiService, useValue: apiMock }],
@@ -36,17 +37,19 @@ describe('ComponentsPasswordRecoveryService (HU-05, API connected)', () => {
     );
   });
 
-  it('should generate a 30-minute token in API and return neutral message (CA-05.3, CA-05.5)', async () => {
+  it('should request reset link via API and return neutral message (CA-05.3, CA-05.5)', async () => {
     const now = 1_700_000_000_000;
     const result = await service.requestResetLink('user@canchapp.com', now);
 
     expect(result.ok).toBe(true);
     expect(result.banner.title).toBe(RECOVERY_TEXTS.neutralTitle);
     expect(result.banner.detail).toBe(RECOVERY_TEXTS.neutralDetail);
-    expect(apiMock.createPasswordResetToken).toHaveBeenCalled();
+    expect(apiMock.requestPasswordResetLink).toHaveBeenCalledWith({
+      email: 'user@canchapp.com',
+      redirectBaseUrl: expect.any(String),
+    });
 
     const token = service.activeToken();
-    expect(token?.id).toBe('tok-uuid-1');
     expect(token?.expiresAt).toBe(now + RECOVERY_TOKEN_TTL_MINUTES * 60 * 1000);
     expect(service.isTokenValid(now + 29 * 60 * 1000)).toBe(true);
     expect(service.isTokenValid(now + 31 * 60 * 1000)).toBe(false);
@@ -59,6 +62,7 @@ describe('ComponentsPasswordRecoveryService (HU-05, API connected)', () => {
     const expired = await service.updatePassword(
       'CanchApp2026',
       now + 31 * 60 * 1000,
+      'raw-token-1',
     );
     expect(expired.ok).toBe(false);
     expect(expired.banner.title).toBe(RECOVERY_TEXTS.expiredTokenTitle);
@@ -92,20 +96,73 @@ describe('ComponentsPasswordRecoveryService (HU-05, API connected)', () => {
     expect(group.controls.confirmPassword.errors).toBeNull();
   });
 
-  it('should consume token and update password via API (CA-05.6)', async () => {
+  it('should reset password with token via API (CA-05.6)', async () => {
     const now = 1_700_000_000_000;
     await service.requestResetLink('user@canchapp.com', now);
 
     const updated = await service.updatePassword(
       'CanchApp2026',
       now + 5 * 60 * 1000,
+      'raw-token-1',
     );
     expect(updated.ok).toBe(true);
     expect(updated.banner.title).toBe(RECOVERY_TEXTS.updatedTitle);
-    expect(apiMock.consumePasswordResetToken).toHaveBeenCalledWith('tok-uuid-1');
-    expect(apiMock.updateUser).toHaveBeenCalledWith('u-uuid-1', {
-      password: 'CanchApp2026',
+    expect(apiMock.resetPasswordWithToken).toHaveBeenCalledWith({
+      token: 'raw-token-1',
+      newPassword: 'CanchApp2026',
     });
     expect(service.activeToken()).toBeNull();
+  });
+
+  it('should validate recovery token and handle invalid or error responses', async () => {
+    expect(await service.validateRecoveryToken('valid-tok')).toBeNull();
+
+    apiMock.validatePasswordResetToken.mockReturnValueOnce(
+      of({ valid: false, reason: 'expired' }),
+    );
+    const invalid = await service.validateRecoveryToken('expired-tok');
+    expect(invalid?.ok).toBe(false);
+    expect(invalid?.banner.title).toBe(RECOVERY_TEXTS.expiredTokenTitle);
+
+    apiMock.validatePasswordResetToken.mockReturnValueOnce(
+      throwError(() => new Error('network')),
+    );
+    expect(await service.validateRecoveryToken('err-tok')).toBeNull();
+  });
+
+  it('should handle invalid password, missing token, 400 and 500 errors on updatePassword', async () => {
+    const invalidPwd = await service.updatePassword('weak', Date.now(), 'tok');
+    expect(invalidPwd.ok).toBe(false);
+    expect(invalidPwd.banner.title).toBe(RECOVERY_TEXTS.invalidPasswordTitle);
+
+    const missingTok = await service.updatePassword(
+      'CanchApp2026',
+      Date.now(),
+      '',
+    );
+    expect(missingTok.ok).toBe(false);
+    expect(missingTok.banner.title).toBe(RECOVERY_TEXTS.expiredTokenTitle);
+
+    apiMock.resetPasswordWithToken.mockReturnValueOnce(
+      throwError(() => new HttpErrorResponse({ status: 400 })),
+    );
+    const badReq = await service.updatePassword(
+      'CanchApp2026',
+      Date.now(),
+      'tok',
+    );
+    expect(badReq.ok).toBe(false);
+    expect(badReq.banner.title).toBe(RECOVERY_TEXTS.expiredTokenTitle);
+
+    apiMock.resetPasswordWithToken.mockReturnValueOnce(
+      throwError(() => new HttpErrorResponse({ status: 500 })),
+    );
+    const srvErr = await service.updatePassword(
+      'CanchApp2026',
+      Date.now(),
+      'tok',
+    );
+    expect(srvErr.ok).toBe(false);
+    expect(srvErr.banner.title).toBe('No fue posible actualizar la contraseña');
   });
 });

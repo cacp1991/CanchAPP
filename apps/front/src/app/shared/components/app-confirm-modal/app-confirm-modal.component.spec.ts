@@ -20,7 +20,7 @@ describe('AppConfirmModal', () => {
     fixture.componentRef.setInput('title', '¿Cancelar reserva?');
     fixture.componentRef.setInput(
       'message',
-      '¿Seguro que quieres cancelar esta reserva?'
+      '¿Seguro que quieres cancelar esta reserva?',
     );
     fixture.detectChanges();
 
@@ -30,7 +30,7 @@ describe('AppConfirmModal', () => {
       fixture.nativeElement.querySelector('.modal-message');
     expect(title.textContent).toContain('¿Cancelar reserva?');
     expect(message.textContent).toContain(
-      '¿Seguro que quieres cancelar esta reserva?'
+      '¿Seguro que quieres cancelar esta reserva?',
     );
   });
 
@@ -62,17 +62,25 @@ describe('AppConfirmModal', () => {
     const inner = document.createElement('div');
 
     component.visible.set(true);
-    component.onOverlayClick({ target: inner, currentTarget: overlay } as unknown as MouseEvent);
+    component.onOverlayClick({
+      target: inner,
+      currentTarget: overlay,
+    } as unknown as MouseEvent);
     expect(component.visible()).toBe(true);
     expect(emitSpy).not.toHaveBeenCalled();
 
-    component.onOverlayClick({ target: overlay, currentTarget: overlay } as unknown as MouseEvent);
+    component.onOverlayClick({
+      target: overlay,
+      currentTarget: overlay,
+    } as unknown as MouseEvent);
     expect(component.visible()).toBe(false);
     expect(emitSpy).toHaveBeenCalledWith(true);
   });
 
   it('should get preset for cancellation severity', () => {
     const preset = component.getPreset('cancellation');
-    expect(preset.title).toContain('¿Seguro que quieres cancelar esta reserva?');
+    expect(preset.title).toContain(
+      '¿Seguro que quieres cancelar esta reserva?',
+    );
   });
 });

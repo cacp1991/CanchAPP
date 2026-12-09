@@ -17,15 +17,14 @@ export const EXPLORER_TEXTS = {
   clubsTitle: 'Clubes disponibles',
   reserveCta: 'Reserva aquí',
   disciplinesTitle: 'Disciplinas',
-  disciplinesMeta: 'Catálogo en tiempo real (RF3 · CA-07.2)',
+  disciplinesMeta: 'Catálogo en tiempo real',
   clearFilterCta: 'Limpiar filtro',
   openMatchesCta: 'Ver partidos abiertos',
   emptyClubsTitle: 'Sin clubes coincidentes',
   emptyClubsDetail:
     'No encontramos clubes disponibles para tu búsqueda o disciplina seleccionada.',
   notifEmptyTitle: 'Sin notificaciones pendientes',
-  notifEmptyDetail:
-    'No tienes alertas nuevas sin leer en este momento.',
+  notifEmptyDetail: 'No tienes alertas nuevas sin leer en este momento.',
   notifGuestDetail:
     'Inicia sesión para consultar tus notificaciones y recordatorios.',
   notifActionLabel: 'Ver reservas',

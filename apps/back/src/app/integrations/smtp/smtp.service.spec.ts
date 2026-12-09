@@ -1,6 +1,10 @@
 import { ServiceUnavailableException } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { isSmtpConfigured, resolveSmtpConfig } from './smtp.config';
+import {
+  isSmtpConfigured,
+  parseSenderAddress,
+  resolveSmtpConfig,
+} from './smtp.config';
 import { SmtpService } from './smtp.service';
 
 const sendMailMock = vi.fn();
@@ -25,6 +29,7 @@ describe('SmtpService & smtp.config', () => {
     process.env.SMTP_PASS = 'abcd efgh ijkl mnop';
     delete process.env.SMTP_FROM;
     delete process.env.SMTP_DEV_FALLBACK;
+    delete process.env.BREVO_API_KEY;
     delete process.env.RESEND_API_KEY;
     service = new SmtpService();
   });
@@ -254,6 +259,108 @@ describe('SmtpService & smtp.config', () => {
       deliveredVia: 'dev_fallback',
       devCode: '555666',
     });
+
+    // Brevo HTTPS (puerto 443) para OTP y correos de bienvenida
+    expect(parseSenderAddress('CanchApp <soporte@canchapp.co>')).toEqual({
+      name: 'CanchApp',
+      email: 'soporte@canchapp.co',
+    });
+    expect(parseSenderAddress('plain@canchapp.co')).toEqual({
+      name: 'CanchApp',
+      email: 'plain@canchapp.co',
+    });
+    expect(parseSenderAddress('InvalidName', 'fallback@canchapp.co')).toEqual({
+      name: 'CanchApp',
+      email: 'fallback@canchapp.co',
+    });
+
+    process.env.BREVO_API_KEY = 'xkeysib-test';
+    delete process.env.SMTP_DEV_FALLBACK;
+    fetchSpy.mockResolvedValueOnce(
+      new Response('{"messageId":"1"}', { status: 201 }),
+    );
+    const brevoOtp = await service.sendGoogleVerificationCode(
+      'player@gmail.com',
+      '444333',
+    );
+    expect(brevoOtp).toEqual({ deliveredVia: 'brevo' });
+    expect(fetchSpy).toHaveBeenCalledWith(
+      'https://api.brevo.com/v3/smtp/email',
+      expect.objectContaining({ method: 'POST' }),
+    );
+
+    fetchSpy.mockResolvedValueOnce(
+      new Response('{"messageId":"2"}', { status: 201 }),
+    );
+    await expect(
+      service.sendWelcomeEmail('player@gmail.com', 'Ana', 'google'),
+    ).resolves.toBe(true);
+
+    fetchSpy.mockResolvedValueOnce(
+      new Response('unauthorized', { status: 401 }),
+    );
+    await expect(
+      service.sendGoogleVerificationCode('player@gmail.com', '444333'),
+    ).rejects.toThrow(ServiceUnavailableException);
+
+    fetchSpy.mockRestore();
+  });
+
+  it('sends password reset link and confirmation emails across configured, fallback, and error states', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+    // Configured via Brevo
+    process.env.BREVO_API_KEY = 'xkeysib-test';
+    fetchSpy.mockResolvedValueOnce(
+      new Response('{"messageId":"3"}', { status: 201 }),
+    );
+    await expect(
+      service.sendPasswordResetLink(
+        'player@gmail.com',
+        'Ana',
+        'http://localhost:4200/auth/recuperar?token=abc',
+        30,
+      ),
+    ).resolves.toBe(true);
+
+    fetchSpy.mockResolvedValueOnce(
+      new Response('{"messageId":"4"}', { status: 201 }),
+    );
+    await expect(
+      service.sendPasswordResetConfirmationEmail('player@gmail.com', 'Ana'),
+    ).resolves.toBe(true);
+
+    // Error on dispatch
+    fetchSpy.mockRejectedValueOnce(new Error('network error'));
+    await expect(
+      service.sendPasswordResetLink(
+        'player@gmail.com',
+        'Ana',
+        'http://localhost:4200/auth/recuperar?token=abc',
+      ),
+    ).resolves.toBe(false);
+
+    // Unconfigured without devFallback vs with devFallback
+    delete process.env.BREVO_API_KEY;
+    delete process.env.SMTP_USER;
+    delete process.env.SMTP_PASS;
+    delete process.env.SMTP_DEV_FALLBACK;
+    await expect(
+      service.sendPasswordResetLink(
+        'player@gmail.com',
+        'Ana',
+        'http://localhost:4200/auth/recuperar?token=abc',
+      ),
+    ).resolves.toBe(false);
+
+    process.env.SMTP_DEV_FALLBACK = 'true';
+    await expect(
+      service.sendPasswordResetLink(
+        'player@gmail.com',
+        'Ana',
+        'http://localhost:4200/auth/recuperar?token=abc',
+      ),
+    ).resolves.toBe(true);
 
     fetchSpy.mockRestore();
   });

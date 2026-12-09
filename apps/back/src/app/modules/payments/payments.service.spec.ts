@@ -72,9 +72,9 @@ describe('PaymentsService', () => {
       service.update('pay-1', { method: 'Tarjeta', amount_cop: 100000 }),
     ).resolves.toBeDefined();
 
-    await expect(
-      service.update('pay-1', { amount_cop: -10 }),
-    ).rejects.toThrow(BadRequestException);
+    await expect(service.update('pay-1', { amount_cop: -10 })).rejects.toThrow(
+      BadRequestException,
+    );
 
     repo.findOneBy.mockResolvedValueOnce(null);
     await expect(service.findOne('missing')).rejects.toThrow(NotFoundException);
@@ -126,5 +126,51 @@ describe('PaymentsService', () => {
     const paidNoRef = await service.markAsPaid('pay-2');
     expect(paidNoRef.status).toBe('Pagado');
     expect(paidNoRef.external_ref).toBeNull();
+  });
+
+  it('confirms reservation and emits notification when optional repos are provided', async () => {
+    const reservationRepo = {
+      findOneBy: vi.fn().mockResolvedValue({
+        id: 'r-99',
+        user_id: 'u-99',
+        code: 'RES-999111',
+        status: 'Pendiente de pago',
+      }),
+      save: vi.fn(async (r: Record<string, unknown>) => r),
+    };
+    const notificationRepo = {
+      create: vi.fn((n: Record<string, unknown>) => n),
+      save: vi.fn(async (n: Record<string, unknown>) => n),
+    };
+
+    const fullService = new PaymentsService(
+      repo as never,
+      reservationRepo as never,
+      notificationRepo as never,
+    );
+
+    repo.findOneBy.mockResolvedValue({
+      id: 'pay-99',
+      reservation_id: 'r-99',
+      amount_cop: 90000,
+      status: 'Pendiente',
+      method: 'PSE',
+      due_at: null,
+      paid_at: null,
+      external_ref: null,
+    } as Payment);
+
+    const paid = await fullService.markAsPaid('pay-99', 'WEB-99');
+    expect(paid.status).toBe('Pagado');
+    expect(reservationRepo.save).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'Confirmada' }),
+    );
+    expect(notificationRepo.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        user_id: 'u-99',
+        category: 'reserva_confirmada',
+        reservation_id: 'r-99',
+      }),
+    );
   });
 });

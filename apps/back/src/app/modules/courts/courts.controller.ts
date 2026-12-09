@@ -27,7 +27,8 @@ export class CourtsController {
     return this.courtsService.findAll({
       venueId,
       disciplineId,
-      active: active === undefined ? undefined : active.toLowerCase() === 'true',
+      active:
+        active === undefined ? undefined : active.toLowerCase() === 'true',
     });
   }
 

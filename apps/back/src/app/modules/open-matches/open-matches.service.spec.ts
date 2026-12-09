@@ -8,7 +8,10 @@ function makeRepoMock() {
     find: vi.fn(),
     findOneBy: vi.fn(),
     create: vi.fn((data: Partial<OpenMatch>) => data as OpenMatch),
-    save: vi.fn(async (data: OpenMatch) => ({ ...data, id: data.id || 'om-1' })),
+    save: vi.fn(async (data: OpenMatch) => ({
+      ...data,
+      id: data.id || 'om-1',
+    })),
     merge: vi.fn((t: OpenMatch, p: Partial<OpenMatch>) => ({ ...t, ...p })),
     delete: vi.fn(),
   };

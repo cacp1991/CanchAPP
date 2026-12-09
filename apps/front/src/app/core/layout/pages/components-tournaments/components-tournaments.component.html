@@ -20,6 +20,18 @@
         </div>
       </header>
 
+      <section class="map-panel" aria-label="Mapa de torneos">
+        <app-mapbox-picker
+          mode="picker"
+          [center]="mapCenter()"
+          [markers]="tournamentMarkers()"
+          [selectedPoint]="selectedMapPoint()"
+          height="270px"
+          (pointSelected)="onMapPointSelected($event)"
+          (markerSelected)="onMapMarkerSelected($event)"
+        />
+      </section>
+
       <section class="desktop-toolbar" aria-label="Resumen y filtros">
         <div class="kpi-strip">
           <div class="kpi-pill">
@@ -89,34 +101,45 @@
                   <span>{{ formatMeta(item) }}</span>
                 </span>
 
-                <app-button
-                  [label]="getButtonLabel(item)"
-                  [rounded]="true"
-                  [compact]="true"
-                  [disabled]="!canEnroll(item) && !item.enrolled"
-                  [bgColor]="
-                    item.enrolled
-                      ? colors.enrolledBtnBg
-                      : item.slotsRemaining > 0
-                        ? colors.lime
-                        : colors.closedBtnBg
-                  "
-                  [textColor]="
-                    item.enrolled
-                      ? colors.enrolledBtnText
-                      : item.slotsRemaining > 0
-                        ? colors.darkText
-                        : colors.closedBtnText
-                  "
-                  [borderColor]="
-                    item.enrolled
-                      ? colors.enrolledBtnBorder
-                      : item.slotsRemaining > 0
-                        ? colors.lime
-                        : colors.closedBtnBorder
-                  "
-                  (clicked)="onEnroll(item)"
-                />
+                <div class="tournament-actions">
+                  @if (item.latitude !== undefined) {
+                    <button
+                      type="button"
+                      class="map-focus-btn"
+                      (click)="focusTournamentOnMap(item)"
+                    >
+                      Ver en mapa
+                    </button>
+                  }
+                  <app-button
+                    [label]="getButtonLabel(item)"
+                    [rounded]="true"
+                    [compact]="true"
+                    [disabled]="!canEnroll(item) && !item.enrolled"
+                    [bgColor]="
+                      item.enrolled
+                        ? colors.enrolledBtnBg
+                        : item.slotsRemaining > 0
+                          ? colors.lime
+                          : colors.closedBtnBg
+                    "
+                    [textColor]="
+                      item.enrolled
+                        ? colors.enrolledBtnText
+                        : item.slotsRemaining > 0
+                          ? colors.darkText
+                          : colors.closedBtnText
+                    "
+                    [borderColor]="
+                      item.enrolled
+                        ? colors.enrolledBtnBorder
+                        : item.slotsRemaining > 0
+                          ? colors.lime
+                          : colors.closedBtnBorder
+                    "
+                    (clicked)="onEnroll(item)"
+                  />
+                </div>
               </div>
             </app-media-card>
           }

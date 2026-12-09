@@ -27,4 +27,12 @@ export class AppStatusBannerService {
   isAlert(inputs: Partial<AppStatusBannerInputs>): boolean {
     return inputs.accentColor === '#EAB308';
   }
+
+  /** Elimina de la vista cualquier texto entre paréntesis en notificaciones. */
+  stripParentheses(text: string): string {
+    return text
+      .replace(/\s*\([^)]*\)/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
 }

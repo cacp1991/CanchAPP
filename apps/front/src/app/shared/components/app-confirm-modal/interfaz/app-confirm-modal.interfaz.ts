@@ -27,4 +27,5 @@ export interface AppConfirmModalOutputs {
   closed: boolean;
 }
 
-export type AppConfirmModalSeverity = 'gps' | 'cancellation' | 'biometric' | 'visitor';
+export type AppConfirmModalSeverity =
+  'gps' | 'cancellation' | 'biometric' | 'visitor';
