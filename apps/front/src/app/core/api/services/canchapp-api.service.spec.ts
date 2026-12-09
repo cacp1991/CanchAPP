@@ -2,7 +2,8 @@ import '@angular/compiler';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { firstValueFrom, of } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { RuntimeConfigService } from '../../config/services/runtime-config.service';
 import { API_BASE_URL } from '../consts/api.const';
 import {
   CanchappApiService,
@@ -35,6 +36,10 @@ describe('CanchappApiService (13 backend APIs)', () => {
       ],
     });
     service = runInInjectionContext(injector, () => new CanchappApiService());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it('calls auth, user, biometric and password-reset endpoints', () => {
@@ -449,5 +454,44 @@ describe('CanchappApiService (13 backend APIs)', () => {
       service.bootstrapMapPoint({ lat: 3.3, lng: -76.5 }),
     );
     expect(pointRes.venue.name).toBe('Club Atlético');
+  });
+
+  it('resolves URLs dynamically from RuntimeConfigService after load()', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        apiBaseUrl: 'https://canchapp-3ky5.onrender.com/api',
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const runtimeConfig = new RuntimeConfigService();
+    const injector = Injector.create({
+      providers: [
+        { provide: HttpClient, useValue: httpMock },
+        { provide: RuntimeConfigService, useValue: runtimeConfig },
+        { provide: API_BASE_URL, useValue: '/api' },
+      ],
+    });
+    const dynamicService = runInInjectionContext(
+      injector,
+      () => new CanchappApiService(),
+    );
+
+    await runtimeConfig.load();
+
+    dynamicService.getGoogleOAuthConfig();
+    expect(httpMock.get).toHaveBeenCalledWith(
+      'https://canchapp-3ky5.onrender.com/api/users/google/config',
+    );
+
+    dynamicService.verifyBiometricPatternLogin({
+      email: 'a@b.co',
+      pattern: '1-2-3-4',
+    });
+    expect(httpMock.post).toHaveBeenCalledWith(
+      'https://canchapp-3ky5.onrender.com/api/user-biometric-devices/pattern/login',
+      { email: 'a@b.co', pattern: '1-2-3-4' },
+    );
   });
 });

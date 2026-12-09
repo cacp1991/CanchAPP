@@ -2,6 +2,7 @@ import { provideHttpClient, withFetch } from '@angular/common/http';
 import {
   ApplicationConfig,
   inject,
+  Injector,
   NgZone,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
@@ -133,7 +134,6 @@ const CanchAppPreset = definePreset(AuraCore, {
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideAppInitializer(() => inject(RuntimeConfigService).load()),
     {
       provide: API_BASE_URL,
       useFactory: () => inject(RuntimeConfigService).apiBaseUrl,
@@ -141,10 +141,13 @@ export const appConfig: ApplicationConfig = {
     provideRouter(appRoutes),
     provideHttpClient(withFetch()),
     provideAppInitializer(async () => {
-      const api = inject(CanchappApiService);
+      const runtimeConfig = inject(RuntimeConfigService);
+      const injector = inject(Injector);
       const sessionService = inject(SessionService);
       const router = inject(Router);
       const ngZone = inject(NgZone);
+
+      await runtimeConfig.load();
 
       sessionService.setOnSessionExpired(() => {
         ngZone.run(() => {
@@ -188,6 +191,7 @@ export const appConfig: ApplicationConfig = {
       sessionService.checkInactivity();
 
       try {
+        const api = injector.get(CanchappApiService);
         const cfg = await firstValueFrom(api.getMapConfig());
         if (cfg.mapbox_access_token) {
           (

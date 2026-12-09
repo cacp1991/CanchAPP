@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { API_BASE_URL, API_ENDPOINTS } from '../consts/api.const';
+import { RuntimeConfigService } from '../../config/services/runtime-config.service';
 import type {
   ApiBootstrapPointPayload,
   ApiBootstrapPointResponse,
@@ -81,7 +82,16 @@ export function formatClubDisplayName(name: string): string {
 @Injectable({ providedIn: 'root' })
 export class CanchappApiService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = inject(API_BASE_URL);
+  private readonly runtimeConfig = inject(RuntimeConfigService, {
+    optional: true,
+  });
+  private readonly fallbackBaseUrl = inject(API_BASE_URL);
+
+  private get baseUrl(): string {
+    return this.runtimeConfig?.isLoaded
+      ? this.runtimeConfig.apiBaseUrl
+      : this.fallbackBaseUrl;
+  }
 
   private url(resource: string, suffix = ''): string {
     const cleanBase = this.baseUrl.replace(/\/+$/, '');

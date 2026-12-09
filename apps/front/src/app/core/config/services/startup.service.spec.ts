@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { API_BASE_URL } from '../../api/consts/api.const';
 import { STARTUP_CONFIG } from '../consts/startup.const';
+import { RuntimeConfigService } from './runtime-config.service';
 import { StartupService } from './startup.service';
 
 describe('StartupService', () => {
@@ -60,5 +61,69 @@ describe('StartupService', () => {
     const service = TestBed.inject(StartupService);
 
     await expect(service.whenReady()).resolves.toBe(true);
+  });
+
+  it('uses the dynamically loaded runtime config URL even if injected beforehand', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          apiBaseUrl: 'https://canchapp-3ky5.onrender.com/api',
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        headers: { get: () => 'application/json; charset=utf-8' },
+      });
+    vi.stubGlobal('fetch', fetchMock);
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        RuntimeConfigService,
+        StartupService,
+        { provide: API_BASE_URL, useValue: '/api' },
+      ],
+    });
+
+    const service = TestBed.inject(StartupService);
+    expect(service.healthUrl).toBe('/api/health');
+
+    const runtimeConfig = TestBed.inject(RuntimeConfigService);
+    await runtimeConfig.load();
+
+    expect(service.healthUrl).toBe(
+      'https://canchapp-3ky5.onrender.com/api/health',
+    );
+    await expect(service.whenReady()).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      'https://canchapp-3ky5.onrender.com/api/health',
+      expect.objectContaining({ cache: 'no-store' }),
+    );
+  });
+
+  it('rejects non-JSON 200 responses such as SPA index.html fallbacks', async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        headers: { get: () => 'text/html; charset=utf-8' },
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        headers: { get: () => 'application/json; charset=utf-8' },
+      });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const service = TestBed.inject(StartupService);
+    const ready = service.whenReady();
+
+    await vi.advanceTimersByTimeAsync(STARTUP_CONFIG.retryIntervalMs);
+
+    await expect(ready).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
