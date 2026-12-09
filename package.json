@@ -5,6 +5,9 @@
   "scripts": {
     "front": "nx serve front",
     "back": "nx serve back",
+    "coverage:front": "nx test front",
+    "coverage:back": "nx test back",
+    "coverage:test": "nx run-many -t test --projects=front,back",
     "typeorm:run": "cd apps/back && npm run typeorm:run",
     "typeorm:revert": "cd apps/back && npm run typeorm:revert"
   },
@@ -63,7 +66,7 @@
     "@nestjs/jwt": "^12.0.5",
     "@nestjs/platform-express": "^11.0.0",
     "@nestjs/typeorm": "^12.0.3",
-    "@primeuix/themes": "^3.1.1",
+    "@primeuix/themes": "^2.0.3",
     "@simplewebauthn/browser": "^14.0.0",
     "@simplewebauthn/server": "^14.1.0",
     "bcrypt": "^6.0.0",
@@ -72,7 +75,7 @@
     "nodemailer": "^10.6.3",
     "pg": "^8.23.1",
     "primeicons": "^8.1.0",
-    "primeng": "^22.1.6",
+    "primeng": "^21.1.10",
     "reflect-metadata": "^0.2.0",
     "rxjs": "~7.8.0",
     "typeorm": "^1.1.3"

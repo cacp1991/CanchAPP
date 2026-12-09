@@ -29,10 +29,18 @@ node_modules
 .env.*
 !.env.example
 
+# coverage reports (generados por vitest/istanbul)
+coverage/
+**/coverage/
+coverage-final.json
+coverage-summary.json
+*.lcov
+lcov-report/
+.nyc_output/
+
 # misc
 /.sass-cache
 /connect.lock
-coverage/
 /libpeerconnection.log
 npm-debug.log
 yarn-error.log

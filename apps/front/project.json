@@ -74,7 +74,7 @@
         "runnerConfig": "apps/front/vitest.config.ts",
         "watch": false,
         "coverage": true,
-        "coverageReporters": ["text", "json", "html"]
+        "coverageReporters": ["text", "json", "json-summary", "html"]
       }
     },
     "serve-static": {

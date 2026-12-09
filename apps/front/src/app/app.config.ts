@@ -1,12 +1,15 @@
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import {
   ApplicationConfig,
+  inject,
+  provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { providePrimeNG } from 'primeng/config';
 import { definePreset } from '@primeuix/themes';
 import type { Preset } from '@primeuix/themes/types';
+import type { AuraBaseDesignTokens } from '@primeuix/themes/aura/base';
 import AuraBase from '@primeuix/themes/aura/base';
 import badge from '@primeuix/themes/aura/badge';
 import button from '@primeuix/themes/aura/button';
@@ -21,10 +24,12 @@ import ripple from '@primeuix/themes/aura/ripple';
 import select from '@primeuix/themes/aura/select';
 import selectbutton from '@primeuix/themes/aura/selectbutton';
 import tag from '@primeuix/themes/aura/tag';
+import { API_BASE_URL } from './core/api/consts/api.const';
+import { RuntimeConfigService } from './core/config/services/runtime-config.service';
 import { appRoutes } from './app.routes';
 
-const AuraCore: Preset = {
-  ...(AuraBase as Preset),
+const AuraCore: Preset<AuraBaseDesignTokens> = {
+  ...AuraBase,
   components: {
     badge,
     button,
@@ -124,6 +129,11 @@ const CanchAppPreset = definePreset(AuraCore, {
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    provideAppInitializer(() => inject(RuntimeConfigService).load()),
+    {
+      provide: API_BASE_URL,
+      useFactory: () => inject(RuntimeConfigService).apiBaseUrl,
+    },
     provideRouter(appRoutes),
     provideHttpClient(withFetch()),
     providePrimeNG({

@@ -18,7 +18,7 @@ export default defineConfig({
         branches: 65,
         statements: 80,
       },
-      reporter: ['text', 'json', 'html'],
+      reporter: ['text', 'json', 'json-summary', 'html'],
       reportsDirectory: 'apps/front/coverage/front',
     },
   },

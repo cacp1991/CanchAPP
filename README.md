@@ -233,6 +233,12 @@ npx nx show project front
 npx nx show project back
 ```
 
+### Despliegue
+
+El backend se despliega en **Render** y el frontend en **Vercel**, ambos desde la
+rama **`stg`**. La guía completa (comandos, variables de entorno, CORS, health
+check y pantalla de carga) está en [`DEPLOYMENT.md`](./DEPLOYMENT.md).
+
 ---
 
 ## 🧪 Historias de usuario y criterios de aceptación

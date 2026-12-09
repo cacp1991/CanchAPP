@@ -17,6 +17,34 @@ export const CORS_ALLOWED_METHODS: string[] = [
 export const CORS_ALLOWED_HEADERS: string[] = ['Content-Type', 'Authorization'];
 
 /**
+ * Indica si un origen está permitido.
+ *
+ * Acepta coincidencias exactas y patrones con `*` para dominios de preview:
+ * `https://canchapp.vercel.app,https://canchapp-*.vercel.app`.
+ */
+export function isOriginAllowed(
+  origin: string,
+  allowedOrigins: readonly string[],
+): boolean {
+  return allowedOrigins.some((pattern) => {
+    const normalized = pattern.trim().replace(/\/+$/, '');
+    if (!normalized) {
+      return false;
+    }
+    if (normalized === '*') {
+      return true;
+    }
+    if (!normalized.includes('*')) {
+      return normalized === origin;
+    }
+
+    const escaped = normalized.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`^${escaped.replace(/\*/g, '.*')}$`);
+    return regex.test(origin);
+  });
+}
+
+/**
  * Construye la política CORS explícita para consumir las 13 APIs desde el frontend Angular.
  */
 export function buildCorsOptions(envOrigins?: string): CorsOptions {
@@ -30,7 +58,7 @@ export function buildCorsOptions(envOrigins?: string): CorsOptions {
 
   return {
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin || isOriginAllowed(origin, allowedOrigins)) {
         callback(null, true);
         return;
       }
