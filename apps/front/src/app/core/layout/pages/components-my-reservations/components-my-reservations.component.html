@@ -1,5 +1,5 @@
 <div class="res-page">
-  <app-sidebar-nav activeRoute="/reservas" />
+  <app-sidebar-nav activeRoute="/reservas" [loading]="loading()" />
 
   <div class="res-shell">
     <header class="res-header">
@@ -68,8 +68,17 @@
       ></app-status-banner>
     }
 
-    <main class="res-grid" aria-label="Listado de reservas">
-      @for (item of paginatedReservations(); track item.id) {
+    <main
+      class="res-grid"
+      aria-label="Listado de reservas"
+      [attr.aria-busy]="loading() ? 'true' : null"
+    >
+      @if (loading()) {
+        @for (sk of skeletonItems; track sk) {
+          <app-media-card variant="reservation" [loading]="true" />
+        }
+      } @else {
+        @for (item of paginatedReservations(); track item.id) {
         <app-media-card
           variant="reservation"
           [eyebrow]="(item.code || item.id) + ' · ' + item.discipline"
@@ -145,6 +154,7 @@
         </app-media-card>
       } @empty {
         <p class="res-empty">{{ texts.emptyList }}</p>
+      }
       }
     </main>
 

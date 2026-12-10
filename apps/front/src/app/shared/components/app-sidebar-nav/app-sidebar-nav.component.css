@@ -140,4 +140,107 @@
   .logout-role-foot.is-admin {
     color: #a3e635;
   }
+
+  .sk-brand-text {
+    flex: 1;
+    gap: 0.35rem;
+  }
+
+  .sk-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.72rem 0.9rem;
+    border-radius: 12px;
+    background: rgba(23, 32, 51, 0.55);
+  }
+
+  .sk-box {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: #1a2438;
+    animation: sidebar-pulse 1.8s ease-in-out infinite;
+  }
+
+  .sk-box::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 0%,
+      rgba(148, 163, 184, 0.14) 35%,
+      rgba(226, 232, 240, 0.28) 50%,
+      rgba(163, 230, 53, 0.12) 65%,
+      transparent 100%
+    );
+    transform: translateX(-100%);
+    animation: sidebar-shimmer 1.25s ease-in-out infinite;
+  }
+
+  .sk-brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .sk-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+
+  .sk-line {
+    height: 13px;
+    border-radius: 6px;
+  }
+
+  .sk-sm {
+    height: 10px;
+  }
+
+  .sk-logout {
+    height: 38px;
+    width: 100%;
+    border-radius: 12px;
+  }
+
+  .sk-w-50 {
+    width: 50%;
+  }
+
+  .sk-w-60 {
+    width: 60%;
+  }
+
+  .sk-w-70 {
+    width: 70%;
+  }
+
+  .sk-w-75 {
+    width: 75%;
+  }
+
+  .sk-w-90 {
+    width: 90%;
+  }
+}
+
+@keyframes sidebar-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes sidebar-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
 }

@@ -28,6 +28,10 @@ export interface AppFormFieldInputs {
   autocomplete?: string;
   /** Formato de fecha para p-datepicker */
   dateFormat?: string;
+  /** Muestra un spinner dentro del campo mientras carga opciones o valida */
+  loading?: boolean;
+  /** Muestra un skeleton shimmer en lugar del control */
+  skeleton?: boolean;
 }
 
 export interface AppFormFieldOutputs {

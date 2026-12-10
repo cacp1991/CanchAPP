@@ -1,5 +1,5 @@
 <div class="book-page">
-  <app-sidebar-nav activeRoute="/reservar" />
+  <app-sidebar-nav activeRoute="/reservar" [loading]="loadingVenues()" />
 
   <div class="book-shell">
     <header class="book-header">
@@ -25,6 +25,8 @@
             [label]="texts.venueLabel"
             accentColor=""
             [rounded]="true"
+            [loading]="loadingVenues()"
+            [skeleton]="loadingVenues()"
             [options]="venueOptions()"
             [control]="bookingForm.controls.venueId"
           ></app-form-field>
@@ -36,6 +38,7 @@
             [minDate]="todayIso"
             accentColor=""
             [rounded]="true"
+            [skeleton]="loadingVenues()"
             [control]="bookingForm.controls.bookingDate"
             [errorMap]="errorMaps.bookingDate"
           ></app-form-field>
@@ -50,6 +53,8 @@
               variant="slots"
               [items]="bookingService.slots()"
               [columns]="3"
+              [loading]="loadingVenues() || loadingSlots()"
+              [skeletonCount]="9"
               [activeBgColor]="colors.lime"
               [activeTextColor]="colors.darkText"
               [selectionChange]="selectedSlotView()"

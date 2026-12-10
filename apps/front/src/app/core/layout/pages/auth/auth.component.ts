@@ -91,7 +91,10 @@ export class AuthComponent implements OnInit {
   readonly activeTab = signal<AuthTab>('login');
   readonly banner = signal<AuthBannerState | null>(null);
   readonly registerBanner = signal<AuthBannerState | null>(null);
+  readonly authInitializing = signal<boolean>(true);
+  readonly loginLoading = signal<boolean>(false);
   readonly registerLoading = signal<boolean>(false);
+  readonly heroImageLoaded = signal<boolean>(false);
   readonly showValidationsDemo = signal<boolean>(false);
   readonly showRequiredBanner = signal<boolean>(false);
   readonly modal = signal<AuthModalState>(AUTH_MODAL_DEFAULTS);
@@ -148,9 +151,13 @@ export class AuthComponent implements OnInit {
       });
     }
 
-    const config = await this.authService.getGoogleOAuthConfig();
-    if (config.enabled && config.clientId) {
-      this.googleClientId.set(config.clientId);
+    try {
+      const config = await this.authService.getGoogleOAuthConfig();
+      if (config.enabled && config.clientId) {
+        this.googleClientId.set(config.clientId);
+      }
+    } finally {
+      this.authInitializing.set(false);
     }
   }
 
@@ -267,11 +274,16 @@ export class AuthComponent implements OnInit {
       return;
     }
 
-    const result = await this.authService.login(this.loginForm.getRawValue());
-    this.banner.set(result.banner);
-    if (result.ok && result.user) {
-      this.sessionService.login(result.user);
-      void this.router.navigateByUrl('/explorar', { replaceUrl: true });
+    this.loginLoading.set(true);
+    try {
+      const result = await this.authService.login(this.loginForm.getRawValue());
+      this.banner.set(result.banner);
+      if (result.ok && result.user) {
+        this.sessionService.login(result.user);
+        void this.router.navigateByUrl('/explorar', { replaceUrl: true });
+      }
+    } finally {
+      this.loginLoading.set(false);
     }
   }
 

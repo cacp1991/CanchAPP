@@ -112,6 +112,8 @@ export class ComponentsTournaments {
   readonly counts = computed(() =>
     this.service.computeCounts(this.tournaments()),
   );
+  readonly loading = signal<boolean>(true);
+  readonly skeletonItems = [1, 2, 3];
 
   constructor() {
     let lastUserId: string | null | undefined = undefined;
@@ -130,6 +132,9 @@ export class ComponentsTournaments {
   }
 
   async loadTournaments(): Promise<void> {
+    if (this.tournaments().length === 0) {
+      this.loading.set(true);
+    }
     try {
       const loaded = await this.service.loadTournaments();
       this.tournaments.set(loaded);
@@ -150,6 +155,8 @@ export class ComponentsTournaments {
       }
     } catch {
       this.tournaments.set([]);
+    } finally {
+      this.loading.set(false);
     }
   }
 

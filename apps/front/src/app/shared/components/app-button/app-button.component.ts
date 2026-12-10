@@ -53,6 +53,7 @@ export class AppButton {
   readonly iconColor = input<string>(APP_BUTTON_DEFAULTS.iconColor);
   readonly svgIcon = input<AppButtonSvgIcon>(APP_BUTTON_DEFAULTS.svgIcon);
   readonly compact = input<boolean>(APP_BUTTON_DEFAULTS.compact);
+  readonly skeleton = input<boolean>(APP_BUTTON_DEFAULTS.skeleton);
 
   /** Emite el clic del botón (compatibilidad two-way y evento directo) */
   readonly onClick = model<boolean>(false);

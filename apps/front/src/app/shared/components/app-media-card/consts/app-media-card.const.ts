@@ -20,6 +20,7 @@ export const APP_MEDIA_CARD_DEFAULTS: Required<
   badgeBgColor: '',
   badgeTextColor: '',
   badgeBorderColor: '',
+  loading: false,
 };
 
 /** Mapeo de variantes a colores de badge */

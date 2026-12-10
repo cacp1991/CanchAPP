@@ -33,11 +33,22 @@ export class GpsPermissionService {
   readonly isGranted = computed(() => this.status() === 'granted');
   readonly isChecking = computed(() => this.status() === 'checking');
 
+  private initialCheckPromise: Promise<GpsPermissionStatus> | null = null;
+
   async checkInitialPermission(): Promise<GpsPermissionStatus> {
     if (this.status() === 'granted') {
       return 'granted';
     }
 
+    this.initialCheckPromise ??= this.runInitialPermissionCheck().finally(
+      () => {
+        this.initialCheckPromise = null;
+      },
+    );
+    return this.initialCheckPromise;
+  }
+
+  private async runInitialPermissionCheck(): Promise<GpsPermissionStatus> {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       this.status.set('unsupported');
       this.errorMessage.set(
@@ -52,7 +63,12 @@ export class GpsPermissionService {
           name: 'geolocation' as PermissionName,
         });
         if (perm.state === 'granted') {
-          return this.requestPermission();
+          // El navegador ya concedió el permiso: marcar como granted de inmediato
+          // para evitar parpadeos del modal al recargar y obtener coords en segundo plano.
+          this.status.set('granted');
+          this.errorMessage.set(null);
+          this.fetchCoordsSilently();
+          return 'granted';
         }
         if (perm.state === 'denied') {
           this.status.set('denied');
@@ -69,6 +85,24 @@ export class GpsPermissionService {
     this.status.set('prompt');
     this.errorMessage.set(null);
     return 'prompt';
+  }
+
+  private fetchCoordsSilently(): void {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        this.coords.set({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        });
+      },
+      () => {
+        // Si falla la lectura puntual de posición estando ya concedido, no revertir el permiso.
+      },
+      GPS_OPTIONS,
+    );
   }
 
   requestPermission(): Promise<GpsPermissionStatus> {
