@@ -1,47 +1,76 @@
 @if (isVisible()) {
-  <aside class="sidebar" aria-label="Navegación principal">
-    <div class="sidebar-brand">
-      <div class="brand-mark">C</div>
-      <div class="brand-text">
-        <span class="brand-name">{{ brandTitle }}</span>
-        <span class="brand-sub">{{ subtitle() }}</span>
+  <aside
+    class="sidebar"
+    aria-label="Navegación principal"
+    [attr.aria-busy]="loading() ? 'true' : null"
+  >
+    @if (loading()) {
+      <div class="sidebar-brand" role="status" aria-label="Cargando menú">
+        <div class="sk-box sk-brand-mark"></div>
+        <div class="brand-text sk-brand-text">
+          <span class="sk-box sk-line sk-w-70"></span>
+          <span class="sk-box sk-line sk-sm sk-w-90"></span>
+        </div>
       </div>
-    </div>
 
-    <nav class="sidebar-nav">
-      @for (item of visibleItems(); track item.id) {
-        <button
-          type="button"
-          class="sidebar-link"
-          [class.active]="isItemActive(item.route)"
-          (click)="onSelect(item)"
-        >
-          <i class="pi" [ngClass]="item.icon" aria-hidden="true"></i>
-          <span>{{ item.label }}</span>
-        </button>
+      <nav class="sidebar-nav" aria-hidden="true">
+        @for (sk of skeletonItems(); track sk) {
+          <div class="sk-nav-item">
+            <span class="sk-box sk-icon"></span>
+            <span class="sk-box sk-line sk-w-75"></span>
+          </div>
+        }
+      </nav>
+
+      <div class="sidebar-footer" aria-hidden="true">
+        <span class="sk-box sk-line sk-w-60"></span>
+        <span class="sk-box sk-logout"></span>
+        <span class="sk-box sk-line sk-sm sk-w-50"></span>
+      </div>
+    } @else {
+      <div class="sidebar-brand">
+        <div class="brand-mark">C</div>
+        <div class="brand-text">
+          <span class="brand-name">{{ brandTitle }}</span>
+          <span class="brand-sub">{{ subtitle() }}</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        @for (item of visibleItems(); track item.id) {
+          <button
+            type="button"
+            class="sidebar-link"
+            [class.active]="isItemActive(item.route)"
+            (click)="onSelect(item)"
+          >
+            <i class="pi" [ngClass]="item.icon" aria-hidden="true"></i>
+            <span>{{ item.label }}</span>
+          </button>
+        }
+      </nav>
+
+      @if (currentUser(); as user) {
+        <div class="sidebar-footer">
+          <div class="user-summary">
+            <span class="user-name">{{ user.fullName }}</span>
+          </div>
+
+          <button type="button" class="logout-btn" (click)="onLogout()">
+            <i class="pi pi-sign-out" aria-hidden="true"></i>
+            <span>Cerrar sesión</span>
+          </button>
+
+          <div class="logout-role-foot" [class.is-admin]="isAdmin()">
+            <i
+              class="pi"
+              [ngClass]="isAdmin() ? 'pi-shield' : 'pi-user'"
+              aria-hidden="true"
+            ></i>
+            <span>Rol: {{ roleLabel() }}</span>
+          </div>
+        </div>
       }
-    </nav>
-
-    @if (currentUser(); as user) {
-      <div class="sidebar-footer">
-        <div class="user-summary">
-          <span class="user-name">{{ user.fullName }}</span>
-        </div>
-
-        <button type="button" class="logout-btn" (click)="onLogout()">
-          <i class="pi pi-sign-out" aria-hidden="true"></i>
-          <span>Cerrar sesión</span>
-        </button>
-
-        <div class="logout-role-foot" [class.is-admin]="isAdmin()">
-          <i
-            class="pi"
-            [ngClass]="isAdmin() ? 'pi-shield' : 'pi-user'"
-            aria-hidden="true"
-          ></i>
-          <span>Rol: {{ roleLabel() }}</span>
-        </div>
-      </div>
     }
   </aside>
 }

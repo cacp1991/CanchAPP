@@ -1,10 +1,12 @@
 import {
   Component,
   computed,
+  effect,
   inject,
   input,
   model,
   output,
+  signal,
 } from '@angular/core';
 import { CardModule } from 'primeng/card';
 import { TagModule } from 'primeng/tag';
@@ -48,9 +50,13 @@ export class AppMediaCard {
   readonly badgeBorderColor = input<string>(
     APP_MEDIA_CARD_DEFAULTS.badgeBorderColor,
   );
+  readonly loading = input<boolean>(APP_MEDIA_CARD_DEFAULTS.loading);
 
   readonly onAction = model<boolean>(false);
   readonly actionClicked = output<void>();
+
+  readonly imageLoaded = signal<boolean>(false);
+  readonly imageError = signal<boolean>(false);
 
   readonly styles = computed(() =>
     this.cardService.resolveStyles({
@@ -62,9 +68,29 @@ export class AppMediaCard {
     this.cardService.resolveImageUrl({ imageUrl: this.imageUrl() }),
   );
 
+  readonly showImageLoader = computed(
+    () => !!this.resolvedImageUrl() && !this.imageLoaded() && !this.imageError(),
+  );
+
   readonly hasAction = computed(() =>
     this.cardService.hasAction({ actionLabel: this.actionLabel() }),
   );
+
+  constructor() {
+    effect(() => {
+      this.resolvedImageUrl();
+      this.imageLoaded.set(false);
+      this.imageError.set(false);
+    });
+  }
+
+  onImageLoad(): void {
+    this.imageLoaded.set(true);
+  }
+
+  onImageError(): void {
+    this.imageError.set(true);
+  }
 
   onCardAction(): void {
     this.onAction.set(true);

@@ -25,6 +25,10 @@ export interface AppSlotGridInputs {
   multiple?: boolean;
   /** Variante visual: grilla estándar, selector píldora o franjas horarias */
   variant?: AppSlotGridVariant;
+  /** Muestra skeletons shimmer mientras cargan las franjas */
+  loading?: boolean;
+  /** Cantidad de skeletons a mostrar en estado de carga */
+  skeletonCount?: number;
 }
 
 export interface AppSlotGridOutputs {

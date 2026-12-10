@@ -30,7 +30,10 @@
 
   <div class="map-search-row">
     <div class="map-search-box">
-      <i class="pi pi-search" aria-hidden="true"></i>
+      <i
+        [class]="searching() ? 'pi pi-spin pi-spinner' : 'pi pi-search'"
+        aria-hidden="true"
+      ></i>
       <input
         type="text"
         class="map-search-input"
@@ -45,6 +48,9 @@
         [disabled]="searching()"
         (click)="runSearch()"
       >
+        @if (searching()) {
+          <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+        }
         {{ searching() ? texts.searchingLabel : texts.searchCta }}
       </button>
     </div>
@@ -89,8 +95,23 @@
     </div>
   </div>
 
-  <div class="map-viewport" [style.height]="height()">
+  <div
+    class="map-viewport"
+    [style.height]="height()"
+    [attr.aria-busy]="loading() || mapInitializing() ? 'true' : null"
+  >
     <div #mapContainer class="mapbox-live-canvas"></div>
+
+    @if (loading() || mapInitializing()) {
+      <div
+        class="map-loading-overlay"
+        role="status"
+        aria-label="Cargando mapa"
+      >
+        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+        <span>Cargando mapa y sedes…</span>
+      </div>
+    }
 
     @if (!mapboxActive() && !leafletActive()) {
       <div

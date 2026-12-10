@@ -28,6 +28,8 @@ export interface AppMediaCardInputs {
   badgeTextColor?: string;
   /** Color de borde del badge en tarjetas de reserva */
   badgeBorderColor?: string;
+  /** Muestra un skeleton shimmer en lugar del contenido de la tarjeta */
+  loading?: boolean;
 }
 
 export interface AppMediaCardOutputs {

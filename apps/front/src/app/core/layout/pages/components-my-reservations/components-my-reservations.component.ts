@@ -59,6 +59,8 @@ export class ComponentsMyReservationsComponent {
   readonly pendingCancelId = signal<string | null>(null);
   readonly cancelModalVisible = signal<boolean>(false);
   readonly payingId = signal<string | null>(null);
+  readonly loading = signal<boolean>(true);
+  readonly skeletonItems = [1, 2, 3];
   readonly currentPage = signal<number>(1);
   readonly pageSize = 6;
   readonly paginatedReservations = computed(() =>
@@ -78,15 +80,24 @@ export class ComponentsMyReservationsComponent {
       lastUserId = userId;
       if (!isInitial) {
         untracked(() => {
-          void this.reservationsService.loadReservations().catch(() => {
-            // Mantiene estado actual si falla la recarga
-          });
+          void this.refreshReservations();
         });
       }
     });
-    void this.reservationsService.loadReservations().catch(() => {
+    void this.refreshReservations();
+  }
+
+  private async refreshReservations(): Promise<void> {
+    if (this.reservationsService.filteredReservations().length === 0) {
+      this.loading.set(true);
+    }
+    try {
+      await this.reservationsService.loadReservations();
+    } catch {
       // Mantiene lista vacía sin mocks si el backend aún no responde
-    });
+    } finally {
+      this.loading.set(false);
+    }
   }
 
   badgeStyle(item: ReservationItem): ReservationBadgeStyle {

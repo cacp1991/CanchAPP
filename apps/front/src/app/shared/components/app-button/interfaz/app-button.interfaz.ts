@@ -39,6 +39,8 @@ export interface AppButtonInputs {
   svgIcon?: AppButtonSvgIcon;
   /** Variante compacta para píldoras pequeñas (+ Nueva, Cancelar reserva) */
   compact?: boolean;
+  /** Muestra un skeleton animado en lugar del botón */
+  skeleton?: boolean;
 }
 
 export interface AppButtonOutputs {

@@ -1,4 +1,58 @@
-@if (
+@if (loading()) {
+  <article
+    class="media-card is-skeleton"
+    [class]="variant()"
+    role="status"
+    aria-label="Cargando tarjeta"
+    aria-busy="true"
+  >
+    @if (variant() === 'reservation') {
+      <div class="media-card-content res-content">
+        <div class="res-top">
+          <span class="sk-line sk-w-40 sk-sm"></span>
+          <span class="sk-pill"></span>
+        </div>
+        <span class="sk-line sk-w-70 sk-lg"></span>
+        <span class="sk-line sk-w-85 sk-sm"></span>
+        <div class="sk-footer-row">
+          <span class="sk-btn"></span>
+          <span class="sk-btn"></span>
+        </div>
+      </div>
+    } @else if (variant() === 'tournament-hero') {
+      <div class="hero-media sk-media">
+        <span class="sk-pill sk-hero-pill"></span>
+        <div class="hero-overlay-text">
+          <span class="sk-line sk-w-40 sk-sm"></span>
+          <span class="sk-line sk-w-70 sk-lg"></span>
+        </div>
+      </div>
+      <div class="hero-footer sk-footer-block">
+        <span class="sk-line sk-w-85 sk-sm"></span>
+        <span class="sk-btn sk-btn-full"></span>
+      </div>
+    } @else if (variant() === 'match-hero') {
+      <div class="match-text">
+        <span class="sk-line sk-w-40 sk-sm"></span>
+        <span class="sk-line sk-w-70 sk-lg"></span>
+        <span class="sk-line sk-w-60 sk-sm"></span>
+      </div>
+      <div class="match-action-slot">
+        <span class="sk-btn"></span>
+      </div>
+    } @else {
+      <div class="media-card-image sk-media"></div>
+      <div class="media-card-content">
+        <div class="media-card-header">
+          <span class="sk-line sk-w-60 sk-lg"></span>
+          <span class="sk-pill"></span>
+        </div>
+        <span class="sk-line sk-w-85 sk-sm"></span>
+        <span class="sk-btn sk-btn-full"></span>
+      </div>
+    }
+  </article>
+} @else if (
   variant() === 'reservation' ||
   variant() === 'tournament-hero' ||
   variant() === 'match-hero'
@@ -35,12 +89,20 @@
       </div>
     } @else if (variant() === 'tournament-hero') {
       <div class="hero-media">
+        @if (showImageLoader()) {
+          <div class="img-loader-overlay" aria-hidden="true">
+            <i class="pi pi-spin pi-spinner"></i>
+          </div>
+        }
         @if (resolvedImageUrl()) {
           <img
             class="hero-img"
+            [class.is-loaded]="imageLoaded()"
             [src]="resolvedImageUrl()"
             [alt]="title()"
             loading="lazy"
+            (load)="onImageLoad()"
+            (error)="onImageError()"
           />
         }
         <div class="hero-scrim"></div>
@@ -64,12 +126,20 @@
         </div>
       </div>
     } @else {
+      @if (showImageLoader()) {
+        <div class="img-loader-overlay" aria-hidden="true">
+          <i class="pi pi-spin pi-spinner"></i>
+        </div>
+      }
       @if (resolvedImageUrl()) {
         <img
           class="hero-img"
+          [class.is-loaded]="imageLoaded()"
           [src]="resolvedImageUrl()"
           [alt]="title()"
           loading="lazy"
+          (load)="onImageLoad()"
+          (error)="onImageError()"
         />
       }
       <div class="hero-scrim match-scrim"></div>
@@ -95,11 +165,22 @@
 } @else {
   <div class="media-card" [class]="variant()">
     @if (resolvedImageUrl()) {
-      <img
-        class="media-card-image"
-        [src]="resolvedImageUrl()"
-        [alt]="title()"
-      />
+      <div class="media-image-frame">
+        @if (showImageLoader()) {
+          <div class="img-loader-overlay" aria-hidden="true">
+            <i class="pi pi-spin pi-spinner"></i>
+          </div>
+        }
+        <img
+          class="media-card-image"
+          [class.is-loaded]="imageLoaded()"
+          [src]="resolvedImageUrl()"
+          [alt]="title()"
+          loading="lazy"
+          (load)="onImageLoad()"
+          (error)="onImageError()"
+        />
+      </div>
     }
 
     <div class="media-card-content">

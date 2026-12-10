@@ -117,3 +117,81 @@
   margin: 0;
   padding-left: 0.25rem;
 }
+
+.form-field-control.is-loading .form-text-input {
+  padding-right: 2.5rem;
+}
+
+.field-loading-spinner {
+  position: absolute;
+  right: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #a3e635;
+  font-size: 0.95rem;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.field-skeleton-label,
+.field-skeleton-input {
+  position: relative;
+  overflow: hidden;
+  background: #1a2438;
+  animation: field-pulse 1.8s ease-in-out infinite;
+}
+
+.field-skeleton-label {
+  width: 38%;
+  height: 14px;
+  border-radius: 6px;
+}
+
+.field-skeleton-input {
+  width: 100%;
+  height: 44px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid #2b3750;
+}
+
+.field-skeleton-input.is-rounded {
+  height: 48px;
+  border-radius: 16px;
+}
+
+.field-skeleton-label::after,
+.field-skeleton-input::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(148, 163, 184, 0.14) 35%,
+    rgba(226, 232, 240, 0.28) 50%,
+    rgba(163, 230, 53, 0.12) 65%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: field-shimmer 1.25s ease-in-out infinite;
+}
+
+@keyframes field-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes field-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}

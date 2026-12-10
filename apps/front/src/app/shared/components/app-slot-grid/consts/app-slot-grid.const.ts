@@ -11,6 +11,8 @@ export const APP_SLOT_GRID_DEFAULTS: Required<
   activeTextColor: '#0B0F17',
   multiple: false,
   variant: 'grid',
+  loading: false,
+  skeletonCount: 6,
 };
 
 /** Franjas horarias predeterminadas (06:00 a 22:00) */

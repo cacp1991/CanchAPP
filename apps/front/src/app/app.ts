@@ -6,7 +6,15 @@ import {
   OnDestroy,
   signal,
 } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
+import {
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  NavigationStart,
+  Router,
+  RouterModule,
+} from '@angular/router';
+import { Subscription } from 'rxjs';
 import { GpsPermissionService } from './core/auth/gps-permission.service';
 import { SessionService } from './core/auth/session.service';
 import { STARTUP_CONFIG } from './core/config/consts/startup.const';
@@ -30,14 +38,21 @@ export class App implements OnDestroy {
   protected readonly backendReady = signal(false);
   protected readonly startupFinished = signal(false);
 
-  protected readonly showGpsGate = computed(
-    () =>
-      !this.booting() &&
-      this.session.isAuthenticated() &&
-      !this.gps.isGranted(),
-  );
+  protected readonly showGpsGate = computed(() => {
+    if (!this.startupFinished() || this.booting()) {
+      return false;
+    }
+    if (!this.session.isAuthenticated()) {
+      return false;
+    }
+    const status = this.gps.status();
+    return status !== 'unknown' && status !== 'granted';
+  });
 
   private loaderDelayTimer: ReturnType<typeof setTimeout> | null = null;
+  private navigationLoaderTimer: ReturnType<typeof setTimeout> | null = null;
+  private showingForNavigation = false;
+  private routerSub: Subscription | null = null;
 
   constructor() {
     this.loaderDelayTimer = setTimeout(() => {
@@ -74,10 +89,39 @@ export class App implements OnDestroy {
         this.startupFinished.set(true);
       },
     );
+
+    this.routerSub = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+        if (!this.startupFinished() || this.booting()) {
+          return;
+        }
+        this.clearNavigationLoaderTimer();
+        this.navigationLoaderTimer = setTimeout(() => {
+          this.navigationLoaderTimer = null;
+          this.showingForNavigation = true;
+          this.backendReady.set(false);
+          this.startupFinished.set(false);
+          this.booting.set(true);
+        }, 350);
+      } else if (
+        event instanceof NavigationEnd ||
+        event instanceof NavigationCancel ||
+        event instanceof NavigationError
+      ) {
+        this.clearNavigationLoaderTimer();
+        if (this.showingForNavigation) {
+          this.showingForNavigation = false;
+          this.backendReady.set(true);
+          this.startupFinished.set(true);
+        }
+      }
+    });
   }
 
   ngOnDestroy(): void {
     this.clearLoaderTimer();
+    this.clearNavigationLoaderTimer();
+    this.routerSub?.unsubscribe();
   }
 
   protected onLoadingDismissed(): void {
@@ -98,6 +142,13 @@ export class App implements OnDestroy {
     if (this.loaderDelayTimer !== null) {
       clearTimeout(this.loaderDelayTimer);
       this.loaderDelayTimer = null;
+    }
+  }
+
+  private clearNavigationLoaderTimer(): void {
+    if (this.navigationLoaderTimer !== null) {
+      clearTimeout(this.navigationLoaderTimer);
+      this.navigationLoaderTimer = null;
     }
   }
 }
