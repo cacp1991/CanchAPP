@@ -39,4 +39,14 @@ describe('AppSidebarNavService', () => {
     expect(service.isActive('/explorar', '/partidos')).toBe(false);
     expect(service.isActive('/reservar', '/reservas')).toBe(false);
   });
+
+  it('oculta Administración a deportistas y la muestra solo a administradores', () => {
+    const deportistaItems = service.filterItems(APP_SIDEBAR_NAV_ITEMS, false);
+    expect(deportistaItems.map((i) => i.route)).not.toContain('/admin');
+    expect(deportistaItems).toHaveLength(5);
+
+    const adminItems = service.filterItems(APP_SIDEBAR_NAV_ITEMS, true);
+    expect(adminItems.map((i) => i.route)).toContain('/admin');
+    expect(adminItems).toHaveLength(6);
+  });
 });

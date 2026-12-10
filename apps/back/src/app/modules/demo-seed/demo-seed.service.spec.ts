@@ -1,7 +1,9 @@
 import { BadRequestException } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BACKGROUND_TOURNAMENT_INTERVALS_MINUTES,
+  DEFAULT_ADMIN_ACCOUNTS,
   DEMO_SEED_DEFAULT_CENTERS,
   DEMO_SEED_MAX_BACKGROUND_TOURNAMENTS,
   DEMO_SEED_MAX_BATCH_CENTERS,
@@ -175,5 +177,41 @@ describe('DemoSeedService (Faker catalog & map-point bootstrap)', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('ensures 3 default admin accounts with bcrypt password hashes and upgrades incomplete records', async () => {
+    userRepo.findOneBy
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({
+        id: 'adm-existing-2',
+        email: DEFAULT_ADMIN_ACCOUNTS[1].email,
+        full_name: DEFAULT_ADMIN_ACCOUNTS[1].fullName,
+        role: 'deportista',
+        password_hash: null,
+      })
+      .mockResolvedValueOnce({
+        id: 'adm-existing-3',
+        email: DEFAULT_ADMIN_ACCOUNTS[2].email,
+        full_name: DEFAULT_ADMIN_ACCOUNTS[2].fullName,
+        role: 'admin',
+        password_hash: 'already-hashed',
+      });
+
+    const admins = await service.ensureDefaultAdmins();
+    expect(admins).toHaveLength(3);
+    expect(admins.every((u) => u.role === 'admin')).toBe(true);
+    expect(
+      await bcrypt.compare(
+        DEFAULT_ADMIN_ACCOUNTS[0].password,
+        admins[0].password_hash ?? '',
+      ),
+    ).toBe(true);
+    expect(
+      await bcrypt.compare(
+        DEFAULT_ADMIN_ACCOUNTS[1].password,
+        admins[1].password_hash ?? '',
+      ),
+    ).toBe(true);
+    expect(admins[2].password_hash).toBe('already-hashed');
   });
 });

@@ -65,6 +65,8 @@ export class ComponentsOpenMatch {
     value: opt.id,
   }));
 
+  readonly isAdmin = this.sessionService.isAdmin;
+
   readonly matches = signal<OpenMatchItem[]>([]);
   readonly activeFilter = signal<OpenMatchFilter>('all');
   readonly banner = signal<OpenMatchBannerState | null>(null);
@@ -251,6 +253,12 @@ export class ComponentsOpenMatch {
   }
 
   navigateTo(route: string): void {
+    if (route === '/perfil') {
+      void this.router.navigateByUrl(
+        this.isAdmin() ? '/admin' : '/explorar',
+      );
+      return;
+    }
     void this.router.navigateByUrl(route);
   }
 

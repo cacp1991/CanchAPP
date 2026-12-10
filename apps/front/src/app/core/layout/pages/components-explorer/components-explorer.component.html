@@ -38,14 +38,19 @@
               Ingresar
             </button>
           } @else {
-            <button
-              type="button"
-              class="nav-pill chip-btn mobile-logout-btn"
-              (click)="onLogout()"
-            >
-              <i class="pi pi-sign-out" aria-hidden="true"></i>
-              <span>Salir</span>
-            </button>
+            <div class="mobile-logout-wrap">
+              <button
+                type="button"
+                class="nav-pill chip-btn mobile-logout-btn"
+                (click)="onLogout()"
+              >
+                <i class="pi pi-sign-out" aria-hidden="true"></i>
+                <span>Salir</span>
+              </button>
+              @if (isAdmin()) {
+                <span class="mobile-role-tag">Administrador</span>
+              }
+            </div>
           }
           <button
             type="button"
@@ -243,7 +248,7 @@
       variant="floating"
       activeRoute="/explorar"
       [activeColor]="colors.lime"
-      [isAdmin]="true"
+      [isAdmin]="isAdmin()"
       (routeSelected)="onBottomNav($event)"
     />
   </div>

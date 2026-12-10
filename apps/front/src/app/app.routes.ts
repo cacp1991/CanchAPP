@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { Route } from '@angular/router';
+import { adminOnlyGuard } from './core/auth/guards/admin-only.guard';
 import { guestOnlyGuard } from './core/auth/guards/guest-only.guard';
 import { SessionService } from './core/auth/session.service';
 import { backendReadyGuard } from './core/config/guards/backend-ready.guard';
@@ -40,6 +41,7 @@ export const appRoutes: Route[] = [
       { path: 'explorer', redirectTo: '/explorar', pathMatch: 'full' },
       {
         path: 'admin',
+        canActivate: [adminOnlyGuard],
         loadComponent: () =>
           import('./core/layout/pages/panel_admin/panel-admin.component').then(
             (m) => m.PanelAdminComponent,

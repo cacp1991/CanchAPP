@@ -64,6 +64,7 @@ export class ComponentsBookATimeSlotComponent {
   );
   readonly collisionBanner = signal<BookingBannerState | null>(null);
   readonly confirmBanner = signal<BookingBannerState | null>(null);
+  readonly isAdmin = computed(() => this.sessionService?.isAdmin() ?? false);
 
   readonly bookingForm = new FormGroup({
     venueId: new FormControl<string>('', {
@@ -191,7 +192,7 @@ export class ComponentsBookATimeSlotComponent {
       return;
     }
     if (route === '/perfil') {
-      void this.router.navigate(['/admin']);
+      void this.router.navigate([this.isAdmin() ? '/admin' : '/explorar']);
     }
   }
 }

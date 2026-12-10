@@ -64,6 +64,8 @@ export class ComponentsTournaments {
     value: opt.id,
   }));
 
+  readonly isAdmin = this.sessionService.isAdmin;
+
   readonly tournaments = signal<TournamentItem[]>([]);
   readonly activeFilter = signal<TournamentFilter>('all');
   readonly banner = signal<TournamentBannerState | null>(null);
@@ -226,6 +228,12 @@ export class ComponentsTournaments {
   }
 
   navigateTo(route: string): void {
+    if (route === '/perfil') {
+      void this.router.navigateByUrl(
+        this.isAdmin() ? '/admin' : '/explorar',
+      );
+      return;
+    }
     void this.router.navigateByUrl(route);
   }
 

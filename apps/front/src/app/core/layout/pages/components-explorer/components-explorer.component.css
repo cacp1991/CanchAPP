@@ -97,12 +97,26 @@
   font-weight: 600;
 }
 
+.mobile-logout-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
 .mobile-logout-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   color: #f87171;
   border-color: rgba(239, 68, 68, 0.4);
+}
+
+.mobile-role-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #a3e635;
+  line-height: 1;
 }
 
 .bell-btn {
@@ -336,6 +350,7 @@
   }
 
   .mobile-nav-wrap,
+  .mobile-logout-wrap,
   .mobile-logout-btn {
     display: none;
   }
