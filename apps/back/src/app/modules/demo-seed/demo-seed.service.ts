@@ -237,6 +237,11 @@ export const BACKGROUND_TOURNAMENT_INTERVALS_MINUTES = [
   5, 15, 30, 120,
 ] as const;
 
+export const DEMO_SEED_DEFAULT_CENTERS = 6;
+export const DEMO_SEED_MAX_BATCH_CENTERS = 6;
+export const DEMO_SEED_MAX_TOTAL_MOCK_VENUES = 18;
+export const DEMO_SEED_MAX_BACKGROUND_TOURNAMENTS = 24;
+
 const SKILL_LEVELS: OpenMatchSkillLevel[] = [
   'Recreativo',
   'Intermedio',
@@ -326,6 +331,11 @@ export class DemoSeedService
 
   async runBackgroundTournamentSimulation(): Promise<Tournament | null> {
     try {
+      const existingTournaments = await this.tournamentRepository.count();
+      if (existingTournaments >= DEMO_SEED_MAX_BACKGROUND_TOURNAMENTS) {
+        return null;
+      }
+
       const disciplines = await this.ensureDisciplines();
       const organizer = await this.ensureOrganizerUser();
       const venues = await this.venueRepository.find({ take: 20 });
@@ -474,11 +484,44 @@ export class DemoSeedService
       }
     }
 
+    const existingVenues = forceMore ? await this.venueRepository.count() : 0;
+    if (forceMore && existingVenues >= DEMO_SEED_MAX_TOTAL_MOCK_VENUES) {
+      const [
+        courtsCount,
+        matchesCount,
+        tournamentsCount,
+        reservationsCount,
+      ] = await Promise.all([
+        this.courtRepository.count(),
+        this.openMatchRepository.count(),
+        this.tournamentRepository.count(),
+        this.reservationRepository.count(),
+      ]);
+      return {
+        seeded: false,
+        disciplines: disciplines.length,
+        venues: existingVenues,
+        courts: courtsCount,
+        openMatches: matchesCount,
+        tournaments: tournamentsCount,
+        reservations: reservationsCount,
+      };
+    }
+
     const organizer = await this.ensureOrganizerUser();
-    const totalCenters = Math.max(
+    const requestedCount = Math.max(
       1,
-      Math.min(20, options?.centersCount ?? disciplines.length),
+      Math.min(
+        DEMO_SEED_MAX_BATCH_CENTERS,
+        options?.centersCount ?? DEMO_SEED_DEFAULT_CENTERS,
+      ),
     );
+    const totalCenters = forceMore
+      ? Math.min(
+          requestedCount,
+          Math.max(0, DEMO_SEED_MAX_TOTAL_MOCK_VENUES - existingVenues),
+        )
+      : Math.min(requestedCount, disciplines.length);
 
     let createdVenues = 0;
     let createdCourts = 0;

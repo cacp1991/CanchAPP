@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { RateLimitGuard } from '../../common/guards/rate-limit.guard';
 import { Court } from '../courts/entities/court.entity';
 import { Discipline } from '../disciplines/entities/discipline.entity';
 import { OpenMatch } from '../open-matches/entities/open-match.entity';
@@ -25,7 +26,7 @@ import { DemoSeedService } from './demo-seed.service';
     ]),
   ],
   controllers: [DemoSeedController],
-  providers: [DemoSeedService],
+  providers: [DemoSeedService, RateLimitGuard],
   exports: [DemoSeedService],
 })
 export class DemoSeedModule {}

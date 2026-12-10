@@ -7,6 +7,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { SessionService } from '../../../../core/auth/session.service';
 import { AppBottomNav } from '../../../../shared/components/app-bottom-nav/app-bottom-nav.component';
 import { AppButton } from '../../../../shared/components/app-button/app-button.component';
 import { AppFormField } from '../../../../shared/components/app-form-field/app-form-field.component';
@@ -43,6 +44,7 @@ import { ComponentsBookATimeSlotService } from './services/components-book-a-tim
 export class ComponentsBookATimeSlotComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly sessionService = inject(SessionService, { optional: true });
   protected readonly bookingService = inject(ComponentsBookATimeSlotService);
 
   protected readonly texts = BOOKING_TEXTS;
@@ -175,7 +177,9 @@ export class ComponentsBookATimeSlotComponent {
 
   onNavigate(route: string): void {
     if (route === '/') {
-      void this.router.navigate(['/auth']);
+      void this.router.navigate([
+        this.sessionService?.isAuthenticated() ? '/explorar' : '/auth',
+      ]);
       return;
     }
     if (route === '/explorar') {

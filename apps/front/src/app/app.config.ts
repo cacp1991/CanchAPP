@@ -10,6 +10,7 @@ import {
 import { provideRouter, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { CanchappApiService } from './core/api/services/canchapp-api.service';
+import { SessionNavigationLockService } from './core/auth/session-navigation-lock.service';
 import { SessionService } from './core/auth/session.service';
 import { providePrimeNG } from 'primeng/config';
 import { definePreset } from '@primeuix/themes';
@@ -144,15 +145,19 @@ export const appConfig: ApplicationConfig = {
       const runtimeConfig = inject(RuntimeConfigService);
       const injector = inject(Injector);
       const sessionService = inject(SessionService);
+      const sessionNavigationLock = inject(SessionNavigationLockService);
       const router = inject(Router);
       const ngZone = inject(NgZone);
 
       await runtimeConfig.load();
 
+      sessionNavigationLock.init();
+
       sessionService.setOnSessionExpired(() => {
         ngZone.run(() => {
           void router.navigate(['/auth'], {
             queryParams: { reason: 'inactivity' },
+            replaceUrl: true,
           });
         });
       });

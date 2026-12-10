@@ -225,7 +225,7 @@ describe('ComponentsTournamentsService (HU-14, API connected)', () => {
     const more = await service.generateMoreTournaments();
     expect(apiMock.bootstrapDemoData).toHaveBeenCalledWith({
       forceMore: true,
-      centersCount: 4,
+      centersCount: 3,
     });
     expect(more.banner.title).toContain('simulados');
 
@@ -249,5 +249,18 @@ describe('ComponentsTournamentsService (HU-14, API connected)', () => {
     );
     const autoSeeded = await service.loadTournaments();
     expect(autoSeeded).toHaveLength(1);
+
+    apiMock.bootstrapDemoData.mockReturnValueOnce(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 429,
+            error: { message: 'Espera 45s' },
+          }),
+      ),
+    );
+    const rateLimited = await service.generateMoreTournaments();
+    expect(rateLimited.banner.title).toContain('Límite');
+    expect(rateLimited.banner.detail).toContain('45s');
   });
 });

@@ -206,28 +206,50 @@ export class ComponentsOpenMatchService {
     }
   }
 
-  /** Genera nuevos centros deportivos, partidos, torneos y fechas de reserva aleatorios. */
+  /** Genera un lote compacto de centros deportivos, partidos y torneos aleatorios con límite de tasa. */
   async generateMoreMatches(): Promise<{
     matches: OpenMatchItem[];
     banner: OpenMatchBannerState;
   }> {
-    if (typeof this.api.bootstrapDemoData === 'function') {
-      await firstValueFrom(
-        this.api.bootstrapDemoData({ forceMore: true, centersCount: 5 }),
-      );
+    try {
+      if (typeof this.api.bootstrapDemoData === 'function') {
+        await firstValueFrom(
+          this.api.bootstrapDemoData({ forceMore: true, centersCount: 3 }),
+        );
+      }
+      const matches = await this.loadMatches();
+      return {
+        matches,
+        banner: {
+          title: 'Nuevos centros y partidos simulados',
+          detail:
+            'Se generaron centros deportivos, partidos abiertos, torneos y reservas aleatorias con Faker.',
+          icon: 'pi-sparkles',
+          accentColor: OPEN_MATCH_COLORS.successAccent,
+          bgColor: OPEN_MATCH_COLORS.successBg,
+        },
+      };
+    } catch (error) {
+      const matches = await this.loadMatches();
+      const detail =
+        error instanceof HttpErrorResponse && error.status === 429
+          ? ((error.error as { message?: string } | undefined)?.message ??
+            'Espera unos segundos antes de simular más partidos.')
+          : 'No fue posible generar nuevos partidos en este momento.';
+      return {
+        matches,
+        banner: {
+          title:
+            error instanceof HttpErrorResponse && error.status === 429
+              ? 'Límite de simulación alcanzado'
+              : 'Error al simular partidos',
+          detail,
+          icon: 'pi-clock',
+          accentColor: OPEN_MATCH_COLORS.warnAccent,
+          bgColor: OPEN_MATCH_COLORS.warnBg,
+        },
+      };
     }
-    const matches = await this.loadMatches();
-    return {
-      matches,
-      banner: {
-        title: 'Nuevos centros y partidos simulados',
-        detail:
-          'Se generaron centros deportivos, partidos abiertos, torneos y reservas aleatorias con Faker.',
-        icon: 'pi-sparkles',
-        accentColor: OPEN_MATCH_COLORS.successAccent,
-        bgColor: OPEN_MATCH_COLORS.successBg,
-      },
-    };
   }
 
   /** Devuelve la línea superior verde con horario y nivel. */

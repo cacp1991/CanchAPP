@@ -5,6 +5,10 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Repository } from 'typeorm';
+import {
+  buildPaginationFindOptions,
+  PaginationQuery,
+} from '../../common/utils/pagination.util';
 import { CreateOpenMatchDto } from './dto/create-open-match.dto';
 import { UpdateOpenMatchDto } from './dto/update-open-match.dto';
 import {
@@ -13,7 +17,7 @@ import {
   OpenMatchStatus,
 } from './entities/open-match.entity';
 
-export interface OpenMatchFilterOptions {
+export interface OpenMatchFilterOptions extends PaginationQuery {
   disciplineId?: string;
   skillLevel?: OpenMatchSkillLevel;
   status?: OpenMatchStatus;
@@ -34,6 +38,7 @@ export class OpenMatchesService {
     return this.openMatchRepository.find({
       where,
       order: { starts_at: 'ASC' },
+      ...buildPaginationFindOptions(filters),
     });
   }
 

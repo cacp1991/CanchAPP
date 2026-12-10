@@ -5,16 +5,21 @@
   position: fixed;
   inset-inline: 0;
   bottom: 0;
-  height: 72px;
+  min-height: 72px;
+  height: auto;
   background: #0b0f17;
   border-top: 1px solid #2a354d;
   z-index: 500;
-  padding: 0 0.5rem;
+  padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+  gap: 0.25rem;
 }
 
 .nav-item {
   position: relative;
   display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 120px;
   flex-direction: column;
   align-items: center;
   gap: 0.25rem;
@@ -24,7 +29,7 @@
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
-  padding: 0.5rem;
+  padding: 0.5rem 0.25rem;
   border-radius: 8px;
   transition: all 0.2s ease;
 }
@@ -61,12 +66,13 @@
 }
 
 .bottom-nav.floating {
-  inset-inline: 1rem;
-  bottom: 0.9rem;
+  inset-inline: 0.75rem;
+  bottom: calc(0.9rem + env(safe-area-inset-bottom, 0px));
   max-width: 440px;
-  height: 64px;
+  min-height: 64px;
+  height: auto;
   margin: 0 auto;
-  padding: 0 0.75rem;
+  padding: 0.25rem 0.75rem;
   border-radius: 9999px;
   background: rgba(20, 29, 47, 0.96);
   border: 1px solid #2a354d;
@@ -88,4 +94,22 @@
 
 .nav-item.admin-only:not(.active) {
   opacity: 0.75;
+}
+
+@media (max-width: 380px) {
+  .bottom-nav {
+    padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .nav-item {
+    padding: 0.4rem 0.15rem;
+  }
+
+  .nav-icon {
+    font-size: 1.1rem;
+  }
+
+  .nav-label {
+    font-size: 0.625rem;
+  }
 }

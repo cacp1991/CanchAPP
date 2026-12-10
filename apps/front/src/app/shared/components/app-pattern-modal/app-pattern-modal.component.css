@@ -84,8 +84,9 @@
 
 .pat-board {
   position: relative;
-  width: 240px;
-  height: 240px;
+  width: min(240px, calc(100vw - 4.5rem));
+  aspect-ratio: 1;
+  height: auto;
   margin: 0.2rem auto;
   border-radius: 1rem;
   background: #0b0f17;
@@ -183,4 +184,14 @@
   justify-content: center;
   border-top: 1px solid #263149;
   padding-top: 0.75rem;
+}
+
+@media (max-width: 380px) {
+  .pat-overlay {
+    padding: 0.75rem;
+  }
+
+  .pat-card {
+    padding: 1.1rem 1rem;
+  }
 }

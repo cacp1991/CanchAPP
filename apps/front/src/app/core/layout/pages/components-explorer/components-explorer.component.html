@@ -37,6 +37,15 @@
             >
               Ingresar
             </button>
+          } @else {
+            <button
+              type="button"
+              class="nav-pill chip-btn mobile-logout-btn"
+              (click)="onLogout()"
+            >
+              <i class="pi pi-sign-out" aria-hidden="true"></i>
+              <span>Salir</span>
+            </button>
           }
           <button
             type="button"
@@ -123,7 +132,7 @@
 
         @if (filteredClubs().length > 0) {
           <div class="clubs-grid">
-            @for (club of filteredClubs(); track club.id) {
+            @for (club of paginatedClubs(); track club.id) {
               <article class="club-card row-between surface">
                 <div class="grow col">
                   <div class="row-wrap">
@@ -158,6 +167,12 @@
               </article>
             }
           </div>
+          <app-pagination
+            [totalItems]="filteredClubs().length"
+            [pageSize]="clubsPageSize"
+            itemLabel="clubes"
+            [(page)]="clubsPage"
+          />
         } @else {
           <div class="empty-clubs col">
             <app-status-banner

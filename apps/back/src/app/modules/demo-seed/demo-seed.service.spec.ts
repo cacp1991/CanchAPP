@@ -2,6 +2,10 @@ import { BadRequestException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BACKGROUND_TOURNAMENT_INTERVALS_MINUTES,
+  DEMO_SEED_DEFAULT_CENTERS,
+  DEMO_SEED_MAX_BACKGROUND_TOURNAMENTS,
+  DEMO_SEED_MAX_BATCH_CENTERS,
+  DEMO_SEED_MAX_TOTAL_MOCK_VENUES,
   DemoSeedService,
   PROJECT_DISCIPLINES,
 } from './demo-seed.service';
@@ -54,20 +58,20 @@ describe('DemoSeedService (Faker catalog & map-point bootstrap)', () => {
     );
   });
 
-  it('seeds all 10 project disciplines and randomized centers, matches, tournaments, and reservations', async () => {
+  it('seeds all 10 project disciplines and simplified randomized centers, matches, tournaments, and reservations', async () => {
     const summary = await service.seedDemoCatalog({ forceMore: false });
 
     expect(summary.seeded).toBe(true);
     expect(summary.disciplines).toBe(PROJECT_DISCIPLINES.length);
-    expect(summary.venues).toBe(PROJECT_DISCIPLINES.length);
-    expect(summary.courts).toBe(PROJECT_DISCIPLINES.length);
-    expect(summary.openMatches).toBe(PROJECT_DISCIPLINES.length);
-    expect(summary.tournaments).toBe(PROJECT_DISCIPLINES.length);
-    expect(summary.reservations).toBe(PROJECT_DISCIPLINES.length);
-    expect(paymentRepo.save).toHaveBeenCalledTimes(PROJECT_DISCIPLINES.length);
+    expect(summary.venues).toBe(DEMO_SEED_DEFAULT_CENTERS);
+    expect(summary.courts).toBe(DEMO_SEED_DEFAULT_CENTERS);
+    expect(summary.openMatches).toBe(DEMO_SEED_DEFAULT_CENTERS);
+    expect(summary.tournaments).toBe(DEMO_SEED_DEFAULT_CENTERS);
+    expect(summary.reservations).toBe(DEMO_SEED_DEFAULT_CENTERS);
+    expect(paymentRepo.save).toHaveBeenCalledTimes(DEMO_SEED_DEFAULT_CENTERS);
   });
 
-  it('skips initial seed when catalog already exists unless forceMore is true', async () => {
+  it('skips initial seed when catalog already exists unless forceMore is true and enforces batch and total caps', async () => {
     venueRepo.count.mockResolvedValue(4);
     openMatchRepo.count.mockResolvedValue(4);
     tournamentRepo.count.mockResolvedValue(4);
@@ -84,6 +88,21 @@ describe('DemoSeedService (Faker catalog & map-point bootstrap)', () => {
     });
     expect(forced.seeded).toBe(true);
     expect(forced.venues).toBe(3);
+
+    const clamped = await service.seedDemoCatalog({
+      forceMore: true,
+      centersCount: 50,
+    });
+    expect(clamped.seeded).toBe(true);
+    expect(clamped.venues).toBe(DEMO_SEED_MAX_BATCH_CENTERS);
+
+    venueRepo.count.mockResolvedValue(DEMO_SEED_MAX_TOTAL_MOCK_VENUES);
+    const capped = await service.seedDemoCatalog({
+      forceMore: true,
+      centersCount: 3,
+    });
+    expect(capped.seeded).toBe(false);
+    expect(capped.venues).toBe(DEMO_SEED_MAX_TOTAL_MOCK_VENUES);
   });
 
   it('bootstraps a full center + open match + tournament + reservation at a map point and validates coordinates', async () => {
@@ -130,6 +149,12 @@ describe('DemoSeedService (Faker catalog & map-point bootstrap)', () => {
       venueRepo.find.mockResolvedValueOnce([]);
       const createdFallback = await service.runBackgroundTournamentSimulation();
       expect(createdFallback).not.toBeNull();
+
+      // Skips background generation once cap is reached
+      tournamentRepo.count.mockResolvedValueOnce(
+        DEMO_SEED_MAX_BACKGROUND_TOURNAMENTS,
+      );
+      expect(await service.runBackgroundTournamentSimulation()).toBeNull();
 
       // Graceful error handling (Error & non-Error)
       venueRepo.find.mockRejectedValueOnce(new Error('db down'));

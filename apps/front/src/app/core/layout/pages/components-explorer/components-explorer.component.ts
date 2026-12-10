@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   computed,
@@ -15,6 +16,8 @@ import { AppBottomNav } from '../../../../shared/components/app-bottom-nav/app-b
 import { AppButton } from '../../../../shared/components/app-button/app-button.component';
 import { AppConfirmModal } from '../../../../shared/components/app-confirm-modal/app-confirm-modal.component';
 import { AppMapboxPicker } from '../../../../shared/components/app-mapbox-picker/app-mapbox-picker.component';
+import { AppPagination } from '../../../../shared/components/app-pagination/app-pagination.component';
+import { paginateItems } from '../../../../shared/components/app-pagination/services/app-pagination.service';
 import type {
   MapCoordinates,
   MapVenueMarker,
@@ -46,6 +49,7 @@ import { ComponentsExplorerService } from './services/components-explorer.servic
     AppConfirmModal,
     AppBottomNav,
     AppMapboxPicker,
+    AppPagination,
   ],
   providers: [ComponentsExplorerService],
   templateUrl: './components-explorer.component.html',
@@ -74,6 +78,8 @@ export class ComponentsExplorer {
   readonly clubs = signal<ExplorerClubItem[]>([]);
   readonly simulating = signal<boolean>(false);
   readonly locatingGps = signal<boolean>(false);
+  readonly clubsPage = signal<number>(1);
+  readonly clubsPageSize = 6;
   readonly bannerTargetRoute = signal<string>('/reservas');
   readonly bannerTargetQueryParams = signal<Record<string, string> | null>(
     null,
@@ -89,6 +95,14 @@ export class ComponentsExplorer {
       this.searchQuery(),
       this.selectedDiscipline(),
       this.gpsMode(),
+    ),
+  );
+
+  readonly paginatedClubs = computed(() =>
+    paginateItems(
+      this.filteredClubs(),
+      this.clubsPage(),
+      this.clubsPageSize,
     ),
   );
 
@@ -131,6 +145,7 @@ export class ComponentsExplorer {
       .pipe(takeUntilDestroyed())
       .subscribe((value) => {
         this.searchQuery.set(value);
+        this.clubsPage.set(1);
       });
 
     this.router.events
@@ -245,6 +260,7 @@ export class ComponentsExplorer {
     try {
       await this.service.generateMoreDemoCenters();
       await this.loadExplorerData();
+      this.clubsPage.set(1);
       this.bannerTargetRoute.set('/partidos');
       this.bannerTargetQueryParams.set(null);
       this.banner.set({
@@ -256,6 +272,21 @@ export class ComponentsExplorer {
         bgColor: this.colors.infoBg,
         actionLabel: 'Ir a Partidos Abiertos',
       });
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 429) {
+        const msg =
+          (error.error as { message?: string } | undefined)?.message ??
+          'Espera unos segundos antes de generar más centros.';
+        this.bannerTargetRoute.set('/explorar');
+        this.bannerTargetQueryParams.set(null);
+        this.banner.set({
+          title: 'Límite de simulación alcanzado',
+          detail: msg,
+          icon: 'pi-clock',
+          accentColor: this.colors.infoAccent,
+          bgColor: this.colors.infoBg,
+        });
+      }
     } finally {
       this.simulating.set(false);
     }
@@ -303,12 +334,14 @@ export class ComponentsExplorer {
 
   toggleDiscipline(id: ExplorerDisciplineId): void {
     this.selectedDiscipline.update((current) => (current === id ? null : id));
+    this.clubsPage.set(1);
     void this.loadExplorerData();
   }
 
   clearFilters(): void {
     this.selectedDiscipline.set(null);
     this.searchControl.setValue('');
+    this.clubsPage.set(1);
     void this.loadExplorerData();
   }
 
@@ -420,9 +453,14 @@ export class ComponentsExplorer {
     void this.router.navigateByUrl(route);
   }
 
+  onLogout(): void {
+    this.sessionService.logout();
+    void this.router.navigateByUrl('/auth', { replaceUrl: true });
+  }
+
   onBottomNav(route: string): void {
     if (route === '/') {
-      void this.router.navigate(['/auth']);
+      void this.router.navigate([this.isLoggedIn() ? '/explorar' : '/auth']);
       return;
     }
     if (route === '/perfil') {

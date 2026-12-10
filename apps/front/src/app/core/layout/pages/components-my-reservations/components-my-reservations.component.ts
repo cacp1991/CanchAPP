@@ -1,10 +1,12 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { SessionService } from '../../../../core/auth/session.service';
 import { AppBottomNav } from '../../../../shared/components/app-bottom-nav/app-bottom-nav.component';
 import { AppButton } from '../../../../shared/components/app-button/app-button.component';
 import { AppConfirmModal } from '../../../../shared/components/app-confirm-modal/app-confirm-modal.component';
 import { AppMediaCard } from '../../../../shared/components/app-media-card/app-media-card.component';
+import { AppPagination } from '../../../../shared/components/app-pagination/app-pagination.component';
+import { paginateItems } from '../../../../shared/components/app-pagination/services/app-pagination.service';
 import { AppSidebarNav } from '../../../../shared/components/app-sidebar-nav/app-sidebar-nav.component';
 import { AppSlotGrid } from '../../../../shared/components/app-slot-grid/app-slot-grid.component';
 import { AppStatusBanner } from '../../../../shared/components/app-status-banner/app-status-banner.component';
@@ -35,6 +37,7 @@ import { ComponentsMyReservationsService } from './services/components-my-reserv
     AppStatusBanner,
     AppSlotGrid,
     AppBottomNav,
+    AppPagination,
   ],
   templateUrl: './components-my-reservations.component.html',
   styleUrl: './components-my-reservations.component.css',
@@ -55,6 +58,15 @@ export class ComponentsMyReservationsComponent {
   readonly pendingCancelId = signal<string | null>(null);
   readonly cancelModalVisible = signal<boolean>(false);
   readonly payingId = signal<string | null>(null);
+  readonly currentPage = signal<number>(1);
+  readonly pageSize = 6;
+  readonly paginatedReservations = computed(() =>
+    paginateItems(
+      this.reservationsService.filteredReservations(),
+      this.currentPage(),
+      this.pageSize,
+    ),
+  );
 
   constructor() {
     let lastUserId: string | null | undefined = undefined;
@@ -83,6 +95,7 @@ export class ComponentsMyReservationsComponent {
   onFilterChange(value: unknown): void {
     const next = (value as ReservationFilter) || 'all';
     this.reservationsService.activeFilter.set(next);
+    this.currentPage.set(1);
   }
 
   async payReservation(item: ReservationItem): Promise<void> {
@@ -127,7 +140,9 @@ export class ComponentsMyReservationsComponent {
 
   onNavigate(route: string): void {
     if (route === '/') {
-      void this.router.navigate(['/auth']);
+      void this.router.navigate([
+        this.sessionService.isAuthenticated() ? '/explorar' : '/auth',
+      ]);
       return;
     }
     if (route === '/explorar') {
