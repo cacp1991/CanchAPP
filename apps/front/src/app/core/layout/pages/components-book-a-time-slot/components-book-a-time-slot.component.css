@@ -2,7 +2,7 @@
   min-height: 100dvh;
   background: #0b0f17;
   color: #f8fafc;
-  padding: 1.25rem 1rem 6.25rem;
+  padding: 1.25rem 1rem calc(6.25rem + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
 }
 
@@ -121,6 +121,7 @@
 .summary-row {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 0.75rem;
   font-size: 0.8125rem;
 }
@@ -134,6 +135,8 @@
   color: #f8fafc;
   font-weight: 700;
   text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .summary-total {

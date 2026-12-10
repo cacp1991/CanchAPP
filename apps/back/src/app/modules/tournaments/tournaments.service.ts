@@ -5,11 +5,15 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Repository } from 'typeorm';
+import {
+  buildPaginationFindOptions,
+  PaginationQuery,
+} from '../../common/utils/pagination.util';
 import { CreateTournamentDto } from './dto/create-tournament.dto';
 import { UpdateTournamentDto } from './dto/update-tournament.dto';
 import { Tournament, TournamentStatus } from './entities/tournament.entity';
 
-export interface TournamentFilterOptions {
+export interface TournamentFilterOptions extends PaginationQuery {
   disciplineId?: string;
   venueId?: string;
   status?: TournamentStatus;
@@ -33,6 +37,7 @@ export class TournamentsService {
     return this.tournamentRepository.find({
       where,
       order: { event_date: 'ASC' },
+      ...buildPaginationFindOptions(filters),
     });
   }
 

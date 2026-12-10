@@ -16,6 +16,8 @@ import type {
   MapVenueMarker,
 } from '../../../../shared/components/app-mapbox-picker/interfaz/app-mapbox-picker.interfaz';
 import { AppMediaCard } from '../../../../shared/components/app-media-card/app-media-card.component';
+import { AppPagination } from '../../../../shared/components/app-pagination/app-pagination.component';
+import { paginateItems } from '../../../../shared/components/app-pagination/services/app-pagination.service';
 import { AppSidebarNav } from '../../../../shared/components/app-sidebar-nav/app-sidebar-nav.component';
 import { AppSlotGrid } from '../../../../shared/components/app-slot-grid/app-slot-grid.component';
 import type { AppSlotGridItem } from '../../../../shared/components/app-slot-grid/interfaz/app-slot-grid.interfaz';
@@ -43,6 +45,7 @@ import { ComponentsTournamentsService } from './services/components-tournaments.
     AppSlotGrid,
     AppBottomNav,
     AppMapboxPicker,
+    AppPagination,
   ],
   providers: [ComponentsTournamentsService],
   templateUrl: './components-tournaments.component.html',
@@ -67,9 +70,19 @@ export class ComponentsTournaments {
   readonly mapCenter = signal<MapCoordinates>({ lat: 4.667, lng: -74.054 });
   readonly selectedMapPoint = signal<MapCoordinates | null>(null);
   readonly simulating = signal<boolean>(false);
+  readonly currentPage = signal<number>(1);
+  readonly pageSize = 6;
 
   readonly filteredTournaments = computed(() =>
     this.service.filterTournaments(this.tournaments(), this.activeFilter()),
+  );
+
+  readonly paginatedTournaments = computed(() =>
+    paginateItems(
+      this.filteredTournaments(),
+      this.currentPage(),
+      this.pageSize,
+    ),
   );
 
   readonly tournamentMarkers = computed<MapVenueMarker[]>(() => {
@@ -162,6 +175,7 @@ export class ComponentsTournaments {
     const next = value as TournamentFilter;
     if (next) {
       this.activeFilter.set(next);
+      this.currentPage.set(1);
     }
   }
 

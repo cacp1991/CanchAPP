@@ -91,7 +91,7 @@ export class App implements OnDestroy {
   protected onGpsLogout(): void {
     this.session.logout();
     this.gps.reset();
-    void this.router.navigateByUrl('/auth');
+    void this.router.navigateByUrl('/auth', { replaceUrl: true });
   }
 
   private clearLoaderTimer(): void {

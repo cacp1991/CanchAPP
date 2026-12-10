@@ -247,29 +247,55 @@
 
     @if (hasPublishedItems()) {
       <section class="admin-recent" aria-label="Elementos publicados">
-        <h2 class="recent-title">{{ texts.recentActivityTitle }}</h2>
+        <div class="recent-head">
+          <h2 class="recent-title">{{ texts.recentActivityTitle }}</h2>
+          <div class="recent-filters" role="group" aria-label="Filtrar publicaciones">
+            <button
+              type="button"
+              class="recent-filter-pill"
+              [class.is-active]="recentFilter() === 'all'"
+              (click)="setRecentFilter('all')"
+            >
+              Todos ({{ recentItems().length }})
+            </button>
+            <button
+              type="button"
+              class="recent-filter-pill"
+              [class.is-active]="recentFilter() === 'courts'"
+              (click)="setRecentFilter('courts')"
+            >
+              Canchas ({{ adminService.courts().length }})
+            </button>
+            <button
+              type="button"
+              class="recent-filter-pill"
+              [class.is-active]="recentFilter() === 'tournaments'"
+              (click)="setRecentFilter('tournaments')"
+            >
+              Torneos ({{ adminService.tournaments().length }})
+            </button>
+          </div>
+        </div>
         <div class="recent-list">
-          @for (court of adminService.courts(); track court.id) {
+          @for (item of paginatedRecentItems(); track item.key) {
             <div class="recent-item">
-              <span class="recent-tag">Cancha</span>
-              <strong>{{ court.name }}</strong>
               <span
-                >{{ court.discipline }} · {{ court.venue }} ·
-                {{ court.schedule }}</span
+                class="recent-tag"
+                [class.tournament]="item.kind === 'tournament'"
               >
-            </div>
-          }
-          @for (tournament of adminService.tournaments(); track tournament.id) {
-            <div class="recent-item">
-              <span class="recent-tag tournament">Torneo</span>
-              <strong>{{ tournament.name }}</strong>
-              <span>
-                {{ tournament.discipline }} · {{ tournament.eventDate }} ·
-                {{ tournament.slots }} cupos
+                {{ item.kind === 'court' ? 'Cancha' : 'Torneo' }}
               </span>
+              <strong>{{ item.title }}</strong>
+              <span>{{ item.meta }}</span>
             </div>
           }
         </div>
+        <app-pagination
+          [totalItems]="filteredRecentItems().length"
+          [pageSize]="recentPageSize"
+          itemLabel="publicaciones"
+          [(page)]="recentPage"
+        />
       </section>
     }
   </div>

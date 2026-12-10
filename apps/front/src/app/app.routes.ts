@@ -1,4 +1,7 @@
+import { inject } from '@angular/core';
 import { Route } from '@angular/router';
+import { guestOnlyGuard } from './core/auth/guards/guest-only.guard';
+import { SessionService } from './core/auth/session.service';
 import { backendReadyGuard } from './core/config/guards/backend-ready.guard';
 
 export const appRoutes: Route[] = [
@@ -8,6 +11,7 @@ export const appRoutes: Route[] = [
     children: [
       {
         path: 'auth',
+        canActivate: [guestOnlyGuard],
         loadComponent: () =>
           import('./core/layout/pages/auth/auth.component').then(
             (m) => m.AuthComponent,
@@ -15,6 +19,7 @@ export const appRoutes: Route[] = [
       },
       {
         path: 'auth/recuperar',
+        canActivate: [guestOnlyGuard],
         loadComponent: () =>
           import('./core/layout/pages/components-password-recovery/components-password-recovery.component').then(
             (m) => m.ComponentsPasswordRecoveryComponent,
@@ -88,7 +93,12 @@ export const appRoutes: Route[] = [
             (m) => m.ComponentsPreview,
           ),
       },
-      { path: '', redirectTo: '/auth', pathMatch: 'full' },
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: () =>
+          inject(SessionService).isAuthenticated() ? '/explorar' : '/auth',
+      },
     ],
   },
 ];

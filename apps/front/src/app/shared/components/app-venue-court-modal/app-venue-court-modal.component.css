@@ -14,7 +14,8 @@
 .venue-modal {
   width: 100%;
   max-width: 680px;
-  max-height: 90vh;
+  max-height: 90dvh;
+  margin: auto;
   overflow-y: auto;
   border-radius: 16px;
   background: #151c2c;
@@ -153,5 +154,17 @@
 @media (max-width: 640px) {
   .form-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .actions-right {
+    justify-content: flex-end;
+    flex-wrap: wrap;
   }
 }

@@ -10,6 +10,7 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { parsePaginationQuery } from '../../common/utils/pagination.util';
 import { CreateReservationDto } from './dto/create-reservation.dto';
 import { UpdateReservationDto } from './dto/update-reservation.dto';
 import { Reservation, ReservationStatus } from './entities/reservation.entity';
@@ -25,12 +26,15 @@ export class ReservationsController {
     @Query('courtId') courtId?: string,
     @Query('status') status?: ReservationStatus,
     @Query('bookingDate') bookingDate?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
   ): Promise<Reservation[]> {
     return this.reservationsService.findAll({
       userId,
       courtId,
       status,
       bookingDate,
+      ...parsePaginationQuery(page, limit),
     });
   }
 

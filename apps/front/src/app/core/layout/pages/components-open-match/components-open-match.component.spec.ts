@@ -228,7 +228,7 @@ describe('ComponentsOpenMatchService (HU-13, API connected)', () => {
     const more = await service.generateMoreMatches();
     expect(apiMock.bootstrapDemoData).toHaveBeenCalledWith({
       forceMore: true,
-      centersCount: 5,
+      centersCount: 3,
     });
     expect(more.banner.title).toContain('simulados');
 
@@ -251,5 +251,18 @@ describe('ComponentsOpenMatchService (HU-13, API connected)', () => {
     );
     const autoSeeded = await service.loadMatches();
     expect(autoSeeded).toHaveLength(1);
+
+    apiMock.bootstrapDemoData.mockReturnValueOnce(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 429,
+            error: { message: 'Espera 30s' },
+          }),
+      ),
+    );
+    const rateLimited = await service.generateMoreMatches();
+    expect(rateLimited.banner.title).toContain('Límite');
+    expect(rateLimited.banner.detail).toContain('30s');
   });
 });

@@ -9,6 +9,7 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { parsePaginationQuery } from '../../common/utils/pagination.util';
 import { CreateTournamentDto } from './dto/create-tournament.dto';
 import { UpdateTournamentDto } from './dto/update-tournament.dto';
 import { Tournament, TournamentStatus } from './entities/tournament.entity';
@@ -23,11 +24,14 @@ export class TournamentsController {
     @Query('disciplineId') disciplineId?: string,
     @Query('venueId') venueId?: string,
     @Query('status') status?: TournamentStatus,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
   ): Promise<Tournament[]> {
     return this.tournamentsService.findAll({
       disciplineId,
       venueId,
       status,
+      ...parsePaginationQuery(page, limit),
     });
   }
 

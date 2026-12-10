@@ -194,27 +194,50 @@ export class ComponentsTournamentsService {
     }
   }
 
-  /** Simula nuevos torneos aleatorios con Faker en el backend. */
+  /** Simula un lote compacto de torneos aleatorios con Faker y límite de tasa en el backend. */
   async generateMoreTournaments(): Promise<{
     tournaments: TournamentItem[];
     banner: TournamentBannerState;
   }> {
-    if (typeof this.api.bootstrapDemoData === 'function') {
-      await firstValueFrom(
-        this.api.bootstrapDemoData({ forceMore: true, centersCount: 4 }),
-      );
+    try {
+      if (typeof this.api.bootstrapDemoData === 'function') {
+        await firstValueFrom(
+          this.api.bootstrapDemoData({ forceMore: true, centersCount: 3 }),
+        );
+      }
+      const tournaments = await this.loadTournaments();
+      return {
+        tournaments,
+        banner: {
+          title: 'Nuevos torneos simulados',
+          detail:
+            'Se generaron torneos, sedes y fechas de reserva aleatorias.',
+          icon: 'pi-sparkles',
+          accentColor: TOURNAMENTS_COLORS.successAccent,
+          bgColor: TOURNAMENTS_COLORS.successBg,
+        },
+      };
+    } catch (error) {
+      const tournaments = await this.loadTournaments();
+      const detail =
+        error instanceof HttpErrorResponse && error.status === 429
+          ? ((error.error as { message?: string } | undefined)?.message ??
+            'Espera unos segundos antes de simular más torneos.')
+          : 'No fue posible generar nuevos torneos en este momento.';
+      return {
+        tournaments,
+        banner: {
+          title:
+            error instanceof HttpErrorResponse && error.status === 429
+              ? 'Límite de simulación alcanzado'
+              : 'Error al simular torneos',
+          detail,
+          icon: 'pi-clock',
+          accentColor: TOURNAMENTS_COLORS.warnAccent,
+          bgColor: TOURNAMENTS_COLORS.warnBg,
+        },
+      };
     }
-    const tournaments = await this.loadTournaments();
-    return {
-      tournaments,
-      banner: {
-        title: 'Nuevos torneos simulados',
-        detail: 'Se generaron torneos, sedes y fechas de reserva aleatorias.',
-        icon: 'pi-sparkles',
-        accentColor: TOURNAMENTS_COLORS.successAccent,
-        bgColor: TOURNAMENTS_COLORS.successBg,
-      },
-    };
   }
 
   /** Formatea valores monetarios en COP con separador de miles por punto. */
