@@ -24,6 +24,7 @@ export const APP_BUTTON_DEFAULTS: Required<AppButtonInputs> = {
   iconColor: '',
   svgIcon: '',
   compact: false,
+  skeleton: false,
 };
 
 /** Mapeo de variantes a colores (según tokens del documento de especificación) */

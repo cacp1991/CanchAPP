@@ -1,5 +1,5 @@
 <div class="tournaments-shell">
-  <app-sidebar-nav activeRoute="/torneos" />
+  <app-sidebar-nav activeRoute="/torneos" [loading]="loading()" />
 
   <main class="tournaments-main">
     <div class="tournaments-container">
@@ -75,7 +75,13 @@
         </div>
       }
 
-      @if (filteredTournaments().length > 0) {
+      @if (loading()) {
+        <section class="tournaments-grid" aria-label="Cargando torneos">
+          @for (sk of skeletonItems; track sk) {
+            <app-media-card variant="tournament-hero" [loading]="true" />
+          }
+        </section>
+      } @else if (filteredTournaments().length > 0) {
         <section class="tournaments-grid" aria-label="Listado de torneos">
           @for (item of paginatedTournaments(); track item.id) {
             <app-media-card

@@ -35,8 +35,14 @@ export class AppSlotGrid {
   );
   readonly multiple = input<boolean>(APP_SLOT_GRID_DEFAULTS.multiple);
   readonly variant = input<AppSlotGridVariant>(APP_SLOT_GRID_DEFAULTS.variant);
+  readonly loading = input<boolean>(APP_SLOT_GRID_DEFAULTS.loading);
+  readonly skeletonCount = input<number>(APP_SLOT_GRID_DEFAULTS.skeletonCount);
 
   readonly selectionChange = model<unknown | Array<unknown>>(undefined);
+
+  readonly skeletonItems = computed(() =>
+    Array.from({ length: Math.max(1, this.skeletonCount()) }, (_, idx) => idx),
+  );
 
   readonly rows = computed(() =>
     this.gridService.calculateRows(this.items().length, this.columns()),

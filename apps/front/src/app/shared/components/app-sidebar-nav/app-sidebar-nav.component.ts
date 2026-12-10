@@ -29,10 +29,18 @@ export class AppSidebarNav {
   readonly subtitle = input<string>(APP_SIDEBAR_NAV_DEFAULTS.brandSubtitle);
   readonly items = input<AppSidebarNavItem[]>(APP_SIDEBAR_NAV_ITEMS);
   readonly requireAuth = input<boolean>(false);
+  readonly loading = input<boolean>(APP_SIDEBAR_NAV_DEFAULTS.loading);
+  readonly skeletonCount = input<number>(
+    APP_SIDEBAR_NAV_DEFAULTS.skeletonCount,
+  );
 
   readonly routeSelected = output<string>();
 
   protected readonly brandTitle = APP_SIDEBAR_NAV_DEFAULTS.brandTitle;
+
+  readonly skeletonItems = computed(() =>
+    Array.from({ length: Math.max(1, this.skeletonCount()) }, (_, idx) => idx),
+  );
 
   readonly isVisible = computed(
     () =>

@@ -1,5 +1,5 @@
 <div class="matches-shell">
-  <app-sidebar-nav activeRoute="/partidos" />
+  <app-sidebar-nav activeRoute="/partidos" [loading]="loading()" />
 
   <main class="matches-main">
     <div class="matches-container">
@@ -86,7 +86,13 @@
         </div>
       }
 
-      @if (filteredMatches().length > 0) {
+      @if (loading()) {
+        <section class="matches-grid" aria-label="Cargando partidos abiertos">
+          @for (sk of skeletonItems; track sk) {
+            <app-media-card variant="match-hero" [loading]="true" />
+          }
+        </section>
+      } @else if (filteredMatches().length > 0) {
         <section class="matches-grid" aria-label="Listado de partidos abiertos">
           @for (item of paginatedMatches(); track item.id) {
             <app-media-card

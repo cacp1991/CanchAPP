@@ -19,6 +19,10 @@ export interface AppSidebarNavInputs {
   items?: AppSidebarNavItem[];
   /** Si es true, solo muestra el menú cuando hay una sesión iniciada */
   requireAuth?: boolean;
+  /** Muestra un skeleton animado mientras carga la sección */
+  loading?: boolean;
+  /** Cantidad de ítems skeleton a mostrar */
+  skeletonCount?: number;
 }
 
 export interface AppSidebarNavOutputs {

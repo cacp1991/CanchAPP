@@ -1,5 +1,5 @@
 <div class="explorer-shell">
-  <app-sidebar-nav activeRoute="/explorar" />
+  <app-sidebar-nav activeRoute="/explorar" [loading]="loadingClubs()" />
 
   <main class="explorer-main">
     <div class="explorer-container col">
@@ -13,6 +13,9 @@
             [disabled]="simulating()"
             (click)="onSimulateCenters()"
           >
+            @if (simulating()) {
+              <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+            }
             {{ simulating() ? 'Simulando...' : 'Simular centros' }}
           </button>
           <button
@@ -102,7 +105,10 @@
               [disabled]="locatingGps()"
               (click)="useBrowserLocation()"
             >
-              <i class="pi pi-compass" aria-hidden="true"></i>
+              <i
+                [class]="locatingGps() ? 'pi pi-spin pi-spinner' : 'pi pi-compass'"
+                aria-hidden="true"
+              ></i>
               {{ locatingGps() ? 'Ubicando...' : 'Mi ubicación' }}
             </button>
           </div>
@@ -113,6 +119,7 @@
           [center]="activeCoords()"
           [markers]="mapMarkers()"
           [selectedPoint]="customCoords()"
+          [loading]="loadingClubs()"
           height="280px"
           (locationResolved)="onMapLocationUpdated($event)"
           (pointSelected)="onMapLocationUpdated($event)"
@@ -135,7 +142,31 @@
           }
         </div>
 
-        @if (filteredClubs().length > 0) {
+        @if (loadingClubs()) {
+          <div class="clubs-grid" aria-label="Cargando clubes disponibles">
+            @for (sk of clubSkeletons; track sk) {
+              <article
+                class="club-card row-between surface is-skeleton"
+                role="status"
+                aria-label="Cargando sede"
+              >
+                <div class="grow col sk-col">
+                  <div class="row-wrap">
+                    <span class="sk-pill"></span>
+                    <span class="sk-pill sk-pill-sm"></span>
+                  </div>
+                  <span class="sk-line sk-w-65"></span>
+                  <span class="sk-line sk-w-85 sk-sm"></span>
+                  <span class="sk-line sk-w-45 sk-sm"></span>
+                </div>
+                <div class="row-wrap">
+                  <span class="sk-btn"></span>
+                  <span class="sk-btn"></span>
+                </div>
+              </article>
+            }
+          </div>
+        } @else if (filteredClubs().length > 0) {
           <div class="clubs-grid">
             @for (club of paginatedClubs(); track club.id) {
               <article class="club-card row-between surface">

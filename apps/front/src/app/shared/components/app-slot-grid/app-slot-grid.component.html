@@ -3,24 +3,35 @@
   [class.pill]="variant() === 'pill'"
   [class.slots]="variant() === 'slots'"
   [style.gridTemplateColumns]="'repeat(' + columns() + ', 1fr)'"
+  [attr.aria-busy]="loading() ? 'true' : null"
 >
-  @for (item of items(); track item.value) {
-    <button
-      type="button"
-      class="slot-item"
-      [class.disabled]="item.disabled"
-      [class.selected]="isItemSelected(item.value)"
-      [style.backgroundColor]="resolveItemBgColor(item, item.value)"
-      [style.color]="isItemSelected(item.value) ? activeTextColor() : ''"
-      [disabled]="item.disabled"
-      (click)="!item.disabled ? onItemSelect(item.value) : null"
-    >
-      <span class="slot-label">{{ item.label }}</span>
-      @if (item.sublabel) {
-        <span class="slot-sublabel">{{ item.sublabel }}</span>
-      }
-    </button>
-  } @empty {
-    <div class="slot-empty">No hay franjas disponibles</div>
+  @if (loading()) {
+    @for (sk of skeletonItems(); track sk) {
+      <div
+        class="slot-skeleton"
+        role="status"
+        aria-label="Cargando franjas horarias"
+      ></div>
+    }
+  } @else {
+    @for (item of items(); track item.value) {
+      <button
+        type="button"
+        class="slot-item"
+        [class.disabled]="item.disabled"
+        [class.selected]="isItemSelected(item.value)"
+        [style.backgroundColor]="resolveItemBgColor(item, item.value)"
+        [style.color]="isItemSelected(item.value) ? activeTextColor() : ''"
+        [disabled]="item.disabled"
+        (click)="!item.disabled ? onItemSelect(item.value) : null"
+      >
+        <span class="slot-label">{{ item.label }}</span>
+        @if (item.sublabel) {
+          <span class="slot-sublabel">{{ item.sublabel }}</span>
+        }
+      </button>
+    } @empty {
+      <div class="slot-empty">No hay franjas disponibles</div>
+    }
   }
 </div>

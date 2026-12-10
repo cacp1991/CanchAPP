@@ -77,6 +77,8 @@ export class ComponentsExplorer {
 
   readonly disciplines = signal<ExplorerDisciplineItem[]>([]);
   readonly clubs = signal<ExplorerClubItem[]>([]);
+  readonly loadingClubs = signal<boolean>(true);
+  readonly clubSkeletons = [1, 2, 3, 4];
   readonly simulating = signal<boolean>(false);
   readonly locatingGps = signal<boolean>(false);
   readonly clubsPage = signal<number>(1);
@@ -198,6 +200,9 @@ export class ComponentsExplorer {
   }
 
   async loadExplorerData(): Promise<void> {
+    if (this.clubs().length === 0) {
+      this.loadingClubs.set(true);
+    }
     try {
       const { clubs, disciplines } = await this.service.loadExplorerData(
         this.gpsMode(),
@@ -208,6 +213,8 @@ export class ComponentsExplorer {
     } catch {
       this.clubs.set([]);
       this.disciplines.set([]);
+    } finally {
+      this.loadingClubs.set(false);
     }
   }
 

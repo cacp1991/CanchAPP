@@ -19,6 +19,8 @@ export const APP_FORM_FIELD_DEFAULTS: Required<
   rounded: false,
   autocomplete: '',
   dateFormat: 'yy-mm-dd',
+  loading: false,
+  skeleton: false,
 };
 
 /** Placeholders por tipo de campo */

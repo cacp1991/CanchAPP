@@ -74,6 +74,7 @@ export class AppMapboxPicker implements OnDestroy {
   readonly markers = input<MapVenueMarker[]>([]);
   readonly mapboxToken = input<string>('');
   readonly height = input<string>(APP_MAPBOX_PICKER_DEFAULTS.height);
+  readonly loading = input<boolean>(false);
 
   readonly selectedPoint = model<MapCoordinates | null>(null);
   readonly pointSelected = output<MapCoordinates>();
@@ -96,6 +97,7 @@ export class AppMapboxPicker implements OnDestroy {
   readonly statusMessage = signal<string>('');
   readonly mapboxActive = signal<boolean>(false);
   readonly leafletActive = signal<boolean>(false);
+  readonly mapInitializing = signal<boolean>(false);
 
   private mapInstance: MapboxMap | null = null;
   private mapboxLib: typeof import('mapbox-gl').default | null = null;
@@ -380,6 +382,7 @@ export class AppMapboxPicker implements OnDestroy {
       return;
     }
     this.initializingMap = true;
+    this.mapInitializing.set(true);
     try {
       const mod = await import('mapbox-gl');
       const mapboxgl = mod.default;
@@ -429,6 +432,7 @@ export class AppMapboxPicker implements OnDestroy {
       this.mapboxActive.set(false);
     } finally {
       this.initializingMap = false;
+      this.mapInitializing.set(false);
     }
   }
 
@@ -445,6 +449,7 @@ export class AppMapboxPicker implements OnDestroy {
       return;
     }
     this.initializingMap = true;
+    this.mapInitializing.set(true);
     try {
       const L = await import('leaflet');
       const center = this.activeCenter();
@@ -471,6 +476,7 @@ export class AppMapboxPicker implements OnDestroy {
       this.leafletActive.set(false);
     } finally {
       this.initializingMap = false;
+      this.mapInitializing.set(false);
     }
   }
 

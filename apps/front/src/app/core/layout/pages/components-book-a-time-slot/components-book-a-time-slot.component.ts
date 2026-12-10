@@ -83,6 +83,9 @@ export class ComponentsBookATimeSlotComponent {
     ),
   });
 
+  readonly loadingVenues = signal<boolean>(true);
+  readonly loadingSlots = signal<boolean>(false);
+
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const courtId = params.get('courtId') ?? undefined;
@@ -94,11 +97,7 @@ export class ComponentsBookATimeSlotComponent {
       .subscribe((venueId) => {
         if (!venueId) return;
         this.bookingService.selectVenue(venueId);
-        void this.bookingService
-          .loadOccupiedSlots(venueId, this.bookingService.selectedDateIso())
-          .then(() => {
-            this.selectedSlotView.set(this.bookingService.selectedSlot());
-          });
+        void this.refreshSlots(venueId, this.bookingService.selectedDateIso());
         this.selectedSlotView.set(this.bookingService.selectedSlot());
         this.collisionBanner.set(null);
         this.confirmBanner.set(null);
@@ -108,20 +107,27 @@ export class ComponentsBookATimeSlotComponent {
       .pipe(takeUntilDestroyed())
       .subscribe((dateValue) => {
         this.bookingService.setDate(dateValue);
-        void this.bookingService
-          .loadOccupiedSlots(
-            this.bookingService.selectedVenueId(),
-            this.bookingService.selectedDateIso(),
-          )
-          .then(() => {
-            this.selectedSlotView.set(this.bookingService.selectedSlot());
-          });
+        void this.refreshSlots(
+          this.bookingService.selectedVenueId(),
+          this.bookingService.selectedDateIso(),
+        );
         this.collisionBanner.set(null);
         this.confirmBanner.set(null);
       });
   }
 
+  private async refreshSlots(venueId: string, dateIso: string): Promise<void> {
+    this.loadingSlots.set(true);
+    try {
+      await this.bookingService.loadOccupiedSlots(venueId, dateIso);
+      this.selectedSlotView.set(this.bookingService.selectedSlot());
+    } finally {
+      this.loadingSlots.set(false);
+    }
+  }
+
   private async initVenues(preselectedCourtId?: string): Promise<void> {
+    this.loadingVenues.set(true);
     try {
       await this.bookingService.loadVenuesAndCourts(preselectedCourtId);
       this.bookingForm.controls.venueId.setValue(
@@ -131,6 +137,8 @@ export class ComponentsBookATimeSlotComponent {
       this.selectedSlotView.set(this.bookingService.selectedSlot());
     } catch {
       // Silencioso si no hay conexión aún; el resumen muestra estado vacío sin mocks
+    } finally {
+      this.loadingVenues.set(false);
     }
   }
 

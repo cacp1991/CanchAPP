@@ -387,3 +387,92 @@
     padding: 0.65rem;
   }
 }
+
+.club-card.is-skeleton {
+  pointer-events: none;
+  animation: explorer-pulse 1.8s ease-in-out infinite;
+}
+
+.sk-col {
+  gap: 0.45rem;
+}
+
+.sk-line,
+.sk-pill,
+.sk-btn {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #1e293b;
+}
+
+.sk-line {
+  height: 16px;
+  border-radius: 6px;
+}
+
+.sk-sm {
+  height: 12px;
+}
+
+.sk-w-45 {
+  width: 45%;
+}
+
+.sk-w-65 {
+  width: 65%;
+}
+
+.sk-w-85 {
+  width: 85%;
+}
+
+.sk-pill {
+  width: 78px;
+  height: 20px;
+  border-radius: 999px;
+}
+
+.sk-pill-sm {
+  width: 58px;
+}
+
+.sk-btn {
+  width: 82px;
+  height: 34px;
+  border-radius: 999px;
+}
+
+.sk-line::after,
+.sk-pill::after,
+.sk-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(148, 163, 184, 0.14) 35%,
+    rgba(226, 232, 240, 0.28) 50%,
+    rgba(163, 230, 53, 0.12) 65%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: explorer-shimmer 1.25s ease-in-out infinite;
+}
+
+@keyframes explorer-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes explorer-pulse {
+  0%,
+  100% {
+    opacity: 0.74;
+  }
+  50% {
+    opacity: 1;
+  }
+}

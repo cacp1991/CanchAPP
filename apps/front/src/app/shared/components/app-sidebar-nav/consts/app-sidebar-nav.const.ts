@@ -3,6 +3,8 @@ import type { AppSidebarNavItem } from '../interfaz/app-sidebar-nav.interfaz';
 export const APP_SIDEBAR_NAV_DEFAULTS = {
   brandTitle: 'CanchApp',
   brandSubtitle: 'Comunidad Deportiva',
+  loading: false,
+  skeletonCount: 5,
 } as const;
 
 export const APP_SIDEBAR_NAV_ITEMS: AppSidebarNavItem[] = [

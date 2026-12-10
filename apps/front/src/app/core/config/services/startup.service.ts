@@ -18,6 +18,8 @@ export class StartupService {
   });
   private readonly fallbackApiBaseUrl = inject(API_BASE_URL);
   private readyPromise: Promise<boolean> | null = null;
+  private lastReadyAt = 0;
+  private lastReadyResult = false;
   /** `true` si el primer ping falló y el servicio entró en reintentos. */
   readonly isSlowStart = signal(false);
 
@@ -37,7 +39,19 @@ export class StartupService {
    * Resuelve `false` si se agota `maxWaitMs` sin respuesta.
    */
   whenReady(): Promise<boolean> {
-    this.readyPromise ??= this.waitForBackend();
+    const isStale =
+      this.lastReadyAt > 0 &&
+      (!this.lastReadyResult || Date.now() - this.lastReadyAt > 240_000);
+    if (isStale) {
+      this.readyPromise = null;
+      this.lastReadyAt = 0;
+      this.isSlowStart.set(false);
+    }
+    this.readyPromise ??= this.waitForBackend().then((ready) => {
+      this.lastReadyResult = ready;
+      this.lastReadyAt = Date.now();
+      return ready;
+    });
     return this.readyPromise;
   }
 

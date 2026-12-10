@@ -4,8 +4,19 @@
     [class.is-blurred]="
       showRecoveryOverlay() || showGoogleOverlay() || showBiometricOverlay()
     "
+    [class.is-loading]="!heroImageLoaded()"
     aria-hidden="true"
-  ></div>
+  >
+    <img
+      class="auth-hero-img"
+      [class.is-loaded]="heroImageLoaded()"
+      src="/assets/images/auth-hero.png"
+      alt=""
+      (load)="heroImageLoaded.set(true)"
+      (error)="heroImageLoaded.set(true)"
+    />
+    <div class="auth-backdrop-scrim"></div>
+  </div>
 
   <div
     class="auth-shell"
@@ -13,7 +24,7 @@
       showRecoveryOverlay() || showGoogleOverlay() || showBiometricOverlay()
     "
   >
-    <header class="auth-brand">
+    <header class="auth-brand" [class.is-loading]="!heroImageLoaded()">
       <h1 class="brand-title">
         <span>{{ brand.prefix }}</span><span class="brand-highlight">{{
           brand.highlight
@@ -33,6 +44,8 @@
           variant="pill"
           [items]="tabs"
           [columns]="2"
+          [loading]="authInitializing()"
+          [skeletonCount]="2"
           [activeBgColor]="colors.lime"
           [activeTextColor]="colors.darkText"
           [selectionChange]="activeTab()"
@@ -65,6 +78,7 @@
               [borderColor]="colors.white"
               [fullWidth]="true"
               [rounded]="true"
+              [skeleton]="authInitializing()"
               (clicked)="openGoogleOverlay()"
             ></app-button>
           } @else {
@@ -95,6 +109,8 @@
               icon="pi pi-envelope"
               [placeholder]="labels.emailPlaceholder"
               [rounded]="true"
+              [skeleton]="authInitializing()"
+              [loading]="loginLoading()"
               autocomplete="email"
               [control]="loginForm.controls.email"
               [errorMap]="errorMaps.email"
@@ -106,6 +122,8 @@
               icon="pi pi-lock"
               [placeholder]="labels.passwordPlaceholder"
               [rounded]="true"
+              [skeleton]="authInitializing()"
+              [loading]="loginLoading()"
               autocomplete="current-password"
               [control]="loginForm.controls.password"
               [errorMap]="errorMaps.password"
@@ -143,6 +161,9 @@
               [fullWidth]="true"
               [rounded]="true"
               [glow]="true"
+              [skeleton]="authInitializing()"
+              [loading]="loginLoading()"
+              [disabled]="loginLoading()"
             ></app-button>
           </form>
 
@@ -155,6 +176,7 @@
             [borderColor]="colors.biometricBorder"
             [fullWidth]="true"
             [rounded]="true"
+            [skeleton]="authInitializing()"
             [disabled]="authService.isBiometricBlocked()"
             (clicked)="openBiometricOverlay()"
           ></app-button>
@@ -198,6 +220,8 @@
               label=""
               [placeholder]="labels.fullNamePlaceholder"
               [rounded]="true"
+              [skeleton]="authInitializing()"
+              [loading]="registerLoading()"
               autocomplete="name"
               [control]="registerForm.controls.fullName"
               [errorMap]="errorMaps.fullName"
@@ -209,6 +233,8 @@
                 label=""
                 [placeholder]="labels.emailPlaceholder"
                 [rounded]="true"
+                [skeleton]="authInitializing()"
+                [loading]="registerLoading()"
                 autocomplete="email"
                 [control]="registerForm.controls.email"
                 [errorMap]="errorMaps.email"
@@ -224,6 +250,8 @@
               label=""
               [placeholder]="labels.registerPasswordPlaceholder"
               [rounded]="true"
+              [skeleton]="authInitializing()"
+              [loading]="registerLoading()"
               autocomplete="new-password"
               [control]="registerForm.controls.password"
               [errorMap]="errorMaps.password"
@@ -234,6 +262,8 @@
               label=""
               [placeholder]="labels.confirmPasswordPlaceholder"
               [rounded]="true"
+              [skeleton]="authInitializing()"
+              [loading]="registerLoading()"
               autocomplete="new-password"
               [control]="registerForm.controls.confirmPassword"
               [errorMap]="errorMaps.confirmPassword"
@@ -280,6 +310,7 @@
                 [fullWidth]="true"
                 [rounded]="true"
                 [glow]="true"
+                [skeleton]="authInitializing()"
                 [loading]="registerLoading()"
                 [disabled]="registerLoading()"
               ></app-button>

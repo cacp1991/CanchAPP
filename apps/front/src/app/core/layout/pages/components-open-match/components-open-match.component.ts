@@ -108,6 +108,8 @@ export class ComponentsOpenMatch {
   });
 
   readonly counts = computed(() => this.service.computeCounts(this.matches()));
+  readonly loading = signal<boolean>(true);
+  readonly skeletonItems = [1, 2, 3];
 
   constructor() {
     let lastUserId: string | null | undefined = undefined;
@@ -126,6 +128,9 @@ export class ComponentsOpenMatch {
   }
 
   async loadMatches(): Promise<void> {
+    if (this.matches().length === 0) {
+      this.loading.set(true);
+    }
     try {
       const loaded = await this.service.loadMatches();
       this.matches.set(loaded);
@@ -148,6 +153,8 @@ export class ComponentsOpenMatch {
       }
     } catch {
       this.matches.set([]);
+    } finally {
+      this.loading.set(false);
     }
   }
 
