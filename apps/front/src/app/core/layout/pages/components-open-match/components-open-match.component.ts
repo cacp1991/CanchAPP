@@ -16,6 +16,8 @@ import type {
   MapVenueMarker,
 } from '../../../../shared/components/app-mapbox-picker/interfaz/app-mapbox-picker.interfaz';
 import { AppMediaCard } from '../../../../shared/components/app-media-card/app-media-card.component';
+import { AppPagination } from '../../../../shared/components/app-pagination/app-pagination.component';
+import { paginateItems } from '../../../../shared/components/app-pagination/services/app-pagination.service';
 import { AppSidebarNav } from '../../../../shared/components/app-sidebar-nav/app-sidebar-nav.component';
 import { AppSlotGrid } from '../../../../shared/components/app-slot-grid/app-slot-grid.component';
 import type { AppSlotGridItem } from '../../../../shared/components/app-slot-grid/interfaz/app-slot-grid.interfaz';
@@ -43,6 +45,7 @@ import { ComponentsOpenMatchService } from './services/components-open-match.ser
     AppSlotGrid,
     AppBottomNav,
     AppMapboxPicker,
+    AppPagination,
   ],
   providers: [ComponentsOpenMatchService],
   templateUrl: './components-open-match.component.html',
@@ -62,15 +65,23 @@ export class ComponentsOpenMatch {
     value: opt.id,
   }));
 
+  readonly isAdmin = this.sessionService.isAdmin;
+
   readonly matches = signal<OpenMatchItem[]>([]);
   readonly activeFilter = signal<OpenMatchFilter>('all');
   readonly banner = signal<OpenMatchBannerState | null>(null);
   readonly mapCenter = signal<MapCoordinates>({ lat: 4.667, lng: -74.054 });
   readonly selectedMapPoint = signal<MapCoordinates | null>(null);
   readonly simulating = signal<boolean>(false);
+  readonly currentPage = signal<number>(1);
+  readonly pageSize = 6;
 
   readonly filteredMatches = computed(() =>
     this.service.filterMatches(this.matches(), this.activeFilter()),
+  );
+
+  readonly paginatedMatches = computed(() =>
+    paginateItems(this.filteredMatches(), this.currentPage(), this.pageSize),
   );
 
   readonly matchMarkers = computed<MapVenueMarker[]>(() => {
@@ -164,6 +175,7 @@ export class ComponentsOpenMatch {
     const next = value as OpenMatchFilter;
     if (next) {
       this.activeFilter.set(next);
+      this.currentPage.set(1);
     }
   }
 
@@ -241,6 +253,12 @@ export class ComponentsOpenMatch {
   }
 
   navigateTo(route: string): void {
+    if (route === '/perfil') {
+      void this.router.navigateByUrl(
+        this.isAdmin() ? '/admin' : '/explorar',
+      );
+      return;
+    }
     void this.router.navigateByUrl(route);
   }
 

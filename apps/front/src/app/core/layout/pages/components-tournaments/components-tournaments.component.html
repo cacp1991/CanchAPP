@@ -77,7 +77,7 @@
 
       @if (filteredTournaments().length > 0) {
         <section class="tournaments-grid" aria-label="Listado de torneos">
-          @for (item of filteredTournaments(); track item.id) {
+          @for (item of paginatedTournaments(); track item.id) {
             <app-media-card
               variant="tournament-hero"
               [title]="item.title"
@@ -144,6 +144,12 @@
             </app-media-card>
           }
         </section>
+        <app-pagination
+          [totalItems]="filteredTournaments().length"
+          [pageSize]="pageSize"
+          itemLabel="torneos"
+          [(page)]="currentPage"
+        />
       } @else {
         <div class="empty-state">
           <p>{{ texts.emptyState }}</p>
@@ -157,7 +163,7 @@
       variant="floating"
       activeRoute="/explorar"
       [activeColor]="colors.lime"
-      [isAdmin]="true"
+      [isAdmin]="isAdmin()"
       (routeSelected)="navigateTo($event)"
     />
   </div>

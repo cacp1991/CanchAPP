@@ -716,7 +716,9 @@ describe('AuthService & Auth rules (connected to API)', () => {
     component.loginForm.controls.password.setValue('Clave1234');
     await component.onLoginSubmit();
     expect(sessionMock.login).toHaveBeenCalled();
-    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/explorar');
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/explorar', {
+      replaceUrl: true,
+    });
 
     component.onSimulateError();
     expect(component.banner()?.type).toBe('error');
@@ -889,6 +891,8 @@ describe('AuthService & Auth rules (connected to API)', () => {
     });
     expect(component.showGoogleOverlay()).toBe(false);
     expect(sessionMock.login).toHaveBeenCalled();
-    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/explorar');
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/explorar', {
+      replaceUrl: true,
+    });
   });
 });

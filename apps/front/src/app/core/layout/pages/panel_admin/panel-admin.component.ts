@@ -6,11 +6,14 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
+import { SessionService } from '../../../../core/auth/session.service';
 import { AppBottomNav } from '../../../../shared/components/app-bottom-nav/app-bottom-nav.component';
 import { AppButton } from '../../../../shared/components/app-button/app-button.component';
 import { AppConfirmModal } from '../../../../shared/components/app-confirm-modal/app-confirm-modal.component';
 import { AppFormField } from '../../../../shared/components/app-form-field/app-form-field.component';
 import { AppMapboxPicker } from '../../../../shared/components/app-mapbox-picker/app-mapbox-picker.component';
+import { AppPagination } from '../../../../shared/components/app-pagination/app-pagination.component';
+import { paginateItems } from '../../../../shared/components/app-pagination/services/app-pagination.service';
 import type {
   MapCoordinates,
   MapVenueMarker,
@@ -50,6 +53,7 @@ import { PanelAdminService } from './services/panel-admin.service';
     AppBottomNav,
     AppMapboxPicker,
     AppVenueCourtModal,
+    AppPagination,
   ],
   templateUrl: './panel-admin.component.html',
   styleUrl: './panel-admin.component.css',
@@ -57,6 +61,7 @@ import { PanelAdminService } from './services/panel-admin.service';
 })
 export class PanelAdminComponent {
   private readonly router = inject(Router);
+  private readonly sessionService = inject(SessionService, { optional: true });
   protected readonly adminService = inject(PanelAdminService);
 
   protected readonly texts = PANEL_ADMIN_TEXTS;
@@ -82,6 +87,7 @@ export class PanelAdminComponent {
   readonly mapModalVisible = signal<boolean>(false);
   readonly mapModalSubmitting = signal<boolean>(false);
   readonly mapModalError = signal<string>('');
+  readonly isAdmin = computed(() => this.sessionService?.isAdmin() ?? false);
 
   readonly modalDisciplines = computed<VenueModalDisciplineOption[]>(() =>
     this.adminService.disciplines().map((d) => ({
@@ -106,6 +112,48 @@ export class PanelAdminComponent {
       this.adminService.courts().length > 0 ||
       this.adminService.tournaments().length > 0,
   );
+
+  readonly recentFilter = signal<'all' | 'courts' | 'tournaments'>('all');
+  readonly recentPage = signal<number>(1);
+  readonly recentPageSize = 6;
+
+  readonly recentItems = computed(() => [
+    ...this.adminService.courts().map((court) => ({
+      key: `court-${court.id}`,
+      kind: 'court' as const,
+      title: court.name,
+      meta: `${court.discipline} · ${court.venue} · ${court.schedule}`,
+    })),
+    ...this.adminService.tournaments().map((tournament) => ({
+      key: `tourney-${tournament.id}`,
+      kind: 'tournament' as const,
+      title: tournament.name,
+      meta: `${tournament.discipline} · ${tournament.eventDate} · ${tournament.slots} cupos`,
+    })),
+  ]);
+
+  readonly filteredRecentItems = computed(() => {
+    const filter = this.recentFilter();
+    const all = this.recentItems();
+    if (filter === 'courts') return all.filter((i) => i.kind === 'court');
+    if (filter === 'tournaments') {
+      return all.filter((i) => i.kind === 'tournament');
+    }
+    return all;
+  });
+
+  readonly paginatedRecentItems = computed(() =>
+    paginateItems(
+      this.filteredRecentItems(),
+      this.recentPage(),
+      this.recentPageSize,
+    ),
+  );
+
+  setRecentFilter(filter: 'all' | 'courts' | 'tournaments'): void {
+    this.recentFilter.set(filter);
+    this.recentPage.set(1);
+  }
 
   readonly catalogSummary = computed(() => {
     this.adminService.courts();
@@ -290,7 +338,9 @@ export class PanelAdminComponent {
 
   onNavigate(route: string): void {
     if (route === '/') {
-      void this.router.navigate(['/auth']);
+      void this.router.navigate([
+        this.sessionService?.isAuthenticated() ? '/explorar' : '/auth',
+      ]);
       return;
     }
     if (route === '/explorar') {
@@ -302,7 +352,7 @@ export class PanelAdminComponent {
       return;
     }
     if (route === '/perfil') {
-      void this.router.navigate(['/admin']);
+      void this.router.navigate([this.isAdmin() ? '/admin' : '/explorar']);
     }
   }
 }

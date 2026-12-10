@@ -105,11 +105,11 @@ export class ComponentsExplorerService {
     return { clubs, disciplines };
   }
 
-  /** Genera más centros deportivos, partidos, torneos y fechas de reserva aleatorios con Faker. */
+  /** Genera un lote compacto de centros deportivos, partidos y torneos aleatorios con Faker. */
   async generateMoreDemoCenters(): Promise<void> {
     if (typeof this.api.bootstrapDemoData !== 'function') return;
     await firstValueFrom(
-      this.api.bootstrapDemoData({ forceMore: true, centersCount: 5 }),
+      this.api.bootstrapDemoData({ forceMore: true, centersCount: 3 }),
     );
   }
 

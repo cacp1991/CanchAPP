@@ -88,7 +88,7 @@
 
       @if (filteredMatches().length > 0) {
         <section class="matches-grid" aria-label="Listado de partidos abiertos">
-          @for (item of filteredMatches(); track item.id) {
+          @for (item of paginatedMatches(); track item.id) {
             <app-media-card
               variant="match-hero"
               [eyebrow]="formatEyebrow(item)"
@@ -145,6 +145,12 @@
             </app-media-card>
           }
         </section>
+        <app-pagination
+          [totalItems]="filteredMatches().length"
+          [pageSize]="pageSize"
+          itemLabel="partidos"
+          [(page)]="currentPage"
+        />
       } @else {
         <div class="empty-state">
           <p>{{ texts.emptyState }}</p>
@@ -158,7 +164,7 @@
       variant="floating"
       activeRoute="/explorar"
       [activeColor]="colors.lime"
-      [isAdmin]="true"
+      [isAdmin]="isAdmin()"
       (routeSelected)="navigateTo($event)"
     />
   </div>

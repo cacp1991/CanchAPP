@@ -7,6 +7,7 @@ export interface AppSidebarNavItem {
   label: string;
   icon: string;
   route: string;
+  adminOnly?: boolean;
 }
 
 export interface AppSidebarNavInputs {

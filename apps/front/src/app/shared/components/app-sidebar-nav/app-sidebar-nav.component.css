@@ -126,4 +126,18 @@
     background: rgba(239, 68, 68, 0.12);
     color: #fca5a5;
   }
+
+  .logout-role-foot {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.9rem 0;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #94a3b8;
+  }
+
+  .logout-role-foot.is-admin {
+    color: #a3e635;
+  }
 }

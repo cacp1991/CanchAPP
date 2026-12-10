@@ -6,11 +6,15 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Not, Repository } from 'typeorm';
+import {
+  buildPaginationFindOptions,
+  PaginationQuery,
+} from '../../common/utils/pagination.util';
 import { CreateReservationDto } from './dto/create-reservation.dto';
 import { UpdateReservationDto } from './dto/update-reservation.dto';
 import { Reservation, ReservationStatus } from './entities/reservation.entity';
 
-export interface ReservationFilterOptions {
+export interface ReservationFilterOptions extends PaginationQuery {
   userId?: string;
   courtId?: string;
   status?: ReservationStatus;
@@ -93,6 +97,7 @@ export class ReservationsService {
     return this.reservationRepository.find({
       where,
       order: { booking_date: 'DESC', start_time: 'ASC' },
+      ...buildPaginationFindOptions(filters),
     });
   }
 

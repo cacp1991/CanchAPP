@@ -6,11 +6,15 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import {
+  buildPaginationFindOptions,
+  PaginationQuery,
+} from '../../common/utils/pagination.util';
 import { CreateCourtDto } from './dto/create-court.dto';
 import { UpdateCourtDto } from './dto/update-court.dto';
 import { Court } from './entities/court.entity';
 
-export interface CourtFilterOptions {
+export interface CourtFilterOptions extends PaginationQuery {
   venueId?: string;
   disciplineId?: string;
   active?: boolean;
@@ -28,7 +32,11 @@ export class CourtsService {
     if (filters?.venueId) where.venue_id = filters.venueId;
     if (filters?.disciplineId) where.discipline_id = filters.disciplineId;
     if (filters?.active !== undefined) where.is_active = filters.active;
-    return this.courtRepository.find({ where, order: { name: 'ASC' } });
+    return this.courtRepository.find({
+      where,
+      order: { name: 'ASC' },
+      ...buildPaginationFindOptions(filters),
+    });
   }
 
   async findOne(id: string): Promise<Court> {

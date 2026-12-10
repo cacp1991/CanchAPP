@@ -69,7 +69,7 @@
     }
 
     <main class="res-grid" aria-label="Listado de reservas">
-      @for (item of reservationsService.filteredReservations(); track item.id) {
+      @for (item of paginatedReservations(); track item.id) {
         <app-media-card
           variant="reservation"
           [eyebrow]="(item.code || item.id) + ' · ' + item.discipline"
@@ -147,6 +147,13 @@
         <p class="res-empty">{{ texts.emptyList }}</p>
       }
     </main>
+
+    <app-pagination
+      [totalItems]="reservationsService.filteredReservations().length"
+      [pageSize]="pageSize"
+      itemLabel="reservas"
+      [(page)]="currentPage"
+    />
   </div>
 
   <app-confirm-modal
@@ -167,7 +174,7 @@
       variant="floating"
       activeRoute="/reservas"
       [activeColor]="colors.lime"
-      [isAdmin]="true"
+      [isAdmin]="isAdmin()"
       (routeSelected)="onNavigate($event)"
     ></app-bottom-nav>
   </div>

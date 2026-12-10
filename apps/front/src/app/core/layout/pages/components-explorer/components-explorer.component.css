@@ -1,12 +1,12 @@
 :host {
   display: block;
-  min-height: 100vh;
+  min-height: 100dvh;
   background: #0b0f17;
   color: #f8fafc;
 }
 
 .explorer-shell {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
 }
 
@@ -17,7 +17,7 @@
 .explorer-main {
   flex: 1;
   min-width: 0;
-  padding: 1.15rem 1rem 6.25rem;
+  padding: 1.15rem 1rem calc(6.25rem + env(safe-area-inset-bottom, 0px));
 }
 
 .col {
@@ -29,6 +29,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 0.75rem;
 }
 
@@ -94,6 +95,28 @@
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 600;
+}
+
+.mobile-logout-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.mobile-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.mobile-role-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #a3e635;
+  line-height: 1;
 }
 
 .bell-btn {
@@ -326,7 +349,41 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
-  .mobile-nav-wrap {
+  .mobile-nav-wrap,
+  .mobile-logout-wrap,
+  .mobile-logout-btn {
     display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .gps-card {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .gps-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .nav-pill {
+    padding: 0.4rem 0.72rem;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .explorer-main {
+    padding: 1rem 0.75rem calc(6rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .disciplines-grid {
+    gap: 0.55rem;
+  }
+
+  .discipline-card {
+    height: 104px;
+    padding: 0.65rem;
   }
 }

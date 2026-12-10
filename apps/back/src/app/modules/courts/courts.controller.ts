@@ -9,6 +9,7 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { parsePaginationQuery } from '../../common/utils/pagination.util';
 import { CourtsService } from './courts.service';
 import { CreateCourtDto } from './dto/create-court.dto';
 import { UpdateCourtDto } from './dto/update-court.dto';
@@ -23,12 +24,15 @@ export class CourtsController {
     @Query('venueId') venueId?: string,
     @Query('disciplineId') disciplineId?: string,
     @Query('active') active?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
   ): Promise<Court[]> {
     return this.courtsService.findAll({
       venueId,
       disciplineId,
       active:
         active === undefined ? undefined : active.toLowerCase() === 'true',
+      ...parsePaginationQuery(page, limit),
     });
   }
 

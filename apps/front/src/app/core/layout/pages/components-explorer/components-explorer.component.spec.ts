@@ -211,7 +211,7 @@ describe('ComponentsExplorerService (HU-07, API connected)', () => {
     await service.generateMoreDemoCenters();
     expect(apiMock.bootstrapDemoData).toHaveBeenCalledWith({
       forceMore: true,
-      centersCount: 5,
+      centersCount: 3,
     });
 
     const created = await service.bootstrapPointAndOpenMatches(

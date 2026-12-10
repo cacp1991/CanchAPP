@@ -271,7 +271,7 @@ export class AuthComponent implements OnInit {
     this.banner.set(result.banner);
     if (result.ok && result.user) {
       this.sessionService.login(result.user);
-      void this.router.navigateByUrl('/explorar');
+      void this.router.navigateByUrl('/explorar', { replaceUrl: true });
     }
   }
 
@@ -410,7 +410,7 @@ export class AuthComponent implements OnInit {
     this.banner.set(result.banner);
     if (result.user) {
       this.sessionService.login(result.user);
-      void this.router.navigateByUrl('/explorar');
+      void this.router.navigateByUrl('/explorar', { replaceUrl: true });
     }
   }
 
@@ -521,7 +521,7 @@ export class AuthComponent implements OnInit {
     const user = this.authService.currentUser();
     if (user) {
       this.sessionService.login(user);
-      void this.router.navigateByUrl('/explorar');
+      void this.router.navigateByUrl('/explorar', { replaceUrl: true });
     }
   }
 
@@ -549,7 +549,7 @@ export class AuthComponent implements OnInit {
     const user = this.authService.currentUser();
     if (result.ok && user) {
       this.sessionService.login(user);
-      void this.router.navigateByUrl('/explorar');
+      void this.router.navigateByUrl('/explorar', { replaceUrl: true });
     }
   }
 
@@ -576,7 +576,7 @@ export class AuthComponent implements OnInit {
       const user = this.authService.currentUser();
       if (result.ok && user) {
         this.sessionService.login(user);
-        void this.router.navigateByUrl('/explorar');
+        void this.router.navigateByUrl('/explorar', { replaceUrl: true });
       }
     } else if (kind === 'biometric') {
       const result = await this.authService.handleBiometricAttempt(
@@ -587,7 +587,7 @@ export class AuthComponent implements OnInit {
       const user = this.authService.currentUser();
       if (result.ok && user) {
         this.sessionService.login(user);
-        void this.router.navigateByUrl('/explorar');
+        void this.router.navigateByUrl('/explorar', { replaceUrl: true });
       }
     } else if (kind === 'recovery') {
       this.banner.set(this.authService.requestPasswordRecovery().banner);

@@ -9,6 +9,7 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { parsePaginationQuery } from '../../common/utils/pagination.util';
 import { CreateOpenMatchDto } from './dto/create-open-match.dto';
 import { UpdateOpenMatchDto } from './dto/update-open-match.dto';
 import {
@@ -27,11 +28,14 @@ export class OpenMatchesController {
     @Query('disciplineId') disciplineId?: string,
     @Query('skillLevel') skillLevel?: OpenMatchSkillLevel,
     @Query('status') status?: OpenMatchStatus,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
   ): Promise<OpenMatch[]> {
     return this.openMatchesService.findAll({
       disciplineId,
       skillLevel,
       status,
+      ...parsePaginationQuery(page, limit),
     });
   }
 

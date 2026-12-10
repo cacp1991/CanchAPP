@@ -7,6 +7,7 @@ import {
   OnModuleDestroy,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import * as bcrypt from 'bcrypt';
 import { Repository } from 'typeorm';
 import { Court } from '../courts/entities/court.entity';
 import { Discipline } from '../disciplines/entities/discipline.entity';
@@ -237,6 +238,35 @@ export const BACKGROUND_TOURNAMENT_INTERVALS_MINUTES = [
   5, 15, 30, 120,
 ] as const;
 
+export const DEMO_SEED_DEFAULT_CENTERS = 6;
+export const DEMO_SEED_MAX_BATCH_CENTERS = 6;
+export const DEMO_SEED_MAX_TOTAL_MOCK_VENUES = 18;
+export const DEMO_SEED_MAX_BACKGROUND_TOURNAMENTS = 24;
+
+export interface DefaultAdminAccountSeed {
+  fullName: string;
+  email: string;
+  password: string;
+}
+
+export const DEFAULT_ADMIN_ACCOUNTS: readonly DefaultAdminAccountSeed[] = [
+  {
+    fullName: 'Admin Principal CanchApp',
+    email: 'admin1@canchapp.co',
+    password: 'AdminCanch2026',
+  },
+  {
+    fullName: 'Admin Operaciones CanchApp',
+    email: 'admin2@canchapp.co',
+    password: 'OperCanch2026',
+  },
+  {
+    fullName: 'Admin Torneos CanchApp',
+    email: 'admin3@canchapp.co',
+    password: 'TorneoCanch2026',
+  },
+] as const;
+
 const SKILL_LEVELS: OpenMatchSkillLevel[] = [
   'Recreativo',
   'Intermedio',
@@ -279,6 +309,7 @@ export class DemoSeedService
 
   async onApplicationBootstrap(): Promise<void> {
     try {
+      await this.ensureDefaultAdmins();
       await this.seedDemoCatalog({ forceMore: false });
     } catch {
       // Evita bloquear arranque si Postgres aún está iniciando
@@ -326,6 +357,11 @@ export class DemoSeedService
 
   async runBackgroundTournamentSimulation(): Promise<Tournament | null> {
     try {
+      const existingTournaments = await this.tournamentRepository.count();
+      if (existingTournaments >= DEMO_SEED_MAX_BACKGROUND_TOURNAMENTS) {
+        return null;
+      }
+
       const disciplines = await this.ensureDisciplines();
       const organizer = await this.ensureOrganizerUser();
       const venues = await this.venueRepository.find({ take: 20 });
@@ -447,7 +483,42 @@ export class DemoSeedService
     );
   }
 
+  async ensureDefaultAdmins(): Promise<User[]> {
+    const admins: User[] = [];
+    for (const account of DEFAULT_ADMIN_ACCOUNTS) {
+      const existing = await this.userRepository.findOneBy({
+        email: account.email,
+      });
+      if (!existing) {
+        const password_hash = await bcrypt.hash(account.password, 10);
+        const created = await this.userRepository.save(
+          this.userRepository.create({
+            full_name: account.fullName,
+            email: account.email,
+            password_hash,
+            role: 'admin',
+            auth_provider: 'email',
+          }),
+        );
+        admins.push(created);
+        continue;
+      }
+
+      if (existing.role !== 'admin' || !existing.password_hash) {
+        existing.role = 'admin';
+        if (!existing.password_hash) {
+          existing.password_hash = await bcrypt.hash(account.password, 10);
+        }
+        admins.push(await this.userRepository.save(existing));
+      } else {
+        admins.push(existing);
+      }
+    }
+    return admins;
+  }
+
   async seedDemoCatalog(options?: SeedCatalogDto): Promise<DemoSeedSummary> {
+    await this.ensureDefaultAdmins();
     const disciplines = await this.ensureDisciplines();
     const forceMore = Boolean(options?.forceMore);
 
@@ -474,11 +545,44 @@ export class DemoSeedService
       }
     }
 
+    const existingVenues = forceMore ? await this.venueRepository.count() : 0;
+    if (forceMore && existingVenues >= DEMO_SEED_MAX_TOTAL_MOCK_VENUES) {
+      const [
+        courtsCount,
+        matchesCount,
+        tournamentsCount,
+        reservationsCount,
+      ] = await Promise.all([
+        this.courtRepository.count(),
+        this.openMatchRepository.count(),
+        this.tournamentRepository.count(),
+        this.reservationRepository.count(),
+      ]);
+      return {
+        seeded: false,
+        disciplines: disciplines.length,
+        venues: existingVenues,
+        courts: courtsCount,
+        openMatches: matchesCount,
+        tournaments: tournamentsCount,
+        reservations: reservationsCount,
+      };
+    }
+
     const organizer = await this.ensureOrganizerUser();
-    const totalCenters = Math.max(
+    const requestedCount = Math.max(
       1,
-      Math.min(20, options?.centersCount ?? disciplines.length),
+      Math.min(
+        DEMO_SEED_MAX_BATCH_CENTERS,
+        options?.centersCount ?? DEMO_SEED_DEFAULT_CENTERS,
+      ),
     );
+    const totalCenters = forceMore
+      ? Math.min(
+          requestedCount,
+          Math.max(0, DEMO_SEED_MAX_TOTAL_MOCK_VENUES - existingVenues),
+        )
+      : Math.min(requestedCount, disciplines.length);
 
     let createdVenues = 0;
     let createdCourts = 0;

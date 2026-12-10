@@ -110,3 +110,13 @@
 .bio-fallback-btn:hover {
   color: #a3e635;
 }
+
+@media (max-width: 380px) {
+  .bio-overlay {
+    padding: 0.75rem;
+  }
+
+  .bio-card {
+    padding: 1.15rem 1rem;
+  }
+}
