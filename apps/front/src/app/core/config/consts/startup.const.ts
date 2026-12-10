@@ -12,6 +12,8 @@ export const STARTUP_CONFIG = {
   retryIntervalMs: 2000,
   /** Tiempo máximo de cada petición de salud. */
   requestTimeoutMs: 8000,
+  /** Tiempo de gracia del ping inicial antes de mostrar la pantalla de carga. */
+  showLoaderDelayMs: 600,
   /** Ruta relativa al API_BASE_URL. */
   healthPath: 'health',
 } as const;

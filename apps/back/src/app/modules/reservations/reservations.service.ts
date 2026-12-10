@@ -18,6 +18,64 @@ export interface ReservationFilterOptions {
 }
 
 const MIN_CANCEL_LEAD_MINUTES = 120;
+const DEFAULT_APP_TIMEZONE = 'America/Bogota';
+
+export function resolveAppTimezone(
+  env: NodeJS.ProcessEnv = process.env,
+): string {
+  return env.APP_TIMEZONE?.trim() || env.TZ?.trim() || DEFAULT_APP_TIMEZONE;
+}
+
+export function getTodayIsoInTimezone(
+  now: Date = new Date(),
+  timeZone: string = resolveAppTimezone(),
+): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+}
+
+/**
+ * Convierte una fecha `YYYY-MM-DD` y hora `HH:mm[:ss]` expresadas en `timeZone`
+ * a su timestamp UTC en milisegundos.
+ */
+export function parseLocalDateTimeInTimezoneMs(
+  bookingDate: string,
+  startTime: string,
+  timeZone: string = resolveAppTimezone(),
+): number {
+  const [year, month, day] = bookingDate.split('-').map(Number);
+  const [hour = 0, minute = 0, second = 0] = startTime.split(':').map(Number);
+  const utcGuess = Date.UTC(year, month - 1, day, hour, minute, second);
+
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(utcGuess));
+
+  const get = (type: Intl.DateTimeFormatPartTypes): number =>
+    Number(parts.find((p) => p.type === type)?.value ?? 0);
+
+  const zonedAsUtc = Date.UTC(
+    get('year'),
+    get('month') - 1,
+    get('day'),
+    get('hour'),
+    get('minute'),
+    get('second'),
+  );
+  const offsetMs = zonedAsUtc - utcGuess;
+  return utcGuess - offsetMs;
+}
 
 @Injectable()
 export class ReservationsService {
@@ -56,8 +114,7 @@ export class ReservationsService {
       );
     }
 
-    const now = new Date();
-    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const todayIso = getTodayIsoInTimezone(new Date());
     if (data.booking_date < todayIso) {
       throw new BadRequestException(
         'No se permiten reservas en fechas pasadas',
@@ -113,12 +170,11 @@ export class ReservationsService {
       throw new BadRequestException('La reserva ya fue cancelada');
     }
 
-    const timeNormalized =
-      reservation.start_time.length === 5
-        ? `${reservation.start_time}:00`
-        : reservation.start_time;
-    const startAt = new Date(`${reservation.booking_date}T${timeNormalized}`);
-    const minutesUntilStart = (startAt.getTime() - Date.now()) / 60000;
+    const startAtMs = parseLocalDateTimeInTimezoneMs(
+      reservation.booking_date,
+      reservation.start_time,
+    );
+    const minutesUntilStart = (startAtMs - Date.now()) / 60000;
     if (minutesUntilStart < MIN_CANCEL_LEAD_MINUTES) {
       throw new BadRequestException(
         'Solo se puede cancelar con al menos 120 minutos de antelación',
