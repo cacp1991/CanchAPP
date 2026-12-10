@@ -87,6 +87,7 @@ export class PanelAdminComponent {
   readonly mapModalVisible = signal<boolean>(false);
   readonly mapModalSubmitting = signal<boolean>(false);
   readonly mapModalError = signal<string>('');
+  readonly isAdmin = computed(() => this.sessionService?.isAdmin() ?? false);
 
   readonly modalDisciplines = computed<VenueModalDisciplineOption[]>(() =>
     this.adminService.disciplines().map((d) => ({
@@ -351,7 +352,7 @@ export class PanelAdminComponent {
       return;
     }
     if (route === '/perfil') {
-      void this.router.navigate(['/admin']);
+      void this.router.navigate([this.isAdmin() ? '/admin' : '/explorar']);
     }
   }
 }

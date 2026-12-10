@@ -40,8 +40,12 @@ export class AppSidebarNav {
       (this.session ? this.session.isAuthenticated() : false),
   );
   readonly currentUser = computed(() => this.session?.currentUser() ?? null);
+  readonly isAdmin = computed(() => this.session?.isAdmin() ?? false);
+  readonly visibleItems = computed(() =>
+    this.service.filterItems(this.items(), this.isAdmin()),
+  );
   readonly roleLabel = computed(() =>
-    this.session?.isAdmin() ? 'Administrador' : 'Deportista',
+    this.isAdmin() ? 'Administrador' : 'Deportista',
   );
 
   isItemActive(route: string): boolean {

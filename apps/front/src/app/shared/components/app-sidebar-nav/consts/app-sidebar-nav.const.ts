@@ -26,5 +26,6 @@ export const APP_SIDEBAR_NAV_ITEMS: AppSidebarNavItem[] = [
     label: 'Administración',
     icon: 'pi-sliders-h',
     route: '/admin',
+    adminOnly: true,
   },
 ];

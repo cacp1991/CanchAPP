@@ -64,6 +64,7 @@ export class ComponentsExplorer {
   protected readonly colors = EXPLORER_COLORS;
 
   readonly isLoggedIn = this.sessionService.isAuthenticated;
+  readonly isAdmin = this.sessionService.isAdmin;
 
   readonly searchControl = new FormControl<string>('', { nonNullable: true });
   readonly searchQuery = signal<string>('');
@@ -464,7 +465,7 @@ export class ComponentsExplorer {
       return;
     }
     if (route === '/perfil') {
-      void this.router.navigate(['/admin']);
+      void this.router.navigate([this.isAdmin() ? '/admin' : '/explorar']);
       return;
     }
     void this.router.navigateByUrl(route);

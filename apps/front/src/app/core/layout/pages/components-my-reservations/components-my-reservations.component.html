@@ -174,7 +174,7 @@
       variant="floating"
       activeRoute="/reservas"
       [activeColor]="colors.lime"
-      [isAdmin]="true"
+      [isAdmin]="isAdmin()"
       (routeSelected)="onNavigate($event)"
     ></app-bottom-nav>
   </div>

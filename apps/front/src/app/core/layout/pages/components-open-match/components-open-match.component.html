@@ -164,7 +164,7 @@
       variant="floating"
       activeRoute="/explorar"
       [activeColor]="colors.lime"
-      [isAdmin]="true"
+      [isAdmin]="isAdmin()"
       (routeSelected)="navigateTo($event)"
     />
   </div>

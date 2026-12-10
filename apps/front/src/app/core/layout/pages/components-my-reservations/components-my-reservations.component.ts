@@ -55,6 +55,7 @@ export class ComponentsMyReservationsComponent {
   protected readonly filters = MY_RESERVATIONS_FILTERS;
 
   readonly banner = signal<ReservationBannerState | null>(null);
+  readonly isAdmin = this.sessionService.isAdmin;
   readonly pendingCancelId = signal<string | null>(null);
   readonly cancelModalVisible = signal<boolean>(false);
   readonly payingId = signal<string | null>(null);
@@ -150,7 +151,7 @@ export class ComponentsMyReservationsComponent {
       return;
     }
     if (route === '/perfil') {
-      void this.router.navigate(['/admin']);
+      void this.router.navigate([this.isAdmin() ? '/admin' : '/explorar']);
     }
   }
 }
