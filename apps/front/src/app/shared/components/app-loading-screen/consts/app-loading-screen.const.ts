@@ -9,8 +9,8 @@ export const APP_LOADING_SCREEN_DEFAULTS = {
   highlight: 'App',
   message: 'Estamos encendiendo el servidor',
   hint: 'El primer acceso del día puede tardar hasta un minuto mientras Render despierta el backend.',
-  /** Tiempo mínimo en pantalla, aunque el backend responda de inmediato. */
-  minDurationMs: 5200,
+  /** Tiempo mínimo en pantalla cuando el loader sí llega a mostrarse. */
+  minDurationMs: 1200,
   /** Tiempo en el que la barra falsa alcanza su meseta (~96 %). */
   softDurationMs: 6500,
   /** Intervalo de actualización de la barra. */

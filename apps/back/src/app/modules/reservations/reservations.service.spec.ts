@@ -3,9 +3,13 @@ import {
   ConflictException,
   NotFoundException,
 } from '@nestjs/common';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Reservation } from './entities/reservation.entity';
-import { ReservationsService } from './reservations.service';
+import {
+  getTodayIsoInTimezone,
+  parseLocalDateTimeInTimezoneMs,
+  ReservationsService,
+} from './reservations.service';
 
 function makeRepoMock() {
   return {
@@ -32,6 +36,10 @@ describe('ReservationsService', () => {
   beforeEach(() => {
     repo = makeRepoMock();
     service = new ReservationsService(repo as never);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('filters reservations and prevents collisions or past dates', async () => {
@@ -76,9 +84,14 @@ describe('ReservationsService', () => {
 
   it('enforces >= 120 minute cancellation window (CA-11.3)', async () => {
     const tooClose = new Date(Date.now() + 30 * 60_000);
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const localDate = `${tooClose.getFullYear()}-${pad(tooClose.getMonth() + 1)}-${pad(tooClose.getDate())}`;
-    const localTime = `${pad(tooClose.getHours())}:${pad(tooClose.getMinutes())}`;
+    const localDate = getTodayIsoInTimezone(tooClose, 'America/Bogota');
+    const timeParts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Bogota',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(tooClose);
+    const localTime = `${timeParts.find((p) => p.type === 'hour')?.value}:${timeParts.find((p) => p.type === 'minute')?.value}`;
     repo.findOneBy.mockResolvedValueOnce({
       id: 'res-soon',
       booking_date: localDate,
@@ -98,6 +111,41 @@ describe('ReservationsService', () => {
     const cancelled = await service.cancel('res-far');
     expect(cancelled.status).toBe('Cancelada');
     expect(cancelled.cancelled_at).toBeInstanceOf(Date);
+  });
+
+  it('uses America/Bogota date instead of UTC midnight when validating booking_date', async () => {
+    // 2026-12-10T01:00:00Z is 2026-12-09 20:00 in America/Bogota (UTC-5)
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-10T01:00:00.000Z'));
+
+    expect(
+      getTodayIsoInTimezone(new Date(), 'America/Bogota'),
+    ).toBe('2026-12-09');
+    expect(
+      parseLocalDateTimeInTimezoneMs('2026-12-09', '20:00', 'America/Bogota'),
+    ).toBe(Date.parse('2026-12-10T01:00:00.000Z'));
+
+    repo.findOne.mockResolvedValueOnce(null);
+    const created = await service.create({
+      user_id: 'u1',
+      court_id: 'c1',
+      booking_date: '2026-12-09',
+      start_time: '21:00',
+      end_time: '22:00',
+      total_cop: 90000,
+    });
+    expect(created.booking_date).toBe('2026-12-09');
+
+    await expect(
+      service.create({
+        user_id: 'u1',
+        court_id: 'c1',
+        booking_date: '2026-12-08',
+        start_time: '21:00',
+        end_time: '22:00',
+        total_cop: 90000,
+      }),
+    ).rejects.toThrow(BadRequestException);
   });
 
   it('updates and deletes reservation', async () => {

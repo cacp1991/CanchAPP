@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { API_BASE_URL } from '../../api/consts/api.const';
 import { STARTUP_CONFIG } from '../consts/startup.const';
 import { RuntimeConfigService } from './runtime-config.service';
@@ -18,6 +18,8 @@ export class StartupService {
   });
   private readonly fallbackApiBaseUrl = inject(API_BASE_URL);
   private readyPromise: Promise<boolean> | null = null;
+  /** `true` si el primer ping falló y el servicio entró en reintentos. */
+  readonly isSlowStart = signal(false);
 
   private get apiBaseUrl(): string {
     return this.runtimeConfig?.isLoaded
@@ -45,10 +47,15 @@ export class StartupService {
     }
 
     const deadline = Date.now() + STARTUP_CONFIG.maxWaitMs;
+    let attempt = 0;
 
     while (Date.now() < deadline) {
       if (await this.ping()) {
         return true;
+      }
+      attempt += 1;
+      if (attempt === 1) {
+        this.isSlowStart.set(true);
       }
       await this.sleep(STARTUP_CONFIG.retryIntervalMs);
     }
