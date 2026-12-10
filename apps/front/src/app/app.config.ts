@@ -32,6 +32,7 @@ import selectbutton from '@primeuix/themes/aura/selectbutton';
 import tag from '@primeuix/themes/aura/tag';
 import { API_BASE_URL } from './core/api/consts/api.const';
 import { RuntimeConfigService } from './core/config/services/runtime-config.service';
+import { StartupService } from './core/config/services/startup.service';
 import { appRoutes } from './app.routes';
 
 const AuraCore: Preset<AuraBaseDesignTokens> = {
@@ -143,6 +144,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withFetch()),
     provideAppInitializer(async () => {
       const runtimeConfig = inject(RuntimeConfigService);
+      const startup = inject(StartupService);
       const injector = inject(Injector);
       const sessionService = inject(SessionService);
       const sessionNavigationLock = inject(SessionNavigationLockService);
@@ -195,17 +197,22 @@ export const appConfig: ApplicationConfig = {
 
       sessionService.checkInactivity();
 
-      try {
-        const api = injector.get(CanchappApiService);
-        const cfg = await firstValueFrom(api.getMapConfig());
-        if (cfg.mapbox_access_token) {
-          (
-            globalThis as { __CANCHAPP_MAPBOX_TOKEN__?: string }
-          ).__CANCHAPP_MAPBOX_TOKEN__ = cfg.mapbox_access_token;
+      void startup.whenReady().then(async (ready) => {
+        if (!ready) {
+          return;
         }
-      } catch {
-        // Mantiene el modo fallback local si el backend aún no está disponible
-      }
+        try {
+          const api = injector.get(CanchappApiService);
+          const cfg = await firstValueFrom(api.getMapConfig());
+          if (cfg.mapbox_access_token) {
+            (
+              globalThis as { __CANCHAPP_MAPBOX_TOKEN__?: string }
+            ).__CANCHAPP_MAPBOX_TOKEN__ = cfg.mapbox_access_token;
+          }
+        } catch {
+          // Mantiene el modo fallback local si el backend aún no está disponible
+        }
+      });
     }),
     providePrimeNG({
       theme: {
