@@ -1,0 +1,298 @@
+<div class="explorer-shell">
+  <app-sidebar-nav activeRoute="/explorar" [loading]="loadingClubs()" />
+
+  <main class="explorer-main">
+    <div class="explorer-container col">
+      <header class="row-between">
+        <h1 class="page-title heading">{{ texts.pageTitle }}</h1>
+
+        <div class="row-wrap">
+          <button
+            type="button"
+            class="nav-pill chip-btn"
+            [disabled]="simulating()"
+            (click)="onSimulateCenters()"
+          >
+            @if (simulating()) {
+              <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+            }
+            {{ simulating() ? 'Simulando...' : 'Simular centros' }}
+          </button>
+          <button
+            type="button"
+            class="nav-pill chip-btn"
+            (click)="navigateTo('/partidos')"
+          >
+            {{ texts.matchesPill }}
+          </button>
+          <button
+            type="button"
+            class="nav-pill chip-btn"
+            (click)="navigateTo('/torneos')"
+          >
+            {{ texts.tournamentsPill }}
+          </button>
+          @if (!isLoggedIn()) {
+            <button
+              type="button"
+              class="nav-pill chip-btn"
+              (click)="navigateTo('/auth')"
+            >
+              Ingresar
+            </button>
+          } @else {
+            <div class="mobile-logout-wrap">
+              <button
+                type="button"
+                class="nav-pill chip-btn mobile-logout-btn"
+                (click)="onLogout()"
+              >
+                <i class="pi pi-sign-out" aria-hidden="true"></i>
+                <span>Salir</span>
+              </button>
+              @if (isAdmin()) {
+                <span class="mobile-role-tag">Administrador</span>
+              }
+            </div>
+          }
+          <button
+            type="button"
+            class="bell-btn chip-btn"
+            aria-label="Notificaciones"
+            (click)="toggleNotifications()"
+          >
+            <i class="pi pi-bell"></i>
+            <span class="bell-dot" aria-hidden="true"></span>
+          </button>
+        </div>
+      </header>
+
+      @if (banner(); as alert) {
+        <app-status-banner
+          [title]="alert.title"
+          [detail]="alert.detail"
+          [icon]="alert.icon"
+          [accentColor]="alert.accentColor"
+          [bgColor]="alert.bgColor"
+          [actionLabel]="alert.actionLabel || ''"
+          [dismissible]="true"
+          (actionClicked)="onBannerAction()"
+          (closed)="dismissBanner()"
+        />
+      }
+
+      <section class="search-gps-row col" aria-label="Búsqueda y ubicación">
+        <div class="gps-card surface">
+          <div class="gps-pin">
+            <i class="pi pi-map-marker"></i>
+          </div>
+          <div class="grow col">
+            <strong class="gps-title">
+              @if (activeLocationLabel()) {
+                Ubicación: {{ activeLocationLabel() }}
+              } @else {
+                {{
+                  gpsMode() === 'gps' ? texts.gpsActiveTitle : texts.gpsAltTitle
+                }}
+              }
+            </strong>
+            <span class="muted">{{ texts.gpsSubtitle }}</span>
+          </div>
+          <div class="gps-actions">
+            <button
+              type="button"
+              class="gps-locate"
+              [disabled]="locatingGps()"
+              (click)="useBrowserLocation()"
+            >
+              <i
+                [class]="locatingGps() ? 'pi pi-spin pi-spinner' : 'pi pi-compass'"
+                aria-hidden="true"
+              ></i>
+              {{ locatingGps() ? 'Ubicando...' : 'Mi ubicación' }}
+            </button>
+          </div>
+        </div>
+
+        <app-mapbox-picker
+          mode="viewer"
+          [center]="activeCoords()"
+          [markers]="mapMarkers()"
+          [selectedPoint]="customCoords()"
+          [loading]="loadingClubs()"
+          height="280px"
+          (locationResolved)="onMapLocationUpdated($event)"
+          (pointSelected)="onMapLocationUpdated($event)"
+          (markerSelected)="onMapMarkerSelected($event)"
+        />
+      </section>
+
+      <section aria-label="Clubes disponibles">
+        <div class="section-head row-between">
+          <h2 class="section-title heading">{{ texts.clubsTitle }}</h2>
+          @if (selectedDisciplineLabel()) {
+            <button
+              type="button"
+              class="filter-chip"
+              (click)="selectedDiscipline.set(null)"
+            >
+              <span>{{ selectedDisciplineLabel() }}</span>
+              <span aria-hidden="true">✕</span>
+            </button>
+          }
+        </div>
+
+        @if (loadingClubs()) {
+          <div class="clubs-grid" aria-label="Cargando clubes disponibles">
+            @for (sk of clubSkeletons; track sk) {
+              <article
+                class="club-card row-between surface is-skeleton"
+                role="status"
+                aria-label="Cargando sede"
+              >
+                <div class="grow col sk-col">
+                  <div class="row-wrap">
+                    <span class="sk-pill"></span>
+                    <span class="sk-pill sk-pill-sm"></span>
+                  </div>
+                  <span class="sk-line sk-w-65"></span>
+                  <span class="sk-line sk-w-85 sk-sm"></span>
+                  <span class="sk-line sk-w-45 sk-sm"></span>
+                </div>
+                <div class="row-wrap">
+                  <span class="sk-btn"></span>
+                  <span class="sk-btn"></span>
+                </div>
+              </article>
+            }
+          </div>
+        } @else if (filteredClubs().length > 0) {
+          <div class="clubs-grid">
+            @for (club of paginatedClubs(); track club.id) {
+              <article class="club-card row-between surface">
+                <div class="grow col">
+                  <div class="row-wrap">
+                    <span class="club-sport">{{ club.disciplineLabel }}</span>
+                    <span class="club-dist"
+                      >📍 {{ getClubDistance(club) }}</span
+                    >
+                  </div>
+                  <h3 class="club-name heading">{{ club.name }}</h3>
+                  <p class="muted">{{ getClubMeta(club) }}</p>
+                  <p class="muted">{{ getClubPrice(club) }}</p>
+                </div>
+
+                <div class="row-wrap">
+                  <button
+                    type="button"
+                    class="nav-pill chip-btn"
+                    (click)="openClubMatches(club)"
+                  >
+                    Partidos
+                  </button>
+                  <app-button
+                    [label]="texts.reserveCta"
+                    [rounded]="true"
+                    [compact]="true"
+                    [bgColor]="colors.lime"
+                    [textColor]="colors.darkText"
+                    [borderColor]="colors.lime"
+                    (clicked)="reserveClub(club)"
+                  />
+                </div>
+              </article>
+            }
+          </div>
+          <app-pagination
+            [totalItems]="filteredClubs().length"
+            [pageSize]="clubsPageSize"
+            itemLabel="clubes"
+            [(page)]="clubsPage"
+          />
+        } @else {
+          <div class="empty-clubs col">
+            <app-status-banner
+              [title]="texts.emptyClubsTitle"
+              [detail]="texts.emptyClubsDetail"
+              icon="pi-info-circle"
+              [accentColor]="colors.lime"
+              [bgColor]="colors.infoBg"
+            />
+            <div class="row-wrap">
+              <app-button
+                [label]="texts.clearFilterCta"
+                [rounded]="true"
+                [compact]="true"
+                [bgColor]="colors.pillBg"
+                [textColor]="colors.white"
+                [borderColor]="colors.pillBorder"
+                (clicked)="clearFilters()"
+              />
+              <app-button
+                [label]="texts.openMatchesCta"
+                [rounded]="true"
+                [compact]="true"
+                [bgColor]="colors.lime"
+                [textColor]="colors.darkText"
+                [borderColor]="colors.lime"
+                (clicked)="navigateTo('/partidos')"
+              />
+            </div>
+          </div>
+        }
+      </section>
+
+      <section aria-label="Disciplinas">
+        <div class="section-head row-between">
+          <h2 class="section-title heading">{{ texts.disciplinesTitle }}</h2>
+          <span class="muted">{{ texts.disciplinesMeta }}</span>
+        </div>
+
+        <div class="disciplines-grid">
+          @for (item of disciplines(); track item.id) {
+            <button
+              type="button"
+              class="discipline-card surface"
+              [class.selected]="selectedDiscipline() === item.id"
+              (click)="toggleDiscipline(item.id)"
+            >
+              <img
+                class="disc-img"
+                [src]="item.imageUrl"
+                [alt]="item.label"
+                loading="lazy"
+              />
+              <span class="disc-scrim" aria-hidden="true"></span>
+              <span class="disc-label">
+                <span aria-hidden="true">{{ item.icon }}</span>
+                <span>{{ item.label }}</span>
+              </span>
+            </button>
+          }
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="mobile-nav-wrap">
+    <app-bottom-nav
+      variant="floating"
+      activeRoute="/explorar"
+      [activeColor]="colors.lime"
+      [isAdmin]="isAdmin()"
+      (routeSelected)="onBottomNav($event)"
+    />
+  </div>
+
+  <app-confirm-modal
+    [visible]="gpsModalVisible()"
+    [title]="texts.gpsModalTitle"
+    [message]="texts.gpsModalMessage"
+    icon="pi-map-marker"
+    [accentColor]="colors.lime"
+    [confirmLabel]="texts.gpsConfirmLabel"
+    [cancelLabel]="texts.gpsCancelLabel"
+    (confirmed)="confirmGpsChange()"
+    (closed)="closeGpsModal()"
+  />
+</div>

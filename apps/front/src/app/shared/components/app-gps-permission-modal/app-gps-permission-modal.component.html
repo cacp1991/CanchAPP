@@ -1,0 +1,59 @@
+<div
+  class="gps-gate-overlay"
+  role="alertdialog"
+  aria-modal="true"
+  aria-labelledby="gps-modal-title"
+  aria-describedby="gps-modal-description"
+>
+  <section class="gps-gate-card">
+    <div class="gps-gate-icon-wrap" aria-hidden="true">
+      <i class="pi pi-map-marker"></i>
+    </div>
+
+    <span class="gps-gate-badge">
+      <i class="pi pi-lock" aria-hidden="true"></i>
+      {{ texts.badge }}
+    </span>
+
+    <h2 id="gps-modal-title" class="gps-gate-title">{{ view().title }}</h2>
+
+    <p id="gps-modal-description" class="gps-gate-description">
+      {{ view().description }}
+    </p>
+
+    @if (view().bannerTitle && view().bannerDetail) {
+      <app-status-banner
+        [title]="view().bannerTitle!"
+        [detail]="view().bannerDetail!"
+        [icon]="view().bannerIcon"
+        [accentColor]="view().bannerAccentColor"
+        [dismissible]="false"
+      ></app-status-banner>
+    }
+
+    <ul class="gps-gate-hints">
+      @for (hint of texts.hints; track hint) {
+        <li>{{ hint }}</li>
+      }
+    </ul>
+
+    <div class="gps-gate-actions">
+      <app-button
+        [label]="view().actionLabel"
+        icon="pi pi-map-marker"
+        [bgColor]="colors.lime"
+        [textColor]="colors.darkText"
+        [fullWidth]="true"
+        [rounded]="true"
+        [glow]="true"
+        [disabled]="view().actionDisabled"
+        (clicked)="onRequestPermission()"
+      ></app-button>
+
+      <button type="button" class="gps-gate-logout" (click)="onLogout()">
+        <i class="pi pi-sign-out" aria-hidden="true"></i>
+        {{ texts.logoutButton }}
+      </button>
+    </div>
+  </section>
+</div>

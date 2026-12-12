@@ -1,0 +1,214 @@
+@if (loading()) {
+  <article
+    class="media-card is-skeleton"
+    [class]="variant()"
+    role="status"
+    aria-label="Cargando tarjeta"
+    aria-busy="true"
+  >
+    @if (variant() === 'reservation') {
+      <div class="media-card-content res-content">
+        <div class="res-top">
+          <span class="sk-line sk-w-40 sk-sm"></span>
+          <span class="sk-pill"></span>
+        </div>
+        <span class="sk-line sk-w-70 sk-lg"></span>
+        <span class="sk-line sk-w-85 sk-sm"></span>
+        <div class="sk-footer-row">
+          <span class="sk-btn"></span>
+          <span class="sk-btn"></span>
+        </div>
+      </div>
+    } @else if (variant() === 'tournament-hero') {
+      <div class="hero-media sk-media">
+        <span class="sk-pill sk-hero-pill"></span>
+        <div class="hero-overlay-text">
+          <span class="sk-line sk-w-40 sk-sm"></span>
+          <span class="sk-line sk-w-70 sk-lg"></span>
+        </div>
+      </div>
+      <div class="hero-footer sk-footer-block">
+        <span class="sk-line sk-w-85 sk-sm"></span>
+        <span class="sk-btn sk-btn-full"></span>
+      </div>
+    } @else if (variant() === 'match-hero') {
+      <div class="match-text">
+        <span class="sk-line sk-w-40 sk-sm"></span>
+        <span class="sk-line sk-w-70 sk-lg"></span>
+        <span class="sk-line sk-w-60 sk-sm"></span>
+      </div>
+      <div class="match-action-slot">
+        <span class="sk-btn"></span>
+      </div>
+    } @else {
+      <div class="media-card-image sk-media"></div>
+      <div class="media-card-content">
+        <div class="media-card-header">
+          <span class="sk-line sk-w-60 sk-lg"></span>
+          <span class="sk-pill"></span>
+        </div>
+        <span class="sk-line sk-w-85 sk-sm"></span>
+        <span class="sk-btn sk-btn-full"></span>
+      </div>
+    }
+  </article>
+} @else if (
+  variant() === 'reservation' ||
+  variant() === 'tournament-hero' ||
+  variant() === 'match-hero'
+) {
+  <article class="media-card" [class]="variant()">
+    @if (variant() === 'reservation') {
+      <div class="media-card-content res-content">
+        <div class="res-top">
+          @if (eyebrow()) {
+            <span class="res-eyebrow">{{ eyebrow() }}</span>
+          }
+          @if (badgeText()) {
+            <span
+              class="res-badge"
+              [style.backgroundColor]="badgeBgColor() || styles().badgeColor"
+              [style.color]="badgeTextColor() || '#0B0F17'"
+              [style.borderColor]="badgeBorderColor() || 'transparent'"
+            >
+              {{ badgeText() }}
+            </span>
+          }
+        </div>
+
+        <h3 class="res-title">{{ title() }}</h3>
+
+        @if (subtitle() || highlightText()) {
+          <p class="res-subtitle">
+            <span>{{ subtitle() }}</span>
+            @if (highlightText()) {
+              <strong class="res-highlight"> · {{ highlightText() }}</strong>
+            }
+          </p>
+        }
+      </div>
+    } @else if (variant() === 'tournament-hero') {
+      <div class="hero-media">
+        @if (showImageLoader()) {
+          <div class="img-loader-overlay" aria-hidden="true">
+            <i class="pi pi-spin pi-spinner"></i>
+          </div>
+        }
+        @if (resolvedImageUrl()) {
+          <img
+            class="hero-img"
+            [class.is-loaded]="imageLoaded()"
+            [src]="resolvedImageUrl()"
+            [alt]="title()"
+            loading="lazy"
+            (load)="onImageLoad()"
+            (error)="onImageError()"
+          />
+        }
+        <div class="hero-scrim"></div>
+
+        @if (badgeText()) {
+          <span
+            class="hero-badge"
+            [style.backgroundColor]="badgeBgColor() || styles().badgeColor"
+            [style.color]="badgeTextColor() || '#FFFFFF'"
+            [style.borderColor]="badgeBorderColor() || 'transparent'"
+          >
+            {{ badgeText() }}
+          </span>
+        }
+
+        <div class="hero-overlay-text">
+          @if (eyebrow()) {
+            <span class="hero-eyebrow">{{ eyebrow() }}</span>
+          }
+          <h3 class="hero-title">{{ title() }}</h3>
+        </div>
+      </div>
+    } @else {
+      @if (showImageLoader()) {
+        <div class="img-loader-overlay" aria-hidden="true">
+          <i class="pi pi-spin pi-spinner"></i>
+        </div>
+      }
+      @if (resolvedImageUrl()) {
+        <img
+          class="hero-img"
+          [class.is-loaded]="imageLoaded()"
+          [src]="resolvedImageUrl()"
+          [alt]="title()"
+          loading="lazy"
+          (load)="onImageLoad()"
+          (error)="onImageError()"
+        />
+      }
+      <div class="hero-scrim match-scrim"></div>
+      <div class="match-text">
+        @if (eyebrow()) {
+          <span class="hero-eyebrow">{{ eyebrow() }}</span>
+        }
+        <h3 class="match-title">{{ title() }}</h3>
+        @if (subtitle()) {
+          <p class="match-subtitle">{{ subtitle() }}</p>
+        }
+      </div>
+    }
+
+    <div
+      [class.res-footer-slot]="variant() === 'reservation'"
+      [class.hero-footer]="variant() === 'tournament-hero'"
+      [class.match-action-slot]="variant() === 'match-hero'"
+    >
+      <ng-content select="[card-footer]" />
+    </div>
+  </article>
+} @else {
+  <div class="media-card" [class]="variant()">
+    @if (resolvedImageUrl()) {
+      <div class="media-image-frame">
+        @if (showImageLoader()) {
+          <div class="img-loader-overlay" aria-hidden="true">
+            <i class="pi pi-spin pi-spinner"></i>
+          </div>
+        }
+        <img
+          class="media-card-image"
+          [class.is-loaded]="imageLoaded()"
+          [src]="resolvedImageUrl()"
+          [alt]="title()"
+          loading="lazy"
+          (load)="onImageLoad()"
+          (error)="onImageError()"
+        />
+      </div>
+    }
+
+    <div class="media-card-content">
+      <div class="media-card-header">
+        <h3 class="media-card-title">{{ title() }}</h3>
+        @if (badgeText()) {
+          <span
+            class="media-card-badge"
+            [style.backgroundColor]="styles().badgeColor"
+          >
+            {{ badgeText() }}
+          </span>
+        }
+      </div>
+
+      @if (subtitle()) {
+        <p class="media-card-subtitle">{{ subtitle() }}</p>
+      }
+
+      @if (hasAction()) {
+        <button
+          type="button"
+          class="media-card-action"
+          (click)="onCardAction()"
+        >
+          {{ actionLabel() }}
+        </button>
+      }
+    </div>
+  </div>
+}

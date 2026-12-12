@@ -1,0 +1,197 @@
+.form-field-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  width: 100%;
+}
+
+.form-field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.form-field-label.subtle-label {
+  font-size: 0.78125rem;
+  font-weight: 500;
+  color: #94a3b8;
+  padding-left: 0.15rem;
+}
+
+.form-field-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.form-field-control > p-password,
+.form-field-control > p-datepicker,
+.form-field-control > p-select {
+  width: 100%;
+}
+
+.field-leading-icon {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1rem;
+  color: #94a3b8;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.form-text-input {
+  width: 100%;
+}
+
+.form-field-control.has-icon .form-text-input,
+.form-field-control.has-icon ::ng-deep .p-password-input {
+  padding-left: 2.75rem;
+}
+
+.form-field-control.is-rounded .form-text-input,
+.form-field-control.is-rounded ::ng-deep .p-password-input,
+.form-field-control.is-rounded ::ng-deep .p-select,
+.form-field-control.is-rounded ::ng-deep .p-datepicker-input {
+  min-height: 48px;
+  border-radius: 16px;
+  background: #101726;
+  border: 1px solid #2b3750;
+  color: #f8fafc;
+  font-size: 0.9375rem;
+}
+
+.form-field-control.is-rounded ::ng-deep .p-select-label {
+  display: flex;
+  align-items: center;
+  color: #f8fafc;
+}
+
+.form-field-control.is-rounded ::ng-deep .p-select-dropdown,
+.form-field-control.is-rounded ::ng-deep .p-datepicker-input-icon-container {
+  color: #94a3b8;
+}
+
+.form-field-control.is-rounded .form-text-input::placeholder,
+.form-field-control.is-rounded ::ng-deep .p-password-input::placeholder,
+.form-field-control.is-rounded ::ng-deep .p-datepicker-input::placeholder {
+  color: #94a3b8;
+}
+
+.form-field-control.is-rounded .form-text-input:focus,
+.form-field-control.is-rounded ::ng-deep .p-password-input:focus,
+.form-field-control.is-rounded ::ng-deep .p-select.p-focus,
+.form-field-control.is-rounded ::ng-deep .p-datepicker-input:focus {
+  border-color: #a3e635;
+  box-shadow: 0 0 0 1px rgba(163, 230, 53, 0.35);
+}
+
+.form-field-control.is-invalid .form-text-input,
+.form-field-control.is-invalid ::ng-deep .p-password-input,
+.form-field-control.is-invalid ::ng-deep .p-select,
+.form-field-control.is-invalid ::ng-deep .p-datepicker-input {
+  border-color: #ef4444;
+}
+
+.form-field-control ::ng-deep .p-password-toggle-mask-icon {
+  color: #94a3b8;
+  right: 1rem;
+}
+
+.accent-bar {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.error-text {
+  font-size: 0.75rem;
+  color: #ef4444;
+  margin: 0;
+  padding-left: 0.25rem;
+}
+
+.form-field-control.is-loading .form-text-input {
+  padding-right: 2.5rem;
+}
+
+.field-loading-spinner {
+  position: absolute;
+  right: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #a3e635;
+  font-size: 0.95rem;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.field-skeleton-label,
+.field-skeleton-input {
+  position: relative;
+  overflow: hidden;
+  background: #1a2438;
+  animation: field-pulse 1.8s ease-in-out infinite;
+}
+
+.field-skeleton-label {
+  width: 38%;
+  height: 14px;
+  border-radius: 6px;
+}
+
+.field-skeleton-input {
+  width: 100%;
+  height: 44px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid #2b3750;
+}
+
+.field-skeleton-input.is-rounded {
+  height: 48px;
+  border-radius: 16px;
+}
+
+.field-skeleton-label::after,
+.field-skeleton-input::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(148, 163, 184, 0.14) 35%,
+    rgba(226, 232, 240, 0.28) 50%,
+    rgba(163, 230, 53, 0.12) 65%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: field-shimmer 1.25s ease-in-out infinite;
+}
+
+@keyframes field-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes field-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}

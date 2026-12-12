@@ -1,0 +1,106 @@
+<div
+  class="form-field-wrapper"
+  [class]="type()"
+  [attr.aria-busy]="loading() || skeleton() ? 'true' : null"
+>
+  @if (skeleton()) {
+    @if (label()) {
+      <div class="field-skeleton-label" aria-hidden="true"></div>
+    }
+    <div
+      class="field-skeleton-input"
+      [class.is-rounded]="rounded()"
+      role="status"
+      aria-label="Cargando campo"
+    ></div>
+  } @else {
+    @if (label()) {
+      <label
+        class="form-field-label"
+        [class.subtle-label]="!accentColor()"
+        [attr.for]="fieldId"
+      >
+        @if (accentColor()) {
+          <span
+            class="accent-bar"
+            [style.backgroundColor]="accentColor()"
+          ></span>
+        }
+        {{ label() }}
+      </label>
+    }
+
+    <div
+      class="form-field-control"
+      [class.has-icon]="!!icon()"
+      [class.is-rounded]="rounded()"
+      [class.is-invalid]="showError()"
+      [class.is-loading]="loading()"
+    >
+      @if (icon()) {
+        <i class="field-leading-icon" [class]="icon()" aria-hidden="true"></i>
+      }
+
+      @if (type() === 'password') {
+        <p-password
+          [inputId]="fieldId"
+          [formControl]="formControl()"
+          [feedback]="false"
+          [toggleMask]="true"
+          [fluid]="true"
+          [placeholder]="resolvedPlaceholder()"
+          [autocomplete]="autocomplete() || 'current-password'"
+        ></p-password>
+      } @else if (type() === 'date') {
+        <p-datepicker
+          [inputId]="fieldId"
+          [formControl]="formControl()"
+          [minDate]="minDateValue()"
+          [dateFormat]="dateFormat()"
+          [showIcon]="true"
+          iconDisplay="input"
+          [fluid]="true"
+          appendTo="body"
+          [placeholder]="resolvedPlaceholder()"
+        ></p-datepicker>
+      } @else if (type() === 'select') {
+        <p-select
+          [inputId]="fieldId"
+          [formControl]="formControl()"
+          [options]="options()"
+          [loading]="loading()"
+          optionLabel="label"
+          optionValue="value"
+          [fluid]="true"
+          appendTo="body"
+          [placeholder]="resolvedPlaceholder()"
+        ></p-select>
+      } @else {
+        <input
+          pInputText
+          [id]="fieldId"
+          [type]="inputHtmlType()"
+          [formControl]="formControl()"
+          [placeholder]="resolvedPlaceholder()"
+          [attr.autocomplete]="autocomplete() || null"
+          [attr.aria-label]="label() || resolvedPlaceholder()"
+          class="form-text-input"
+        />
+      }
+
+      @if (loading() && type() !== 'select') {
+        <span
+          class="field-loading-spinner"
+          role="status"
+          aria-label="Cargando"
+        >
+          <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+        </span>
+      }
+    </div>
+
+    @if (showError()) {
+      <small class="error-text" role="alert">{{ errorText() }}</small>
+    }
+  }
+</div>

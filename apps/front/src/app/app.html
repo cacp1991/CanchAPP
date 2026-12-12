@@ -1,0 +1,18 @@
+<router-outlet></router-outlet>
+
+@if (booting()) {
+  <app-loading-screen
+    [backendReady]="backendReady()"
+    [startupFinished]="startupFinished()"
+    (dismissed)="onLoadingDismissed()"
+  ></app-loading-screen>
+}
+
+@if (showGpsGate()) {
+  <app-gps-permission-modal
+    [status]="gps.status()"
+    [errorMessage]="gps.errorMessage()"
+    (requestPermission)="onRequestGpsPermission()"
+    (logoutRequested)="onGpsLogout()"
+  ></app-gps-permission-modal>
+}
